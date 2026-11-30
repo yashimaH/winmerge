@@ -140,6 +140,7 @@ const char *COLDESC_DEBUG_BLINK       = N_("Backward \"sibling\" link");
 /**
  * @brief Function to compare two int64_t's for a sort
  */
+// 機能: 64 bit 整数を比較する
 static int cmp64(int64_t i1, int64_t i2)
 {
 	if (i1==i2) return 0;
@@ -149,6 +150,7 @@ static int cmp64(int64_t i1, int64_t i2)
 /**
  * @brief Function to compare two uint64_t's for a sort
  */
+// 機能: 符号なし 64 bit 整数を比較する
 static int cmpu64(uint64_t i1, uint64_t i2)
 {
 	if (i1==i2) return 0;
@@ -158,6 +160,7 @@ static int cmpu64(uint64_t i1, uint64_t i2)
  * @brief Function to compare two diffcodes for a sort
  * @todo How shall we order diff statuses?
  */
+// 機能: 比較結果コードを並べ替え用に比較する
 static int cmpdiffcode(unsigned diffcode1, unsigned diffcode2)
 {
 	bool same1 = (diffcode1 & DIFFCODE::COMPAREFLAGS) == DIFFCODE::SAME;
@@ -180,6 +183,7 @@ static int cmpdiffcode(unsigned diffcode1, unsigned diffcode2)
  * @note Localized suffix strings are read from resource.
  * @todo Can't handle > terabyte filesizes.
  */
+// 機能: サイズを KB / MB などの短縮表記にする
 static String MakeShortSize(int64_t size)
 {
 	tchar_t buffer[48];
@@ -204,6 +208,7 @@ static String MakeShortSize(int64_t size)
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「ファイル名」列の値を表示文字列にして返す
 template<class Type>
 static Type ColFileNameGet(const CDiffContext * pCtxt, const void *p, int) //sfilename
 {
@@ -259,6 +264,7 @@ static Type ColFileNameGet(const CDiffContext * pCtxt, const void *p, int) //sfi
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「拡張子」列の値を表示文字列にして返す
 static String ColExtGet(const CDiffContext *pCtxt, const void *p, int) //sfilename
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM*>(p);
@@ -284,6 +290,7 @@ static String ColExtGet(const CDiffContext *pCtxt, const void *p, int) //sfilena
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「相対パス」列の値を表示文字列にして返す
 static String ColPathGet(const CDiffContext * pCtxt, const void *p, int)
 {
 	assert(pCtxt != nullptr && p != nullptr);
@@ -308,6 +315,7 @@ static String ColPathGet(const CDiffContext * pCtxt, const void *p, int)
  * @param [in] pane Comparison side index (0: left, 1: middle/right, 2: right).
  * @return Filename, or an empty string if the file does not exist.
  */
+// 機能: 一覧の「各側のファイル名」列の値を表示文字列にして返す
 static String ColSideFileNameGet(const CDiffContext *, const void *p, int pane)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -316,6 +324,7 @@ static String ColSideFileNameGet(const CDiffContext *, const void *p, int pane)
 	return di.diffFileInfo[pane].filename.get();
 }
 
+// 機能: 一覧の「各側のパス」列の値を表示文字列にして返す
 static String ColSidePathGet(const CDiffContext *, const void *p, int pane)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -325,6 +334,7 @@ static String ColSidePathGet(const CDiffContext *, const void *p, int pane)
 	return path.empty() ? String(_T(".\\")) : path;
 }
 
+// 機能: 一覧の「各側の拡張子」列の値を表示文字列にして返す
 static String ColSideExtensionGet(const CDiffContext *, const void *p, int pane)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -337,6 +347,7 @@ static String ColSideExtensionGet(const CDiffContext *, const void *p, int pane)
 /**
  * @brief Format Renamed/Moved column data.
  */
+// 機能: 一覧の「比較結果」列の値を名前変更 / 移動を含めて表示文字列にして返す
 static String ColStatusGetRenamedMoved(const CDiffContext* pCtxt, const DIFFITEM& di)
 {
 	if (!pCtxt->m_pRenameMoveDetection)
@@ -386,6 +397,7 @@ static String ColStatusGetRenamedMoved(const CDiffContext* pCtxt, const DIFFITEM
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「比較結果」列の値を表示文字列にして返す
 static String ColStatusGet(const CDiffContext *pCtxt, const void *p, int)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM*>(p);
@@ -510,6 +522,7 @@ static String ColStatusGet(const CDiffContext *pCtxt, const void *p, int)
  * @param [in] p Pointer to integer (seconds since 1.1.1970).
  * @return String to show in the column.
  */
+// 機能: 一覧の「更新日時」列の値を表示文字列にして返す
 static String ColTimeGet(const CDiffContext *, const void *p, int)
 {
 	const int64_t r = *static_cast<const int64_t*>(p) / Timestamp::resolution();
@@ -524,6 +537,7 @@ static String ColTimeGet(const CDiffContext *, const void *p, int)
  * @param [in] p Pointer to integer containing size in bytes.
  * @return String to show in the column.
  */
+// 機能: 一覧の「サイズ」列の値を表示文字列にして返す
 static String ColSizeGet(const CDiffContext *, const void *p, int)
 {
 	const int64_t &r = *static_cast<const int64_t*>(p);
@@ -540,6 +554,7 @@ static String ColSizeGet(const CDiffContext *, const void *p, int)
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「サイズ (短縮表記)」列の値を表示文字列にして返す
 static String ColSizeShortGet(const CDiffContext *, const void *p, int)
 {
 	const int64_t &r = *static_cast<const int64_t*>(p);
@@ -556,6 +571,7 @@ static String ColSizeShortGet(const CDiffContext *, const void *p, int)
  * @param [in] p Pointer to integer having count of differences.
  * @return String to show in the column.
  */
+// 機能: 一覧の「差分数」列の値を表示文字列にして返す
 static String ColDiffsGet(const CDiffContext *, const void *p, int)
 {
 	const int &r = *static_cast<const int*>(p);
@@ -580,6 +596,7 @@ static String ColDiffsGet(const CDiffContext *, const void *p, int)
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「新しい側」列の値を表示文字列にして返す
 static String ColNewerGet(const CDiffContext *pCtxt, const void *p, int)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -639,6 +656,7 @@ static String ColNewerGet(const CDiffContext *pCtxt, const void *p, int)
  * @param [in] bLeft Is the item left-size item?
  * @return String proper to show in the GUI.
  */
+// 機能: ファイルのバージョン文字列を返す
 static String GetVersion(const CDiffContext * pCtxt, const DIFFITEM *pdi, int nIndex)
 {
 	DIFFITEM &di = const_cast<DIFFITEM &>(*pdi);
@@ -650,6 +668,7 @@ static String GetVersion(const CDiffContext * pCtxt, const DIFFITEM *pdi, int nI
 	return dfi.version.GetFileVersionString();
 }
 
+// 機能: ファイルのバージョンを 64 bit 値で返す
 static uint64_t GetVersionQWORD(const CDiffContext * pCtxt, const DIFFITEM *pdi, int nIndex)
 {
 	DIFFITEM &di = const_cast<DIFFITEM &>(*pdi);
@@ -667,6 +686,7 @@ static uint64_t GetVersionQWORD(const CDiffContext * pCtxt, const DIFFITEM *pdi,
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「バージョン」列の値を表示文字列にして返す
 static String ColVersionGet(const CDiffContext * pCtxt, const void *p, int opt)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -678,6 +698,7 @@ static String ColVersionGet(const CDiffContext * pCtxt, const void *p, int opt)
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「比較結果 (略記)」列の値を表示文字列にして返す
 static String ColStatusAbbrGet(const CDiffContext *pCtxt, const void *p, int opt)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -746,6 +767,7 @@ static String ColStatusAbbrGet(const CDiffContext *pCtxt, const void *p, int opt
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「バイナリかどうか」列の値を表示文字列にして返す
 static String ColBinGet(const CDiffContext *, const void *p, int)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -761,6 +783,7 @@ static String ColBinGet(const CDiffContext *, const void *p, int)
  * @param [in] p Pointer to file flags class.
  * @return String to show in the column.
  */
+// 機能: 一覧の「属性」列の値を表示文字列にして返す
 static String ColAttrGet(const CDiffContext *, const void *p, int)
 {
 	const FileFlags &r = *static_cast<const FileFlags *>(p);
@@ -772,6 +795,7 @@ static String ColAttrGet(const CDiffContext *, const void *p, int)
  * @param [in] p Pointer to file information.
  * @return String to show in the column.
  */
+// 機能: 一覧の「文字コード」列の値を表示文字列にして返す
 static String ColEncodingGet(const CDiffContext *, const void *p, int)
 {
 	const DiffFileInfo &r = *static_cast<const DiffFileInfo *>(p);
@@ -784,6 +808,7 @@ static String ColEncodingGet(const CDiffContext *, const void *p, int)
  * @param [in] bLeft Are we formatting left-side file's data?
  * @return EOL type as as string.
  */
+// 機能: ファイルの改行コードの表示文字列を返す
 static String GetEOLType(const CDiffContext *, const void *p, int index)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
@@ -828,12 +853,14 @@ static String GetEOLType(const CDiffContext *, const void *p, int index)
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「改行コード」列の値を表示文字列にして返す
 static String ColEOLTypeGet(const CDiffContext * pCtxt, const void *p, int opt)
 {
 	const DIFFITEM &di = *static_cast<const DIFFITEM *>(p);
 	return GetEOLType(pCtxt, &di, opt);
 }
 
+// 機能: 一覧の「プラグインの適用内容」列の値を表示文字列にして返す
 static String ColPluginPipelineGet(const CDiffContext* pCtxt, const void *p, int opt)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -855,6 +882,7 @@ static String ColPluginPipelineGet(const CDiffContext* pCtxt, const void *p, int
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「比較結果コード (デバッグ用)」列の値を表示文字列にして返す
 static String ColDebugDiffCodeGet(const CDiffContext *, const void* p, int)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -927,6 +955,7 @@ static String ColDebugDiffCodeGet(const CDiffContext *, const void* p, int)
  * @param [in] p Pointer to DIFFITEM.
  * @return String to show in the column.
  */
+// 機能: 一覧の「独自フラグ (デバッグ用)」列の値を表示文字列にして返す
 static String ColDebugCustomFlagsGet(const CDiffContext *, const void* p, int)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -965,6 +994,7 @@ static String ColDebugCustomFlagsGet(const CDiffContext *, const void* p, int)
  * @param [in] opt Type of data to show (0:"[Debug]this", 1:"[Debug]parent", 2:"[Debug]children", 3:"[Debug]Flink", 4:"[Debug]Blink")
  * @return String to show in the column.
  */
+// 機能: 一覧の「ツリーのノード情報 (デバッグ用)」列の値を表示文字列にして返す
 static String ColDebugNodeGet(const CDiffContext *, const void* p, int opt)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -983,6 +1013,7 @@ static String ColDebugNodeGet(const CDiffContext *, const void* p, int opt)
 }
 #endif // SHOW_DIFFITEM_DEBUG_INFO
 
+// 機能: 一覧の「追加プロパティ」列の値を表示文字列にして返す
 static String ColPropertyGet(const CDiffContext *pCtxt, const void *p, int opt)
 {
 	const DiffFileInfo &dfi = *static_cast<const DiffFileInfo *>(p);
@@ -990,6 +1021,7 @@ static String ColPropertyGet(const CDiffContext *pCtxt, const void *p, int opt)
 	return (pprops != nullptr && opt < pprops->GetSize()) ? pCtxt->m_pPropertySystem->FormatPropertyValue(*pprops, opt) : _T("");
 }
 
+// 機能: 追加プロパティの重複情報を返す
 static const DuplicateInfo *GetDuplicateInfo(const CDiffContext* pCtxt, const DiffFileInfo& dfi, int index)
 {
 	PropertyValues* pprops = dfi.m_pAdditionalProperties.get();
@@ -1001,6 +1033,7 @@ static const DuplicateInfo *GetDuplicateInfo(const CDiffContext* pCtxt, const Di
 	return &(it->second);
 }
 
+// 機能: 一覧の「追加プロパティの重複数」列の値を表示文字列にして返す
 static String ColPropertyDuplicateCountGet(const CDiffContext *pCtxt, const void *p, int opt)
 {
 	const int index = opt & 0xffff;
@@ -1011,6 +1044,7 @@ static String ColPropertyDuplicateCountGet(const CDiffContext *pCtxt, const void
 		strutils::format(_T("%s: %d"), strutils::format(_("Group%d"), info->groupid), info->count[pane] - 1);
 }
 
+// 機能: 一覧の「全ての側の追加プロパティ」列の値を表示文字列にして返す
 static String ColAllPropertyGet(const CDiffContext *pCtxt, const void *p, int opt)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -1038,6 +1072,7 @@ static String ColAllPropertyGet(const CDiffContext *pCtxt, const void *p, int op
 	return strutils::join(values.begin(), values.end(), _T("|"));
 }
 
+// 機能: 一覧の「追加プロパティの差分」列の値を表示文字列にする共通処理
 static String ColPropertyDiffGetEx(const CDiffContext *pCtxt, const void *p, int opt, bool addNumDiff, bool& numeric, int64_t *pnumdiff)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -1112,12 +1147,14 @@ static String ColPropertyDiffGetEx(const CDiffContext *pCtxt, const void *p, int
 	return result;
 }
 
+// 機能: 一覧の「追加プロパティの差分」列の値を表示文字列にして返す
 static String ColPropertyDiffGet(const CDiffContext* pCtxt, const void* p, int opt)
 {
 	bool numeric = false;
 	return ColPropertyDiffGetEx(pCtxt, p, opt, true, numeric, nullptr);
 }
 
+// 機能: 一覧の「追加プロパティによる移動の判定」列の値を表示文字列にして返す
 static String ColPropertyMoveGet(const CDiffContext *pCtxt, const void *p, int opt)
 {
 	const DIFFITEM& di = *static_cast<const DIFFITEM*>(p);
@@ -1174,6 +1211,7 @@ static String ColPropertyMoveGet(const CDiffContext *pCtxt, const void *p, int o
  * @param [in] q Pointer to DIFFITEM having second name to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「ファイル名」列の値を並べ替え用に比較する
 static int ColFileNameSort(const CDiffContext *pCtxt, const void *p, const void *q, int)
 {
 	const DIFFITEM &ldi = *static_cast<const DIFFITEM *>(p);
@@ -1188,6 +1226,7 @@ static int ColFileNameSort(const CDiffContext *pCtxt, const void *p, const void 
 /**
  * @brief Compare filenames for a specified comparison side.
  */
+// 機能: 一覧の「各側のファイル名」列の値を並べ替え用に比較する
 static int ColSideFileNameSort(const CDiffContext *pCtxt, const void *p, const void *q, int pane)
 {
 	const DIFFITEM &ldi = *static_cast<const DIFFITEM *>(p);
@@ -1199,11 +1238,13 @@ static int ColSideFileNameSort(const CDiffContext *pCtxt, const void *p, const v
 	return strutils::compare_logical(ColSideFileNameGet(pCtxt, p, pane), ColSideFileNameGet(pCtxt, q, pane));
 }
 
+// 機能: 一覧の「各側のパス」列の値を並べ替え用に比較する
 static int ColSidePathSort(const CDiffContext *pCtxt, const void *p, const void *q, int pane)
 {
 	return strutils::compare_logical(ColSidePathGet(pCtxt, p, pane), ColSidePathGet(pCtxt, q, pane));
 }
 
+// 機能: 一覧の「各側の拡張子」列の値を並べ替え用に比較する
 static int ColSideExtensionSort(const CDiffContext *pCtxt, const void *p, const void *q, int pane)
 {
 	const DIFFITEM &ldi = *static_cast<const DIFFITEM *>(p);
@@ -1222,6 +1263,7 @@ static int ColSideExtensionSort(const CDiffContext *pCtxt, const void *p, const 
  * @param [in] q Second file name extension to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「拡張子」列の値を並べ替え用に比較する
 static int ColExtSort(const CDiffContext *pCtxt, const void *p, const void *q, int)
 {
 	const DIFFITEM &ldi = *static_cast<const DIFFITEM *>(p);
@@ -1240,6 +1282,7 @@ static int ColExtSort(const CDiffContext *pCtxt, const void *p, const void *q, i
  * @param [in] q Pointer to DIFFITEM having second folder name to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「相対パス」列の値を並べ替え用に比較する
 static int ColPathSort(const CDiffContext *pCtxt, const void *p, const void *q, int)
 {
 	return strutils::compare_logical(ColPathGet(pCtxt, p, 0), ColPathGet(pCtxt, q, 0));
@@ -1251,6 +1294,7 @@ static int ColPathSort(const CDiffContext *pCtxt, const void *p, const void *q, 
  * @param [in] q Pointer to DIFFITEM having second result to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「比較結果」列の値を並べ替え用に比較する
 static int ColStatusSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const DIFFITEM &ldi = *static_cast<const DIFFITEM *>(p);
@@ -1266,6 +1310,7 @@ static int ColStatusSort(const CDiffContext *, const void *p, const void *q, int
  * @param [in] q Second time to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「更新日時」列の値を並べ替え用に比較する
 static int ColTimeSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const int64_t &r = *static_cast<const int64_t*>(p);
@@ -1279,6 +1324,7 @@ static int ColTimeSort(const CDiffContext *, const void *p, const void *q, int)
  * @param [in] q Second size to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「サイズ」列の値を並べ替え用に比較する
 static int ColSizeSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const int64_t &r = *static_cast<const int64_t*>(p);
@@ -1292,6 +1338,7 @@ static int ColSizeSort(const CDiffContext *, const void *p, const void *q, int)
  * @param [in] q Second count to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「差分数」列の値を並べ替え用に比較する
 static int ColDiffsSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const int &r = *static_cast<const int*>(p);
@@ -1306,6 +1353,7 @@ static int ColDiffsSort(const CDiffContext *, const void *p, const void *q, int)
  * @param [in] q Pointer to DIFFITEM having second status to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「新しい側」列の値を並べ替え用に比較する
 static int ColNewerSort(const CDiffContext *pCtxt, const void *p, const void *q, int)
 {
 	return ColNewerGet(pCtxt, p, 0).compare(ColNewerGet(pCtxt, q, 0));
@@ -1318,6 +1366,7 @@ static int ColNewerSort(const CDiffContext *pCtxt, const void *p, const void *q,
  * @param [in] q Pointer to DIFFITEM having second version to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「バージョン」列の値を並べ替え用に比較する
 static int ColVersionSort(const CDiffContext *pCtxt, const void *p, const void *q, int opt)
 {
 	return cmpu64(GetVersionQWORD(pCtxt, reinterpret_cast<const DIFFITEM *>(p), opt), GetVersionQWORD(pCtxt, reinterpret_cast<const DIFFITEM *>(q), opt));
@@ -1333,6 +1382,7 @@ static int ColVersionSort(const CDiffContext *pCtxt, const void *p, const void *
  * - if left is text and right is binary: -1
  * - if left is binary and right is text: 1
  */
+// 機能: 一覧の「バイナリかどうか」列の値を並べ替え用に比較する
 static int ColBinSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const DIFFITEM &ldi = *static_cast<const DIFFITEM *>(p);
@@ -1356,6 +1406,7 @@ static int ColBinSort(const CDiffContext *, const void *p, const void *q, int)
  * @param [in] q Pointer to second flag structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「属性」列の値を並べ替え用に比較する
 static int ColAttrSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const FileFlags &r = *static_cast<const FileFlags *>(p);
@@ -1371,6 +1422,7 @@ static int ColAttrSort(const CDiffContext *, const void *p, const void *q, int)
  * @param [in] q Pointer to second structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「文字コード」列の値を並べ替え用に比較する
 static int ColEncodingSort(const CDiffContext *, const void *p, const void *q, int)
 {
 	const DiffFileInfo &r = *static_cast<const DiffFileInfo *>(p);
@@ -1384,6 +1436,7 @@ static int ColEncodingSort(const CDiffContext *, const void *p, const void *q, i
  * @param [in] q Pointer to second structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「追加プロパティ」列の値を並べ替え用に比較する
 static int ColPropertySort(const CDiffContext *, const void *p, const void *q, int opt)
 {
 	const DiffFileInfo &r = *static_cast<const DiffFileInfo *>(p);
@@ -1403,6 +1456,7 @@ static int ColPropertySort(const CDiffContext *, const void *p, const void *q, i
  * @param [in] q Pointer to second structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「追加プロパティの重複数」列の値を並べ替え用に比較する
 static int ColPropertyDuplicateCountSort(const CDiffContext* pCtxt, const void* p, const void* q, int opt)
 {
 	const int index = opt & 0xffff;
@@ -1438,6 +1492,7 @@ static int ColPropertyDuplicateCountSort(const CDiffContext* pCtxt, const void* 
  * @param [in] q Pointer to second structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「全ての側の追加プロパティ」列の値を並べ替え用に比較する
 static int ColAllPropertySort(const CDiffContext *pCtxt, const void *p, const void *q, int opt)
 {
 	const DIFFITEM &r = *static_cast<const DIFFITEM *>(p);
@@ -1463,6 +1518,7 @@ static int ColAllPropertySort(const CDiffContext *pCtxt, const void *p, const vo
  * @param [in] q Pointer to second structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「追加プロパティの差分」列の値を並べ替え用に比較する
 static int ColPropertyDiffSort(const CDiffContext *pCtxt, const void *p, const void *q, int opt)
 {
 	int64_t rnumdiff = 0;
@@ -1487,6 +1543,7 @@ static int ColPropertyDiffSort(const CDiffContext *pCtxt, const void *p, const v
  * @param [in] q Pointer to second structure to compare.
  * @return Compare result.
  */
+// 機能: 一覧の「追加プロパティによる移動の判定」列の値を並べ替え用に比較する
 static int ColPropertyMoveSort(const CDiffContext *pCtxt, const void *p, const void *q, int opt)
 {
 	String r2 = ColPropertyMoveGet(pCtxt, p, opt);
@@ -1616,6 +1673,7 @@ static DirColInfo f_cols3[] =
 #endif // SHOW_DIFFITEM_DEBUG_INFO
 };
 
+// 機能: 列の表示名を返す
 String DirColInfo::GetDisplayName() const
 {
 	if (idName)
@@ -1641,6 +1699,7 @@ String DirColInfo::GetDisplayName() const
 	return name;
 }
 
+// 機能: 列の説明を返す
 String DirColInfo::GetDescription() const
 {
 	if (idDesc)
@@ -1648,6 +1707,7 @@ String DirColInfo::GetDescription() const
 	return GetDisplayName();
 }
 
+// 機能: 列の定義一覧を初期化する
 DirViewColItems::DirViewColItems(int nDirs, const std::vector<String>& additionalPropertyNames) :
 	m_nDirs(nDirs), m_dispcols(-1)
 {
@@ -1661,6 +1721,7 @@ DirViewColItems::DirViewColItems(int nDirs, const std::vector<String>& additiona
 		AddAdditionalPropertyName(propertyName);
 }
 
+// 機能: 追加プロパティの列を追加する
 void
 DirViewColItems::AddAdditionalPropertyName(const String& propertyName)
 {
@@ -1730,6 +1791,7 @@ DirViewColItems::AddAdditionalPropertyName(const String& propertyName)
 	m_additionalPropertyNames.push_back(propertyName);
 }
 
+// 機能: 追加プロパティの列を削除する
 void
 DirViewColItems::RemoveAdditionalPropertyName(const String& propertyName)
 {
@@ -1798,6 +1860,7 @@ DirViewColItems::RemoveAdditionalPropertyName(const String& propertyName)
 		ResetColumnOrdering();
 }
 
+// 機能: 追加プロパティの列を設定する
 void
 DirViewColItems::SetAdditionalPropertyNames(const std::vector<String>& additionalPropertyNames)
 {
@@ -1818,6 +1881,7 @@ DirViewColItems::SetAdditionalPropertyNames(const std::vector<String>& additiona
 /**
  * @brief Registry base value name for saving/loading info for this column
  */
+// 機能: 列設定の保存名の接頭辞を返す
 String
 DirViewColItems::GetColRegValueNameBase(int col) const
 {
@@ -1825,6 +1889,7 @@ DirViewColItems::GetColRegValueNameBase(int col) const
 	return strutils::format(_T("WDirHdr_%s"), m_cols[col].regName);
 }
 
+// 機能: 列名から列番号を返す
 int DirViewColItems::GetColIndexByName(const String& name) const
 {
 	for (int i = 0; i < m_numcols; ++i)
@@ -1838,6 +1903,7 @@ int DirViewColItems::GetColIndexByName(const String& name) const
 /**
  * @brief Get default physical order for specified logical column
  */
+// 機能: 列の既定の表示順を返す
 int
 DirViewColItems::GetColDefaultOrder(int col) const
 {
@@ -1848,6 +1914,7 @@ DirViewColItems::GetColDefaultOrder(int col) const
 /**
  * @brief Return the info about the specified physical column
  */
+// 機能: 列番号から列の定義を返す
 const DirColInfo *
 DirViewColItems::GetDirColInfo(int col) const
 {
@@ -1862,6 +1929,7 @@ DirViewColItems::GetDirColInfo(int col) const
 /**
  * @brief Check if specified physical column has specified resource id name
  */
+// 機能: 列が指定 ID の列かを判定する
 bool
 DirViewColItems::IsColById(int col, const char *idname) const
 {
@@ -1876,11 +1944,13 @@ DirViewColItems::IsColById(int col, const char *idname) const
 /**
  * @brief Is specified physical column the name column?
  */
+// 機能: 列がファイル名列かを判定する
 bool
 DirViewColItems::IsColName(int col) const
 {
 	return IsColById(col, COLHDR_FILENAME) || IsColSideName(col);
 }
+// 機能: 列が各側のファイル名列かを判定する
 bool
 DirViewColItems::IsColSideName(int col) const
 {
@@ -1889,6 +1959,7 @@ DirViewColItems::IsColSideName(int col) const
 /**
  * @brief Is specified physical column the left modification time column?
  */
+// 機能: 列が左の更新日時列かを判定する
 bool
 DirViewColItems::IsColLmTime(int col) const
 {
@@ -1897,6 +1968,7 @@ DirViewColItems::IsColLmTime(int col) const
 /**
  * @brief Is specified physical column the middle modification time column?
  */
+// 機能: 列が中央の更新日時列かを判定する
 bool
 DirViewColItems::IsColMmTime(int col) const
 {
@@ -1905,6 +1977,7 @@ DirViewColItems::IsColMmTime(int col) const
 /**
  * @brief Is specified physical column the right modification time column?
  */
+// 機能: 列が右の更新日時列かを判定する
 bool
 DirViewColItems::IsColRmTime(int col) const
 {
@@ -1913,6 +1986,7 @@ DirViewColItems::IsColRmTime(int col) const
 /**
  * @brief Is specified physical column the full status (result) column?
  */
+// 機能: 列が比較結果列かを判定する
 bool
 DirViewColItems::IsColStatus(int col) const
 {
@@ -1921,6 +1995,7 @@ DirViewColItems::IsColStatus(int col) const
 /**
  * @brief Is specified physical column the full status (result) column?
  */
+// 機能: 列が比較結果 (略記) 列かを判定する
 bool
 DirViewColItems::IsColStatusAbbr(int col) const
 {
@@ -1930,6 +2005,7 @@ DirViewColItems::IsColStatusAbbr(int col) const
  * @brief Return whether the column can be sorted while comparison results are being updated.
  * Such columns must not depend on values that are updated asynchronously.
  */
+// 機能: 比較中に並べ替えできる列かを判定する
 bool
 DirViewColItems::IsColSortableWhileComparing(int col) const
 {
@@ -1949,6 +2025,7 @@ DirViewColItems::IsColSortableWhileComparing(int col) const
 /**
  * @brief return whether column normally sorts ascending (dates do not)
  */
+// 機能: 列の既定の並べ替えが昇順かを判定する
 bool
 DirViewColItems::IsDefaultSortAscending(int col) const
 {
@@ -1964,6 +2041,7 @@ DirViewColItems::IsDefaultSortAscending(int col) const
 /**
  * @brief Return display name of column
  */
+// 機能: 列の表示名を返す
 String
 DirViewColItems::GetColDisplayName(int col) const
 {
@@ -1974,6 +2052,7 @@ DirViewColItems::GetColDisplayName(int col) const
 /**
  * @brief Return description of column
  */
+// 機能: 列の説明を返す
 String
 DirViewColItems::GetColDescription(int col) const
 {
@@ -1990,6 +2069,7 @@ DirViewColItems::GetColDescription(int col) const
  * @param [in] di Difference data.
  * @return Text for the specified column.
  */
+// 機能: 項目の列の値を表示文字列にして返す
 String
 DirViewColItems::ColGetTextToDisplay(const CDiffContext *pCtxt, int col,
 		const DIFFITEM &di) const
@@ -2072,6 +2152,7 @@ DirViewColItems::ColGetTextToDisplay(const CDiffContext *pCtxt, int col,
  * @param [in] rdi Right difference item data.
  * @return Order of items.
  */
+// 機能: 項目どうしを列の値で比較する
 int
 DirViewColItems::ColSort(const CDiffContext *pCtxt, int col, const DIFFITEM &ldi,
 		const DIFFITEM &rdi, bool bTreeMode) const
@@ -2128,6 +2209,7 @@ DirViewColItems::ColSort(const CDiffContext *pCtxt, int col, const DIFFITEM &ldi
 	return 0;
 }
 
+// 機能: 列の表示順を設定する
 void DirViewColItems::SetColumnOrdering(const int colorder[])
 {
 	m_dispcols = 0;
@@ -2146,6 +2228,7 @@ void DirViewColItems::SetColumnOrdering(const int colorder[])
 /**
  * @brief Set column ordering to default initial order
  */
+// 機能: 列の表示順を既定に戻す
 void DirViewColItems::ResetColumnOrdering()
 {
 	ClearColumnOrders();
@@ -2165,6 +2248,7 @@ void DirViewColItems::ResetColumnOrdering()
 /**
  * @brief Reset all current column ordering information
  */
+// 機能: 列の表示順を消去する
 void DirViewColItems::ClearColumnOrders()
 {
 	m_colorder.resize(m_numcols);
@@ -2179,6 +2263,7 @@ void DirViewColItems::ClearColumnOrders()
 /**
  * @brief Remove any windows reordering of columns (params are physical columns)
  */
+// 機能: 列の表示位置を移動する
 void DirViewColItems::MoveColumn(int psrc, int pdest)
 {
 	// actually moved column
@@ -2201,6 +2286,7 @@ void DirViewColItems::MoveColumn(int psrc, int pdest)
 /**
  * @brief Resets column widths to defaults.
  */
+// 機能: 列幅を既定に戻す
 String DirViewColItems::ResetColumnWidths(int defcolwidth)
 {
 	String result;
@@ -2215,6 +2301,7 @@ String DirViewColItems::ResetColumnWidths(int defcolwidth)
 /**
  * @brief Load column orders from registry
  */
+// 機能: 列の表示順を設定から読み込む
 void DirViewColItems::LoadColumnOrders(const String& colOrders)
 {
 	ClearColumnOrders();
@@ -2287,6 +2374,7 @@ void DirViewColItems::LoadColumnOrders(const String& colOrders)
 }
 
 /// store current column orders into registry
+// 機能: 列の表示順を設定に保存する
 String DirViewColItems::SaveColumnOrders()
 {
 	assert(static_cast<int>(m_colorder.size()) == m_numcols);

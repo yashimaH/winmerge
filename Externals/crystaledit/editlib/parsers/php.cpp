@@ -232,6 +232,7 @@ static const tchar_t * s_apszReservedWordList[] =
     _T ("void"),        // as of PHP 7.1
   };
 
+// 機能: PHP のキーワードかを判定する
 static bool
 IsPhpKeyword (const tchar_t *pszChars, int nLength)
 {
@@ -239,12 +240,14 @@ IsPhpKeyword (const tchar_t *pszChars, int nLength)
          ISXKEYWORDI (s_apszReservedWordList, pszChars, nLength);
 }
 
+// 機能: PHP の演算子キーワードかを判定する
 static bool
 IsPhp1Keyword (const tchar_t *pszChars, int nLength)
 {
   return false;
 }
 
+// 機能: PHP の組み込み関数かを判定する
 static bool
 IsPhp2Keyword (const tchar_t *pszChars, int nLength)
 {
@@ -253,6 +256,7 @@ IsPhp2Keyword (const tchar_t *pszChars, int nLength)
          ISXKEYWORDI (s_apszPredefinedConstantList, pszChars, nLength);
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I, DWORD dwCookie)
 {
@@ -298,12 +302,14 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: PHP の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLinePhp(unsigned dwCookie, const tchar_t* pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {
   return ParseLineHtmlEx(dwCookie, pszChars, nLength, pBuf, LanguageId::SRC_PHP);
 }
 
+// 機能: HTML 内の PHP 部分の 1 行を構文解析する
 unsigned
 CrystalLineParser::ParseLinePhpLanguage (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

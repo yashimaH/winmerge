@@ -7,22 +7,26 @@
 namespace
 {
 
+// 機能: RTF の制御語に使える英字かを判定する
 bool IsRtfLetter(tchar_t ch)
 {
   return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
 }
 
+// 機能: RTF の数字かを判定する
 bool IsRtfDigit(tchar_t ch)
 {
   return ch >= '0' && ch <= '9';
 }
 
+// 機能: RTF の 16 進数字かを判定する
 bool IsRtfHexDigit(tchar_t ch)
 {
   return IsRtfDigit(ch) || (ch >= 'a' && ch <= 'f') ||
          (ch >= 'A' && ch <= 'F');
 }
 
+// 機能: RTF のトークンに色ブロックを設定する
 void ColorToken(std::vector<CrystalLineParser::TEXTBLOCK>* pBuf,
                 int begin, int end, int length, int color)
 {
@@ -33,6 +37,7 @@ void ColorToken(std::vector<CrystalLineParser::TEXTBLOCK>* pBuf,
     CrystalLineParser::defineBlock(pBuf, end, COLORINDEX_NORMALTEXT);
 }
 
+// 機能: RTF の改行を読み飛ばす
 unsigned SkipRtfLineEnding(unsigned dwCookie, int nEolLength)
 {
   // \binN counts the physical CR/LF bytes, although line text excludes them.
@@ -44,6 +49,7 @@ unsigned SkipRtfLineEnding(unsigned dwCookie, int nEolLength)
 
 } // namespace
 
+// 機能: RTF の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned CrystalLineParser::ParseLineRtf(unsigned dwCookie, const tchar_t* pszChars,
                                         int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

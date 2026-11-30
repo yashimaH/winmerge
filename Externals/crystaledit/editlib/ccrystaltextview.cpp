@@ -280,6 +280,7 @@ EXPAND_PRIMITIVE (MoveCtrlEnd, TextEnd)
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextView construction/destruction
 
+// 機能: 構文種別の定義をビューに適用する
 bool CCrystalTextView::
 DoSetTextType (LangServices::TextDefinition *def)
 {
@@ -326,6 +327,7 @@ DoSetTextType (LangServices::TextDefinition *def)
   return true;
 }
 
+// 機能: 構文種別名で構文種別を設定する
 bool CCrystalTextView::
 SetTextType (const tchar_t* pszExt)
 {
@@ -334,6 +336,7 @@ SetTextType (const tchar_t* pszExt)
   return SetTextType (def);
 }
 
+// 機能: 構文種別の番号で構文種別を設定する
 bool CCrystalTextView::
 SetTextType (LangServices::LanguageId enuType)
 {
@@ -343,6 +346,7 @@ SetTextType (LangServices::LanguageId enuType)
   return false;
 }
 
+// 機能: 構文種別の定義で構文種別を設定する
 bool CCrystalTextView::
 SetTextType (LangServices::TextDefinition *def)
 {
@@ -354,6 +358,7 @@ SetTextType (LangServices::TextDefinition *def)
   return false;
 }
 
+// 機能: テキストビューを初期化する
 CCrystalTextView::CCrystalTextView ()
 : m_nScreenChars(-1)
 , m_pFindTextDlg(nullptr)
@@ -453,6 +458,7 @@ CCrystalTextView::CCrystalTextView ()
   SetTextType (LangServices::LanguageId::SRC_PLAIN);
 }
 
+// 機能: テキストビューを破棄する
 CCrystalTextView::~CCrystalTextView ()
 {
   ASSERT (m_hAccel == nullptr);
@@ -491,6 +497,7 @@ CCrystalTextView::~CCrystalTextView ()
     m_pMarkers->DeleteView(this);
 }
 
+// 機能: ウィンドウ作成前にスタイルを調整する
 BOOL CCrystalTextView::
 PreCreateWindow (CREATESTRUCT & cs)
 {
@@ -518,6 +525,7 @@ PreCreateWindow (CREATESTRUCT & cs)
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextView drawing
 
+// 機能: 選択範囲の開始と終了を返す
 std::pair<CEPoint, CEPoint> CCrystalTextView::
 GetSelection ()
 {
@@ -525,6 +533,7 @@ GetSelection ()
   return { m_ptDrawSelStart, m_ptDrawSelEnd };
 }
 
+// 機能: 矩形選択の行での左右の文字位置を返す
 bool CCrystalTextView::
 GetColumnSelection (int nLineIndex, int & nSelBegin, int & nSelEnd)
 {
@@ -569,6 +578,7 @@ GetColumnSelection (int nLineIndex, int & nSelBegin, int & nSelEnd)
     }
 }
 
+// 機能: 完全に選択されている行範囲を返す
 void CCrystalTextView::
 GetFullySelectedLines(int & firstLine, int & lastLine)
 {
@@ -584,6 +594,7 @@ GetFullySelectedLines(int & firstLine, int & lastLine)
     lastLine = ptEnd.y-1;
 }
 
+// 機能: 表示するテキストバッファを返す
 CCrystalTextBuffer *CCrystalTextView::
 LocateTextBuffer ()
 {
@@ -604,6 +615,7 @@ LocateTextBuffer ()
  * - GetLineActualLength
  * - ExpandChars (returns the line to be displayed as a CString)
  */
+// 機能: タブ展開後の行の表示桁数を返す
 int CCrystalTextView::
 GetLineActualLength (int nLineIndex)
 {
@@ -676,6 +688,7 @@ GetLineActualLength (int nLineIndex)
   return nActualLength;
 }
 
+// 機能: 横方向に指定桁までスクロールする
 void CCrystalTextView::
 ScrollToChar (int nNewOffsetChar, bool bNoSmoothScroll /*= false*/, bool bTrackScrollBar /*= true*/ )
 {
@@ -713,6 +726,7 @@ ScrollToChar (int nNewOffsetChar, bool bNoSmoothScroll /*= false*/, bool bTrackS
  * @param [in] bNoSmoothScroll if true don't use smooth scrolling.
  * @param [in] bTrackScrollBar if true scrollbar is updated after scroll.
  */
+// 機能: 縦方向に指定の表示行 (折り返し単位) までスクロールする
 void CCrystalTextView::ScrollToSubLine( int nNewTopSubLine, 
                   bool bNoSmoothScroll /*= false*/, bool bTrackScrollBar /*= true*/ )
 {
@@ -803,6 +817,7 @@ void CCrystalTextView::ScrollToSubLine( int nNewTopSubLine,
     }
 }
 
+// 機能: 縦方向に指定行までスクロールする
 void CCrystalTextView::
 ScrollToLine (int nNewTopLine, bool bNoSmoothScroll /*= false*/, bool bTrackScrollBar /*= true*/ )
 {
@@ -811,6 +826,7 @@ ScrollToLine (int nNewTopLine, bool bNoSmoothScroll /*= false*/, bool bTrackScro
 }
 
 /** Append szadd to string str, and advance position curpos */
+// 機能: 表示用文字列に文字列を追加し、桁位置を進める
 static void AppendStringAdv(CString & str, int & curpos, const tchar_t* szadd)
 {
   str += szadd;
@@ -818,6 +834,7 @@ static void AppendStringAdv(CString & str, int & curpos, const tchar_t* szadd)
 }
 
 /** Append escaped control char to string str, and advance position curpos */
+// 機能: 表示用文字列に制御文字のエスケープ表記を追加する
 static void AppendEscapeAdv(CString & str, int & curpos, tchar_t c)
 {
   int curlen = str.GetLength();
@@ -825,6 +842,7 @@ static void AppendEscapeAdv(CString & str, int & curpos, tchar_t c)
   curpos += wsprintf(szadd, _T("\t%02X"), static_cast<int>(c));
 }
 
+// 機能: タブ展開や空白可視化を行って行の表示用文字列を作る
 int CCrystalTextView::
 ExpandChars (int nLineIndex, int nOffset, int nCount, CString & line, int nActualOffset)
 {
@@ -934,6 +952,7 @@ ExpandChars (int nLineIndex, int nOffset, int nCount, CString & line, int nActua
   return nCurPos;
 }
 
+// 機能: 表形式表示 (折り返しなし) 用に行の表示用文字列を作る
 int CCrystalTextView::
 ExpandCharsTableEditingNoWrap(int nLineIndex, int nOffset, int nCount, CString& line, int nActualOffset)
 {
@@ -1190,6 +1209,7 @@ ExpandCharsTableEditingNoWrap(int nLineIndex, int nOffset, int nCount, CString& 
  *
  * @note In ANSI build, this routine is buggy for multibytes or double-width characters
  */
+// 機能: 文字列の一部を指定の色とフォントで描画する
 void CCrystalTextView::
 DrawLineHelperImpl (CPoint & ptOrigin, const CRect & rcClip, int nColorIndex,
                     int nBgColorIndex, CEColor crText, CEColor crBkgnd, int nLineIndex, int nOffset, int nCount, int &nActualOffset)
@@ -1339,6 +1359,7 @@ DrawLineHelperImpl (CPoint & ptOrigin, const CRect & rcClip, int nColorIndex,
     }
 }
 
+// 機能: 行内での選択範囲の左右の位置を返す
 bool CCrystalTextView::
 GetSelectionLeftRight(int nLineIndex, int& nSelLeft, int& nSelRight)
 {
@@ -1361,6 +1382,7 @@ GetSelectionLeftRight(int nLineIndex, int& nSelLeft, int& nSelRight)
       return GetColumnSelection (nLineIndex, nSelLeft, nSelRight);
 }
 
+// 機能: 選択範囲を考慮して文字列を描画する
 void CCrystalTextView::
 DrawLineHelper (CPoint & ptOrigin, const CRect & rcClip, int nColorIndex, int nBgColorIndex, 
                 CEColor crText, CEColor crBkgnd,
@@ -1405,6 +1427,7 @@ DrawLineHelper (CPoint & ptOrigin, const CRect & rcClip, int nColorIndex, int nB
     }
 }
 
+// 機能: 行の文字色と背景色を返す (派生クラスで差分色に上書きされる)
 void CCrystalTextView::
 GetLineColors (int nLineIndex, CEColor & crBkgnd,
                CEColor & crText, bool & bDrawWhitespace)
@@ -1432,6 +1455,7 @@ GetLineColors (int nLineIndex, CEColor & crBkgnd,
   bDrawWhitespace = false;
 }
 
+// 機能: 追加の色付け範囲を返す (派生クラスで行内差分に使う)
 std::vector<TEXTBLOCK> CCrystalTextView::
 GetAdditionalTextBlocks (int nLineIndex)
 {
@@ -1439,6 +1463,7 @@ GetAdditionalTextBlocks (int nLineIndex)
 }
 
 //BEGIN SW
+// 機能: 行を表示幅で折り返す位置を求める
 void CCrystalTextView::WrapLine( int nLineIndex, int nMaxLineWidth, std::vector<int> *anBreaks, int &nBreaks )
 {
   // There must be a parser attached to this view
@@ -1449,6 +1474,7 @@ void CCrystalTextView::WrapLine( int nLineIndex, int nMaxLineWidth, std::vector<
 }
 
 
+// 機能: キャッシュを使って行の折り返し位置を求める
 void CCrystalTextView::WrapLineCached( 
                     int nLineIndex, int nMaxLineWidth, std::vector<int> *anBreaks, int &nBreaks )
 {
@@ -1486,6 +1512,7 @@ void CCrystalTextView::WrapLineCached(
 }
 
 
+// 機能: 行の長さと折り返しのキャッシュを無効にする
 void CCrystalTextView::InvalidateLineCache( int nLineIndex1, int nLineIndex2 /*= -1*/ )
 {
   // invalidate cached sub line index
@@ -1521,6 +1548,7 @@ void CCrystalTextView::InvalidateLineCache( int nLineIndex1, int nLineIndex2 /*=
  * @brief Invalidate sub line index cache from the specified index to the end of file.
  * @param [in] nLineIndex Index of the first line to invalidate 
  */
+// 機能: 表示行番号のキャッシュを無効にする
 void CCrystalTextView::InvalidateSubLineIndexCache( int nLineIndex )
 {
   if (m_nLastLineIndexCalculatedSubLineIndex > nLineIndex)
@@ -1530,6 +1558,7 @@ void CCrystalTextView::InvalidateSubLineIndexCache( int nLineIndex )
 /**
  * @brief Invalidate items related screen size.
  */
+// 機能: 画面全体を再描画対象にする
 void CCrystalTextView::InvalidateScreenRect(bool bInvalidateView)
 {
   if (m_pCacheBitmap != nullptr)
@@ -1550,6 +1579,7 @@ void CCrystalTextView::InvalidateScreenRect(bool bInvalidateView)
     }
 }
 
+// 機能: 行の非表示機能を有効 / 無効にする
 void CCrystalTextView::SetEnableHideLines(bool bHideLines)
 {
   if (m_bHideLines != bHideLines || bHideLines)
@@ -1559,6 +1589,7 @@ void CCrystalTextView::SetEnableHideLines(bool bHideLines)
   }
 }
 
+// 機能: 1 表示行分の文字列を色ブロックごとに描画する
 void CCrystalTextView::DrawScreenLine( CPoint &ptOrigin, const CRect &rcClip,
          const std::vector<TEXTBLOCK>& blocks, int &nActualItem, 
          CEColor crText, CEColor crBkgnd, bool bDrawWhitespace,
@@ -1728,6 +1759,7 @@ void CCrystalTextView::DrawScreenLine( CPoint &ptOrigin, const CRect &rcClip,
 }
 //END SW
 
+// 機能: 構文色ブロックと追加の色ブロックを結合する
 std::vector<TEXTBLOCK> CCrystalTextView::
 MergeTextBlocks (const std::vector<TEXTBLOCK>& blocks1, const std::vector<TEXTBLOCK>& blocks2) const
 {
@@ -1802,6 +1834,7 @@ MergeTextBlocks (const std::vector<TEXTBLOCK>& blocks1, const std::vector<TEXTBL
   return mergedBlocks;
 }
 
+// 機能: 空白文字の色ブロックを返す
 std::vector<TEXTBLOCK>
 CCrystalTextView::GetWhitespaceTextBlocks(int nLineIndex) const
 {
@@ -1845,6 +1878,7 @@ CCrystalTextView::GetWhitespaceTextBlocks(int nLineIndex) const
   return blocks;
 }
 
+// 機能: マーカーの色ブロックを返す
 std::vector<TEXTBLOCK>
 CCrystalTextView::GetMarkerTextBlocks(int nLineIndex) const
 {
@@ -1899,6 +1933,7 @@ CCrystalTextView::GetMarkerTextBlocks(int nLineIndex) const
   return allblocks;
 }
 
+// 機能: 構文ハイライトと各種強調を合わせた行の色ブロックを返す
 std::vector<TEXTBLOCK>
 CCrystalTextView::GetTextBlocks(int nLineIndex)
 {
@@ -1918,6 +1953,7 @@ CCrystalTextView::GetTextBlocks(int nLineIndex)
   return mergedBlocks2;
 }
 
+// 機能: 1 行 (折り返し行を含む) を背景、文字、選択範囲の順に描画する
 void CCrystalTextView::
 DrawSingleLine (const CRect & rc, int nLineIndex)
 {
@@ -2050,6 +2086,7 @@ DrawSingleLine (const CRect & rc, int nLineIndex)
  * @param [in]      nScreenChars   The maximum number of characters to display per line
  * @return The escaped text
  */
+// 機能: HTML 用に文字列をエスケープする
 static CString
 EscapeHTML (const CString & strText, bool & bLastCharSpace, int & nNonbreakChars, int nScreenChars)
 {
@@ -2115,6 +2152,7 @@ EscapeHTML (const CString & strText, bool & bLastCharSpace, int & nNonbreakChars
 }
 
 // Make a CString from printf-style args (single call version of CString::Format)
+// 機能: 書式付き文字列を作る
 static CString Fmt(const tchar_t* fmt, ...)
 {
   CString str;
@@ -2129,6 +2167,7 @@ static CString Fmt(const tchar_t* fmt, ...)
  * @brief Return all the styles necessary to render this view as HTML code
  * @return The HTML styles
  */
+// 機能: HTML 出力用の CSS を作る
 CString CCrystalTextView::
 GetHTMLStyles ()
 {
@@ -2201,6 +2240,7 @@ GetHTMLStyles ()
  * @param [in] crBkgnd       Base background color
  * @return The HTML attribute
  */
+// 機能: HTML 出力用の色属性を作る
 CString CCrystalTextView::
 GetHTMLAttribute (int nColorIndex, int nBgColorIndex, CEColor crText, CEColor crBkgnd)
 {
@@ -2235,6 +2275,7 @@ GetHTMLAttribute (int nColorIndex, int nBgColorIndex, CEColor crText, CEColor cr
   return strAttr;
 }
 
+// 機能: 表形式表示の列名 (A、B、... ) を返す
 CString CCrystalTextView::
 GetColumnName(int nColumn)
 {
@@ -2257,6 +2298,7 @@ GetColumnName(int nColumn)
  * @param [in] nColumnCountMax Maximum number of columns
  * @return The html version of the line
  */
+// 機能: 1 行を色付きの HTML に変換する
 CString CCrystalTextView::
 GetHTMLLine (int nLineIndex, const tchar_t* pszTag, int nColumnCountMax)
 {
@@ -2401,6 +2443,7 @@ GetHTMLLine (int nLineIndex, const tchar_t* pszTag, int nColumnCountMax)
   return strHTML;
 }
 
+// 機能: 色番号に対応する色を返す
 CEColor CCrystalTextView::
 GetColor (int nColorIndex) const
 {
@@ -2413,6 +2456,7 @@ GetColor (int nColorIndex) const
     return { 0, 0, 0 };
 }
 
+// 機能: 行フラグを返す
 lineflags_t CCrystalTextView::
 GetLineFlags (int nLineIndex) const
 {
@@ -2421,6 +2465,7 @@ GetLineFlags (int nLineIndex) const
   return m_pTextBuffer->GetLineFlags (nLineIndex);
 }
 
+// 機能: 上余白 (ルーラー) の文字列を返す
 void CCrystalTextView::
 GetTopMarginText (const CRect& rect, CString& text, std::vector<int>& nWidths)
 {
@@ -2477,6 +2522,7 @@ GetTopMarginText (const CRect& rect, CString& text, std::vector<int>& nWidths)
     }
 }
 
+// 機能: 上余白 (ルーラー / 列見出し) を描画する
 void CCrystalTextView::
 DrawTopMargin (const CRect& rect)
 {
@@ -2504,6 +2550,7 @@ DrawTopMargin (const CRect& rect)
  * @param [in] nLineIndex  Index of line in view.
  * @param [in] nLineNumber Line number to display. if -1, it's not displayed.
  */
+// 機能: 左余白 (行番号、ブックマーク、折り返し記号) を描画する
 void CCrystalTextView::
 DrawMargin (const CRect & rect, int nLineIndex, int nLineNumber)
 {
@@ -2597,6 +2644,7 @@ DrawMargin (const CRect & rect, int nLineIndex, int nLineNumber)
     }
 }
 
+// 機能: 位置が選択範囲内にあるかを判定する
 bool CCrystalTextView::
 IsInsideSelBlock (CEPoint ptTextPos)
 {
@@ -2621,6 +2669,7 @@ IsInsideSelBlock (CEPoint ptTextPos)
   return ptTextPos.x >= m_ptDrawSelStart.x && ptTextPos.x < m_ptDrawSelEnd.x;
 }
 
+// 機能: 位置が現在の選択範囲内にあるかを判定する
 bool CCrystalTextView::
 IsInsideSelection (const CEPoint & ptTextPos)
 {
@@ -2634,6 +2683,7 @@ IsInsideSelection (const CEPoint & ptTextPos)
  * @note : Updates m_ptDrawSelStart and m_ptDrawSelEnd
  * This function must be called before reading these values
  */
+// 機能: 選択範囲の開始と終了を正規化する
 void CCrystalTextView::
 PrepareSelBounds ()
 {
@@ -2650,6 +2700,7 @@ PrepareSelBounds ()
     }
 }
 
+// 機能: 画面に見えている行と余白を描画する (描画の入口)
 void CCrystalTextView::
 OnDraw (CDC * pdc)
 {
@@ -2772,6 +2823,7 @@ OnDraw (CDC * pdc)
   cacheDC.DeleteDC ();
 }
 
+// 機能: 表示状態 (スクロール位置、選択など) を初期化する
 void CCrystalTextView::
 ResetView ()
 {
@@ -2809,6 +2861,7 @@ ResetView ()
 
 }
 
+// 機能: キャレットの位置と表示を更新する
 void CCrystalTextView::
 UpdateCaret ()
 {
@@ -2849,11 +2902,13 @@ UpdateCaret ()
   OnUpdateCaret();
 }
 
+// 機能: キャレット移動時の通知 (派生クラスで上書き)
 void CCrystalTextView::
 OnUpdateCaret()
 {
 }
 
+// 機能: 改行形式を返す
 CRLFSTYLE CCrystalTextView::
 GetCRLFMode ()
 {
@@ -2864,6 +2919,7 @@ GetCRLFMode ()
   return CRLFSTYLE::AUTOMATIC;
 }
 
+// 機能: 改行形式を設定する
 void CCrystalTextView::
 SetCRLFMode (CRLFSTYLE nCRLFMode)
 {
@@ -2873,6 +2929,7 @@ SetCRLFMode (CRLFSTYLE nCRLFMode)
     }
 }
 
+// 機能: タブ幅を返す
 int CCrystalTextView::
 GetTabSize ()
 {
@@ -2883,6 +2940,7 @@ GetTabSize ()
 
 }
 
+// 機能: タブ幅を設定する
 void CCrystalTextView::
 SetTabSize (int nTabSize)
 {
@@ -2901,6 +2959,7 @@ SetTabSize (int nTabSize)
     }
 }
 
+// 機能: フォントから行の高さと文字幅を計算する
 void CCrystalTextView::
 CalcLineCharDim ()
 {
@@ -2911,6 +2970,7 @@ CalcLineCharDim ()
   m_nCharWidth = szCharExt.cx;
 }
 
+// 機能: 行の高さを返す
 int CCrystalTextView::
 GetLineHeight ()
 {
@@ -2919,6 +2979,7 @@ GetLineHeight ()
   return m_nLineHeight;
 }
 
+// 機能: 行の折り返し後の表示行数を返す
 int CCrystalTextView::GetSubLines( int nLineIndex )
 {
   // get a number of lines this wrapped lines contains
@@ -2928,6 +2989,7 @@ int CCrystalTextView::GetSubLines( int nLineIndex )
   return GetEmptySubLines(nLineIndex) + nBreaks + 1;
 }
 
+// 機能: 表示行番号が位置合わせ用の空行かを判定する
 bool CCrystalTextView::IsEmptySubLineIndex( int nSubLineIndex )
 {
   int nLineIndex;
@@ -2940,6 +3002,7 @@ bool CCrystalTextView::IsEmptySubLineIndex( int nSubLineIndex )
     return false;
 }
 
+// 機能: 文字位置を折り返し後の表示行と桁に変換する
 int CCrystalTextView::CharPosToPoint( int nLineIndex, int nCharPos, CEPoint &charPoint, int* pnColumn )
 {
   // if we do not wrap lines, y is allways 0 and x is equl to nCharPos
@@ -2993,6 +3056,7 @@ int CCrystalTextView::CharPosToPoint( int nLineIndex, int nCharPos, CEPoint &cha
 }
 
 /** Does character introduce a multicharacter character? */
+// 機能: 文字がマルチバイト文字の先行バイトかを判定する
 static inline bool IsLeadByte(tchar_t ch)
 {
 #ifdef UNICODE
@@ -3002,6 +3066,7 @@ static inline bool IsLeadByte(tchar_t ch)
 #endif
 }
 
+// 機能: 表示上の位置を文字位置に変換する
 int CCrystalTextView::CursorPointToCharPos( int nLineIndex, const CEPoint &curPoint )
 {
   // calculate char pos out of point
@@ -3149,6 +3214,7 @@ int CCrystalTextView::CursorPointToCharPos( int nLineIndex, const CEPoint &curPo
   return nIndex;
 }
 
+// 機能: 表示行の位置をテキスト上の位置に変換する
 CEPoint CCrystalTextView::SubLineCursorPosToTextPos( const CEPoint &subLineCurPos )
 {
   // Get line breaks
@@ -3166,6 +3232,7 @@ CEPoint CCrystalTextView::SubLineCursorPosToTextPos( const CEPoint &subLineCurPo
  * @param [in] nSublineOffset Subline index in wrapped line.
  * @return Position of the last character.
  */
+// 機能: 表示行の末尾の文字位置を返す
 int CCrystalTextView::SubLineEndToCharPos(int nLineIndex, int nSubLineOffset)
 {
   const int nLength = GetLineLength(nLineIndex);
@@ -3216,6 +3283,7 @@ int CCrystalTextView::SubLineEndToCharPos(int nLineIndex, int nSubLineOffset)
  * @param [in] nSublineOffset Subline index in wrapped line.
  * @return Position of the first character.
  */
+// 機能: 表示行の先頭の文字位置を返す
 int CCrystalTextView::SubLineHomeToCharPos(int nLineIndex, int nSubLineOffset)
 {
   // if word wrapping is disabled, the start is 0
@@ -3256,6 +3324,7 @@ int CCrystalTextView::SubLineHomeToCharPos(int nLineIndex, int nSubLineOffset)
 }
 //END SW
 
+// 機能: 文字幅を返す
 int CCrystalTextView::
 GetCharWidth ()
 {
@@ -3264,6 +3333,7 @@ GetCharWidth ()
   return m_nCharWidth;
 }
 
+// 機能: 表示範囲の最大行長を返す
 int CCrystalTextView::
 GetMaxLineLength (int nTopLine, int nLines)
 {
@@ -3278,6 +3348,7 @@ GetMaxLineLength (int nTopLine, int nLines)
   return nMaxLineLength;
 }
 
+// 機能: 横スクロールの範囲となる長さを返す
 bool CCrystalTextView::
 CoverLength(int nTopLine, int nLines, int min_length)
 {
@@ -3290,6 +3361,7 @@ CoverLength(int nTopLine, int nLines, int min_length)
   return false;
 }
 
+// 機能: 同じ分割ウィンドウ内の隣のビューを返す
 CCrystalTextView *CCrystalTextView::
 GetSiblingView (int nRow, int nCol)
 {
@@ -3303,6 +3375,7 @@ GetSiblingView (int nRow, int nCol)
   return static_cast<CCrystalTextView *>(pWnd);
 }
 
+// 機能: 指定行へ移動する
 void CCrystalTextView::
 GoToLine (int nLine, bool bRelative)
 {
@@ -3343,6 +3416,7 @@ GoToLine (int nLine, bool bRelative)
     }
 }
 
+// 機能: 初期表示時に表示状態を初期化する
 void CCrystalTextView::
 OnInitialUpdate ()
 {
@@ -3387,6 +3461,7 @@ OnInitialUpdate ()
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextView printing
 
+// 機能: 描画前のデバイスコンテキストを準備する
 void CCrystalTextView::
 OnPrepareDC (CDC * pDC, CPrintInfo * pInfo /*= nullptr*/)
 {
@@ -3400,12 +3475,14 @@ OnPrepareDC (CDC * pDC, CPrintInfo * pInfo /*= nullptr*/)
     }
 }
 
+// 機能: 印刷の準備を行う
 BOOL CCrystalTextView::
 OnPreparePrinting (CPrintInfo * pInfo)
 {
   return DoPreparePrinting (pInfo);
 }
 
+// 機能: 印刷のヘッダー文字列を返す
 void CCrystalTextView::
 GetPrintHeaderText (int nPageNum, CString & text)
 {
@@ -3413,6 +3490,7 @@ GetPrintHeaderText (int nPageNum, CString & text)
   text = _T ("");
 }
 
+// 機能: 印刷のフッター文字列を返す
 void CCrystalTextView::
 GetPrintFooterText (int nPageNum, CString & text)
 {
@@ -3420,6 +3498,7 @@ GetPrintFooterText (int nPageNum, CString & text)
   text.Format (_T ("Page %d/%d"), nPageNum, m_nPrintPages);
 }
 
+// 機能: 印刷のヘッダーを描画する
 void CCrystalTextView::
 PrintHeader (CDC * pdc, int nPageNum)
 {
@@ -3433,6 +3512,7 @@ PrintHeader (CDC * pdc, int nPageNum)
     pdc->DrawText (text, &rcHeader, DT_CENTER | DT_NOPREFIX | DT_TOP | DT_SINGLELINE);
 }
 
+// 機能: 印刷のフッターを描画する
 void CCrystalTextView::
 PrintFooter (CDC * pdc, int nPageNum)
 {
@@ -3453,6 +3533,7 @@ PrintFooter (CDC * pdc, int nPageNum)
 * @param nRight  [out] right margin
 * @param nBottom [out] Bottom margin
 */
+// 機能: 印刷の余白を返す
 void CCrystalTextView::
 GetPrintMargins (long & nLeft, long & nTop, long & nRight, long & nBottom)
 {
@@ -3464,6 +3545,7 @@ GetPrintMargins (long & nLeft, long & nTop, long & nRight, long & nBottom)
   nBottom = pApp->GetProfileInt(EDITPAD_SECTION, _T("PageBottom"), DEFAULT_PRINT_MARGIN);
 }
 
+// 機能: 印刷のページ分割を計算する
 void CCrystalTextView::
 RecalcPageLayouts (CDC * pdc, CPrintInfo * pInfo)
 {
@@ -3492,6 +3574,7 @@ RecalcPageLayouts (CDC * pdc, CPrintInfo * pInfo)
   m_nScreenLines = m_rcPrintArea.Height () / GetLineHeight ();
 }
 
+// 機能: 印刷用のフォントなどを確保する
 void CCrystalTextView::
 OnBeginPrinting (CDC * pdc, CPrintInfo * pInfo)
 {
@@ -3521,6 +3604,7 @@ OnBeginPrinting (CDC * pdc, CPrintInfo * pInfo)
   m_bPrinting = true;
 }
 
+// 機能: 印刷用のリソースを解放する
 void CCrystalTextView::
 OnEndPrinting (CDC * pdc, CPrintInfo * pInfo)
 {
@@ -3540,6 +3624,7 @@ OnEndPrinting (CDC * pdc, CPrintInfo * pInfo)
   m_bPrinting = false;
 }
 
+// 機能: 1 ページ分を印刷する
 void CCrystalTextView::
 OnPrint (CDC * pdc, CPrintInfo * pInfo)
 {
@@ -3645,6 +3730,7 @@ OnPrint (CDC * pdc, CPrintInfo * pInfo)
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextView message handlers
 
+// 機能: 行数を返す
 int CCrystalTextView::
 GetLineCount () const
 {
@@ -3657,6 +3743,7 @@ GetLineCount () const
 }
 
 //BEGIN SW
+// 機能: 折り返し後の全表示行数を返す
 int CCrystalTextView::GetSubLineCount()
 {
   const int nLineCount = GetLineCount();
@@ -3672,6 +3759,7 @@ int CCrystalTextView::GetSubLineCount()
   return CCrystalTextView::GetSubLineIndex( nLineCount - 1 ) + GetSubLines( nLineCount - 1 );
 }
 
+// 機能: 行の最初の表示行番号を返す
 int CCrystalTextView::GetSubLineIndex( int nLineIndex )
 {
   // if we do not wrap words, subline index of this line is equal to its index
@@ -3716,6 +3804,7 @@ int CCrystalTextView::GetSubLineIndex( int nLineIndex )
 }
 
 // See comment in the header file
+// 機能: 表示行番号から行と行内の表示行番号を求める
 void CCrystalTextView::GetLineBySubLine(int nSubLineIndex, int &nLine, int &nSubLine)
 {
   if (GetSubLineCount() == 0)
@@ -3758,6 +3847,7 @@ void CCrystalTextView::GetLineBySubLine(int nSubLineIndex, int &nLine, int &nSub
   nSubLine = nSubLineIndex - nSubLineIndex2;
 }
 
+// 機能: 行の文字数を返す
 int CCrystalTextView::
 GetLineLength (int nLineIndex) const
 {
@@ -3766,6 +3856,7 @@ GetLineLength (int nLineIndex) const
   return m_pTextBuffer->GetLineLength (nLineIndex);
 }
 
+// 機能: 改行を含む行の文字数を返す
 int CCrystalTextView::
 GetFullLineLength (int nLineIndex) const
 {
@@ -3775,6 +3866,7 @@ GetFullLineLength (int nLineIndex) const
 }
 
 // How many bytes of line are displayed on-screen?
+// 機能: 表示する行の長さを返す (改行表示の設定を反映)
 int CCrystalTextView::
 GetViewableLineLength (int nLineIndex) const
 {
@@ -3784,6 +3876,7 @@ GetViewableLineLength (int nLineIndex) const
     return GetLineLength(nLineIndex);
 }
 
+// 機能: 行の文字列へのポインタを返す
 const tchar_t* CCrystalTextView::
 GetLineChars (int nLineIndex) const
 {
@@ -3798,6 +3891,7 @@ GetLineChars (int nLineIndex) const
  * @note no need to reinitialize the horizontal scrollbar
  * no need to reset the editor options (m_bOvrMode, m_bLastReplace)
  */
+// 機能: ビューをテキストバッファに付け直す
 void CCrystalTextView::
 ReAttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
 {
@@ -3829,6 +3923,7 @@ ReAttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
  * @brief Attach buffer (maybe for the first time)
  * initialize the view and initialize both scrollbars
  */
+// 機能: ビューをテキストバッファに関連付ける
 void CCrystalTextView::
 AttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
 {
@@ -3861,6 +3956,7 @@ AttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
   InvalidateHorzScrollBar ();
 }
 
+// 機能: ビューとテキストバッファの関連付けを解除する
 void CCrystalTextView::
 DetachFromBuffer ()
 {
@@ -3873,6 +3969,7 @@ DetachFromBuffer ()
     }
 }
 
+// 機能: 画面に表示できる行数を返す
 int CCrystalTextView::
 GetScreenLines ()
 {
@@ -3885,6 +3982,7 @@ GetScreenLines ()
   return m_nScreenLines;
 }
 
+// 機能: 色番号に対応する文字を斜体にするかを返す
 bool CCrystalTextView::
 GetItalic (int nColorIndex)
 {
@@ -3896,6 +3994,7 @@ GetItalic (int nColorIndex)
   // return nColorIndex == COLORINDEX_COMMENT;
 }
 
+// 機能: 色番号に対応する文字を太字にするかを返す
 bool CCrystalTextView::
 GetBold (int nColorIndex)
 {
@@ -3908,6 +4007,7 @@ GetBold (int nColorIndex)
     return false;
 }
 
+// 機能: 画面に表示できる桁数を返す
 int CCrystalTextView::
 GetScreenChars ()
 {
@@ -3920,6 +4020,7 @@ GetScreenChars ()
   return m_nScreenChars;
 }
 
+// 機能: 破棄時にバッファとの関連付けを解除する
 void CCrystalTextView::
 OnDestroy ()
 {
@@ -3935,6 +4036,7 @@ OnDestroy ()
     }
 }
 
+// 機能: 背景消去を抑止する
 BOOL CCrystalTextView::
 OnEraseBkgnd (CDC * pdc)
 {
@@ -3942,6 +4044,7 @@ OnEraseBkgnd (CDC * pdc)
   return true;
 }
 
+// 機能: サイズ変更時に折り返しとスクロールバーを再計算する
 void CCrystalTextView::
 OnSize (UINT nType, int cx, int cy)
 {
@@ -3971,6 +4074,7 @@ OnSize (UINT nType, int cx, int cy)
   InvalidateHorzScrollBar ();
 }
 
+// 機能: 隣のビューとスクロール位置を同期する
 void CCrystalTextView::
 UpdateSiblingScrollPos (bool bHorz)
 {
@@ -4012,6 +4116,7 @@ UpdateSiblingScrollPos (bool bHorz)
     }
 }
 
+// 機能: 隣のビューからの更新を反映する
 void CCrystalTextView::
 OnUpdateSibling (CCrystalTextView * pUpdateSource, bool bHorz)
 {
@@ -4042,6 +4147,7 @@ OnUpdateSibling (CCrystalTextView * pUpdateSource, bool bHorz)
     }
 }
 
+// 機能: 縦スクロールバーの範囲を再計算する
 void CCrystalTextView::
 RecalcVertScrollBar (bool bPositionOnly /*= false*/, bool bRedraw /*= true */)
 {
@@ -4069,6 +4175,7 @@ RecalcVertScrollBar (bool bPositionOnly /*= false*/, bool bRedraw /*= true */)
   VERIFY (SetScrollInfo (SB_VERT, &si, bRedraw));
 }
 
+// 機能: 縦スクロールを処理する
 void CCrystalTextView::
 OnVScroll (UINT nSBCode, UINT nPos, CScrollBar * pScrollBar)
 {
@@ -4131,6 +4238,7 @@ OnVScroll (UINT nSBCode, UINT nPos, CScrollBar * pScrollBar)
   UpdateCaret ();
 }
 
+// 機能: 横スクロールバーの範囲を再計算する
 void CCrystalTextView::
 RecalcHorzScrollBar (bool bPositionOnly /*= false*/, bool bRedraw /*= true */)
 {
@@ -4185,6 +4293,7 @@ RecalcHorzScrollBar (bool bPositionOnly /*= false*/, bool bRedraw /*= true */)
   VERIFY (SetScrollInfo (SB_HORZ, &si, bRedraw));
 }
 
+// 機能: 横スクロールを処理する
 void CCrystalTextView::
 OnHScroll (UINT nSBCode, UINT nPos, CScrollBar * pScrollBar)
 {
@@ -4249,6 +4358,7 @@ OnHScroll (UINT nSBCode, UINT nPos, CScrollBar * pScrollBar)
   UpdateCaret ();
 }
 
+// 機能: マウスカーソルの形状を設定する
 BOOL CCrystalTextView::
 OnSetCursor (CWnd * pWnd, UINT nHitTest, UINT message)
 {
@@ -4293,6 +4403,7 @@ OnSetCursor (CWnd * pWnd, UINT nHitTest, UINT message)
   return CView::OnSetCursor (pWnd, nHitTest, message);
 }
 
+// 機能: クライアント座標をテキスト上の理想位置に変換する
 int CCrystalTextView::
 ClientToIdealTextPos (int x)
 {
@@ -4310,6 +4421,7 @@ ClientToIdealTextPos (int x)
  * @return Text position (line index, char index in line).
  * @note For gray selection area char index is 0.
  */
+// 機能: クライアント座標をテキスト上の位置に変換する
 CEPoint CCrystalTextView::
 ClientToText (const CPoint & point)
 {
@@ -4478,6 +4590,7 @@ ClientToText (const CPoint & point)
   return pt;
 }
 
+// 機能: クライアント座標を表形式の列番号に変換する
 int CCrystalTextView::
 ClientToColumn (int x)
 {
@@ -4495,6 +4608,7 @@ ClientToColumn (int x)
   return -1;
 }
 
+// 機能: クライアント座標が列幅変更位置にあるかを判定する
 int CCrystalTextView::
 ClientToColumnResizing (int x)
 {
@@ -4508,6 +4622,7 @@ ClientToColumnResizing (int x)
   return -1;
 }
 #ifdef _DEBUG
+// 機能: テキスト位置が有効かを検査する (デバッグ用)
 void CCrystalTextView::
 AssertValidTextPos (const CEPoint & point)
 {
@@ -4520,6 +4635,7 @@ AssertValidTextPos (const CEPoint & point)
 }
 #endif
 
+// 機能: テキスト位置が有効かを判定する
 bool CCrystalTextView::
 IsValidTextPos (const CEPoint &point)
 {
@@ -4527,6 +4643,7 @@ IsValidTextPos (const CEPoint &point)
     point.y >= 0 && point.y < GetLineCount () && point.x >= 0 && point.x <= GetLineLength (point.y);
 }
 
+// 機能: テキスト位置の桁が有効かを判定する
 bool CCrystalTextView::
 IsValidTextPosX (const CEPoint &point)
 {
@@ -4534,6 +4651,7 @@ IsValidTextPosX (const CEPoint &point)
     point.y >= 0 && point.y < GetLineCount () && point.x >= 0 && point.x <= GetLineLength (point.y);
 }
 
+// 機能: テキスト位置の行が有効かを判定する
 bool CCrystalTextView::
 IsValidTextPosY (const CEPoint &point)
 {
@@ -4541,6 +4659,7 @@ IsValidTextPosY (const CEPoint &point)
     point.y >= 0 && point.y < GetLineCount ();
 }
 
+// 機能: テキスト上の位置をクライアント座標に変換する
 CPoint CCrystalTextView::
 TextToClient (const CEPoint & point)
 {
@@ -4648,6 +4767,7 @@ TextToClient (const CEPoint & point)
     }
 }
 
+// 機能: 表形式の列番号をクライアント座標に変換する
 int CCrystalTextView::
 ColumnToClient (int nColumn)
 {
@@ -4661,6 +4781,7 @@ ColumnToClient (int nColumn)
   return columnleft;
 }
 
+// 機能: 行範囲を再描画対象にする
 void CCrystalTextView::
 InvalidateLines (int nLine1, int nLine2, bool bInvalidateMargin /*= false*/ )
 {
@@ -4705,6 +4826,7 @@ InvalidateLines (int nLine1, int nLine2, bool bInvalidateMargin /*= false*/ )
     }
 }
 
+// 機能: 選択範囲を設定して再描画する
 void CCrystalTextView::
 SetSelection (const CEPoint & ptStart, const CEPoint & ptEnd, bool bUpdateView /* = true */)
 {
@@ -4724,6 +4846,7 @@ SetSelection (const CEPoint & ptStart, const CEPoint & ptEnd, bool bUpdateView /
   m_ptSelEnd = ptEnd;
 }
 
+// 機能: 位置を文字の境界に合わせる
 void CCrystalTextView::
 AdjustTextPoint (CPoint & point)
 {
@@ -4731,6 +4854,7 @@ AdjustTextPoint (CPoint & point)
 
 }
 
+// 機能: フォーカス取得時にキャレットを表示する
 void CCrystalTextView::
 OnSetFocus (CWnd * pOldWnd)
 {
@@ -4742,6 +4866,7 @@ OnSetFocus (CWnd * pOldWnd)
   UpdateCaret ();
 }
 
+// 機能: 構文解析器で 1 行の色ブロックを求める
 std::vector<TEXTBLOCK> CCrystalTextView::
 ParseLine (int nLineIndex)
 {
@@ -4753,6 +4878,7 @@ ParseLine (int nLineIndex)
   return blocks;
 }
 
+// 機能: 文字位置からタブ展開後の桁位置を求める
 int CCrystalTextView::
 CalculateActualOffset (int nLineIndex, int nCharIndex, bool bAccumulate)
 {
@@ -4859,6 +4985,7 @@ CalculateActualOffset (int nLineIndex, int nCharIndex, bool bAccumulate)
     }
 }
 
+// 機能: 桁位置から近い文字位置を求める
 int CCrystalTextView::
 ApproxActualOffset (int nLineIndex, int nOffset)
 {
@@ -4929,12 +5056,14 @@ ApproxActualOffset (int nLineIndex, int nOffset)
   return nLength;
 }
 
+// 機能: 指定位置が見えるようにスクロールする
 void CCrystalTextView::
 EnsureVisible (CEPoint pt)
 {
   EnsureVisible(pt, pt);
 }
 
+// 機能: フォーカス喪失時にキャレットを隠す
 void CCrystalTextView::
 OnKillFocus (CWnd * pNewWnd)
 {
@@ -4952,6 +5081,7 @@ OnKillFocus (CWnd * pNewWnd)
     }
 }
 
+// 機能: システム色の変更を反映する
 void CCrystalTextView::
 OnSysColorChange ()
 {
@@ -4959,6 +5089,7 @@ OnSysColorChange ()
   Invalidate ();
 }
 
+// 機能: 指定範囲のテキストを取得する
 void CCrystalTextView::
 GetText (const CEPoint & ptStart, const CEPoint & ptEnd, CString & text, bool bExcludeInvisibleLines /*= true*/)
 {
@@ -4972,6 +5103,7 @@ GetText (const CEPoint & ptStart, const CEPoint & ptEnd, CString & text, bool bE
     text = _T ("");
 }
 
+// 機能: 矩形選択範囲のテキストを取得する
 void CCrystalTextView::
 GetTextInColumnSelection (CString & text, bool bExcludeInvisibleLines /*= true*/)
 {
@@ -5006,6 +5138,7 @@ GetTextInColumnSelection (CString & text, bool bExcludeInvisibleLines /*= true*/
   text.FreeExtra ();
 }
 
+// 機能: テキストバッファの変更をビューに反映する
 void CCrystalTextView::
 UpdateView (CCrystalTextView * pSource, CUpdateContext * pContext,
             updateview_flags_t dwFlags, int nLineIndex /*= -1*/ )
@@ -5115,6 +5248,7 @@ UpdateView (CCrystalTextView * pSource, CUpdateContext * pContext,
     }
 }
 
+// 機能: リソースのハンドルを返す
 HINSTANCE CCrystalTextView::
 GetResourceHandle ()
 {
@@ -5127,6 +5261,7 @@ GetResourceHandle ()
 #endif
 }
 
+// 機能: ウィンドウ作成時に初期化する
 int CCrystalTextView::
 OnCreate (LPCREATESTRUCT lpCreateStruct)
 {
@@ -5153,6 +5288,7 @@ OnCreate (LPCREATESTRUCT lpCreateStruct)
   return 0;
 }
 
+// 機能: 選択の起点を設定する
 void CCrystalTextView::
 SetAnchor (const CEPoint & ptNewAnchor)
 {
@@ -5160,6 +5296,7 @@ SetAnchor (const CEPoint & ptNewAnchor)
   m_ptAnchor = ptNewAnchor;
 }
 
+// 機能: キー入力を前処理する
 BOOL CCrystalTextView::
 PreTranslateMessage (MSG * pMsg)
 {
@@ -5182,6 +5319,7 @@ PreTranslateMessage (MSG * pMsg)
   return CView::PreTranslateMessage (pMsg);
 }
 
+// 機能: カーソル位置を設定する
 void CCrystalTextView::
 SetCursorPos (const CEPoint & ptCursorPos)
 {
@@ -5191,6 +5329,7 @@ SetCursorPos (const CEPoint & ptCursorPos)
   UpdateCaret ();
 }
 
+// 機能: IME 変換ウィンドウの位置を更新する
 void CCrystalTextView::
 UpdateCompositionWindowPos() /* IME */
 {
@@ -5204,6 +5343,7 @@ UpdateCompositionWindowPos() /* IME */
   ImmReleaseContext(m_hWnd, hIMC);
 }
 
+// 機能: IME 変換ウィンドウのフォントを更新する
 void CCrystalTextView::
 UpdateCompositionWindowFont() /* IME */
 {
@@ -5214,6 +5354,7 @@ UpdateCompositionWindowFont() /* IME */
   ImmReleaseContext(m_hWnd, hIMC);
 }
 
+// 機能: 上余白の表示を設定する
 void CCrystalTextView::
 SetTopMargin (bool bTopMargin)
 {
@@ -5230,6 +5371,7 @@ SetTopMargin (bool bTopMargin)
     }
 }
 
+// 機能: 選択余白の表示を設定する
 void CCrystalTextView::
 SetSelectionMargin (bool bSelMargin)
 {
@@ -5246,6 +5388,7 @@ SetSelectionMargin (bool bSelMargin)
     }
 }
 
+// 機能: 行番号の表示を設定する
 void CCrystalTextView::
 SetViewLineNumbers (bool bViewLineNumbers)
 {
@@ -5262,6 +5405,7 @@ SetViewLineNumbers (bool bViewLineNumbers)
     }
 }
 
+// 機能: 表示フォントを設定する
 void CCrystalTextView::
 SetFont (const LOGFONT & lf)
 {
@@ -5282,6 +5426,7 @@ SetFont (const LOGFONT & lf)
 #endif
 }
 
+// 機能: ステータスバーのカーソル位置表示を更新する
 void CCrystalTextView::
 OnUpdateIndicatorPosition (CCmdUI * pCmdUI)
 {
@@ -5296,6 +5441,7 @@ OnUpdateIndicatorPosition (CCmdUI * pCmdUI)
   //END SW
 }
 
+// 機能: ステータスバーの改行形式表示を更新する
 void CCrystalTextView::
 OnUpdateIndicatorCRLF (CCmdUI * pCmdUI)
 {
@@ -5337,6 +5483,7 @@ OnUpdateIndicatorCRLF (CCmdUI * pCmdUI)
     }
 }
 
+// 機能: 番号付きブックマークを切り替える
 void CCrystalTextView::
 OnToggleBookmark (UINT nCmdID)
 {
@@ -5350,6 +5497,7 @@ OnToggleBookmark (UINT nCmdID)
     }
 }
 
+// 機能: 番号付きブックマークへ移動する
 void CCrystalTextView::
 OnGoBookmark (UINT nCmdID)
 {
@@ -5370,6 +5518,7 @@ OnGoBookmark (UINT nCmdID)
     }
 }
 
+// 機能: 番号付きブックマークを全て削除する
 void CCrystalTextView::
 OnClearBookmarks ()
 {
@@ -5387,6 +5536,7 @@ OnClearBookmarks ()
     }
 }
 
+// 機能: キャレットを表示する
 void CCrystalTextView::
 ShowCursor ()
 {
@@ -5394,6 +5544,7 @@ ShowCursor ()
   UpdateCaret ();
 }
 
+// 機能: キャレットを隠す
 void CCrystalTextView::
 HideCursor ()
 {
@@ -5401,12 +5552,14 @@ HideCursor ()
   UpdateCaret ();
 }
 
+// 機能: ドラッグ & ドロップの移動元の処理を行う
 void CCrystalTextView::
 OnDropSource (DROPEFFECT de)
 {
   ASSERT (de == DROPEFFECT_COPY);
 }
 
+// 機能: ドラッグするデータを作る
 HGLOBAL CCrystalTextView::
 PrepareDragData ()
 {
@@ -5443,6 +5596,7 @@ PrepareDragData ()
  * @param [in] bCursorToLeft If true cursor is positioned to Left-end of text
  *  selection, if false cursor is positioned to right-end.
  */
+// 機能: 指定範囲を選択状態にして表示する
 bool CCrystalTextView::
 HighlightText (const CEPoint & ptStartPos, int nLength,
     bool bCursorToLeft /*= false*/, bool bUpdateView /*= true*/)
@@ -5488,6 +5642,7 @@ HighlightText (const CEPoint & ptStartPos, int nLength,
   return true;
 }
 
+// 機能: 現在位置から文字列を検索する
 bool CCrystalTextView::
 FindText (const tchar_t* pszText, const CEPoint & ptStartPos, DWORD dwFlags,
           bool bWrapSearch, CEPoint * pptFoundPos)
@@ -5504,6 +5659,7 @@ FindText (const tchar_t* pszText, const CEPoint & ptStartPos, DWORD dwFlags,
                           dwFlags, bWrapSearch, pptFoundPos);
 }
 
+// 機能: 文字列に含まれる改行の数を数える
 int HowManyEOLs (const tchar_t* s, size_t length)
 {
   int newlineCount = 0;
@@ -5529,6 +5685,7 @@ int HowManyEOLs (const tchar_t* s, size_t length)
   return newlineCount;
 }
 
+// 機能: 指定範囲内で文字列を検索する
 bool CCrystalTextView::
 FindTextInBlock (const tchar_t* pszText, const CEPoint & ptStartPosition,
                  const CEPoint & ptBlockBegin, const CEPoint & ptBlockEnd,
@@ -5775,6 +5932,7 @@ FindTextInBlock (const tchar_t* pszText, const CEPoint & ptStartPosition,
   //~ ASSERT (false);               // Unreachable
 }
 
+// 機能: 検索開始位置を返す
 CEPoint CCrystalTextView::
 GetSearchPos(findtext_flags_t dwSearchFlags)
 {
@@ -5792,6 +5950,7 @@ GetSearchPos(findtext_flags_t dwSearchFlags)
   return ptSearchPos;
 }
 
+// 機能: 検索条件を指定して文字列を検索する
 bool CCrystalTextView::
 FindText (const LastSearchInfos * lastSearch)
 {
@@ -5818,6 +5977,7 @@ FindText (const LastSearchInfos * lastSearch)
   return true;
 }
 
+// 機能: 検索ダイアログを表示する
 void CCrystalTextView::
 OnEditFind ()
 {
@@ -5865,6 +6025,7 @@ OnEditFind ()
 
 }
 
+// 機能: 前回の検索を繰り返す
 void CCrystalTextView::
 OnEditRepeat ()
 {
@@ -5938,12 +6099,14 @@ OnEditRepeat ()
     OnEditFind(); // No previous find, open Find-dialog
 }
 
+// 機能: 「次を検索」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateEditRepeat (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (true);
 }
 
+// 機能: マーカーダイアログを表示する
 void CCrystalTextView::
 OnEditMark ()
 {
@@ -5976,6 +6139,7 @@ OnEditMark ()
     }
 }
 
+// 機能: ページ設定ダイアログを表示する
 void CCrystalTextView::
 OnFilePageSetup ()
 {
@@ -6017,6 +6181,7 @@ OnFilePageSetup ()
  * This functions adds bookmark or removes bookmark on given line.
  * @param [in] Index (0-based) of line to add/remove bookmark.
  */
+// 機能: 行のブックマークを切り替える
 void CCrystalTextView::ToggleBookmark(int nLine)
 {
   ASSERT(nLine >= 0 && nLine < GetLineCount());
@@ -6035,12 +6200,14 @@ void CCrystalTextView::ToggleBookmark(int nLine)
 /** 
  * @brief Called when Toggle Bookmark is selected from the GUI.
  */
+// 機能: カーソル行のブックマークを切り替える
 void CCrystalTextView::
 OnToggleBookmark ()
 {
   ToggleBookmark(m_ptCursorPos.y);
 }
 
+// 機能: 次のブックマークへ移動する
 void CCrystalTextView::
 OnNextBookmark ()
 {
@@ -6059,6 +6226,7 @@ OnNextBookmark ()
     }
 }
 
+// 機能: 前のブックマークへ移動する
 void CCrystalTextView::
 OnPrevBookmark ()
 {
@@ -6077,6 +6245,7 @@ OnPrevBookmark ()
     }
 }
 
+// 機能: 全ブックマークを削除する
 void CCrystalTextView::
 OnClearAllBookmarks ()
 {
@@ -6092,24 +6261,28 @@ OnClearAllBookmarks ()
     }
 }
 
+// 機能: 「次のブックマーク」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateNextBookmark (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (m_bBookmarkExist);
 }
 
+// 機能: 「前のブックマーク」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdatePrevBookmark (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (m_bBookmarkExist);
 }
 
+// 機能: 「全ブックマーク削除」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateClearAllBookmarks (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (m_bBookmarkExist);
 }
 
+// 機能: タブ / 空白の可視化を設定する
 void CCrystalTextView::
 SetViewTabs (bool bViewTabs)
 {
@@ -6121,6 +6294,7 @@ SetViewTabs (bool bViewTabs)
     }
 }
 
+// 機能: 改行の可視化を設定する
 void CCrystalTextView::
 SetViewEols (bool bViewEols, bool bDistinguishEols)
 {
@@ -6133,6 +6307,7 @@ SetViewEols (bool bViewEols, bool bDistinguishEols)
     }
 }
 
+// 機能: ビューのフラグを設定する
 void CCrystalTextView::
 SetFlags (DWORD dwFlags)
 {
@@ -6144,6 +6319,7 @@ SetFlags (DWORD dwFlags)
     }
 }
 
+// 機能: 上余白の高さを返す
 int CCrystalTextView::
 GetTopMarginHeight()
 {
@@ -6160,6 +6336,7 @@ GetTopMarginHeight()
  * biggest number fits.
  * @return Margin area width in pixels.
  */
+// 機能: 左余白の幅を返す
 int CCrystalTextView::
 GetMarginWidth (CDC *pdc /*= nullptr*/)
 {
@@ -6191,6 +6368,7 @@ GetMarginWidth (CDC *pdc /*= nullptr*/)
   return nMarginWidth;
 }
 
+// 機能: 別のビューから表示設定をコピーする
 void CCrystalTextView::CopyProperties (CCrystalTextView *pSource)
 {
   m_nTopLine = pSource->m_nTopLine;
@@ -6216,6 +6394,7 @@ void CCrystalTextView::CopyProperties (CCrystalTextView *pSource)
 // drivers let you set the ammount of scroll, but I
 // don't know how to retrieve this or if they just
 // adjust the zDelta you get here.
+// 機能: マウスホイールで縦スクロールする
 BOOL CCrystalTextView::
 OnMouseWheel (UINT nFlags, short zDelta, CPoint pt)
 {
@@ -6237,6 +6416,7 @@ OnMouseWheel (UINT nFlags, short zDelta, CPoint pt)
   return CView::OnMouseWheel (nFlags, zDelta, pt);
 }
 
+// 機能: 横ホイールで横スクロールする
 void CCrystalTextView::
 OnMouseHWheel (UINT nFlags, short zDelta, CPoint pt)
 {
@@ -6257,6 +6437,7 @@ OnMouseHWheel (UINT nFlags, short zDelta, CPoint pt)
   CView::OnMouseHWheel (nFlags, zDelta, pt);
 }
 
+// 機能: 構文種別をメニューから変更する
 void CCrystalTextView::
 OnSourceType (UINT nId)
 {
@@ -6264,12 +6445,14 @@ OnSourceType (UINT nId)
   Invalidate ();
 }
 
+// 機能: 構文種別メニューのチェック状態を更新する
 void CCrystalTextView::
 OnUpdateSourceType (CCmdUI * pCmdUI)
 {
   pCmdUI->SetRadio (LangServices::GetTextType ((pCmdUI->m_nID - ID_SOURCE_PLAIN)) == m_CurSourceDef);
 }
 
+// 機能: 文字の括弧の種類を返す
 int
 bracetype (tchar_t c)
 {
@@ -6278,6 +6461,7 @@ bracetype (tchar_t c)
   return pos != nullptr ? (int) (pos - braces) + 1 : 0;
 }
 
+// 機能: 文字列の括弧の種類を返す
 int
 bracetype (const tchar_t* s)
 {
@@ -6286,6 +6470,7 @@ bracetype (const tchar_t* s)
   return bracetype (*s);
 }
 
+// 機能: 対応する括弧へ移動する
 void CCrystalTextView::
 OnMatchBrace ()
 {
@@ -6307,6 +6492,7 @@ OnMatchBrace ()
     }
 }
 
+// 機能: 「対応する括弧」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateMatchBrace (CCmdUI * pCmdUI)
 {
@@ -6316,6 +6502,7 @@ OnUpdateMatchBrace (CCmdUI * pCmdUI)
   pCmdUI->Enable (ptCursorPos.x < nLength && (bracetype (*pszText) || ptCursorPos.x > 0 && bracetype (pszText[-1])) || ptCursorPos.x > 0 && bracetype (pszText[-1]));
 }
 
+// 機能: 行移動ダイアログを表示する
 void CCrystalTextView::
 OnEditGoTo ()
 {
@@ -6323,12 +6510,14 @@ OnEditGoTo ()
   dlg.DoModal ();
 }
 
+// 機能: ソース / ヘッダー切り替えメニューの状態を更新する
 void CCrystalTextView::
 OnUpdateToggleSourceHeader (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (m_CurSourceDef->type == LangServices::LanguageId::SRC_C);
 }
 
+// 機能: 対応するソース / ヘッダーファイルを開く
 void CCrystalTextView::
 OnToggleSourceHeader ()
 {
@@ -6407,12 +6596,14 @@ OnToggleSourceHeader ()
     }
 }
 
+// 機能: 「上余白」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateTopMargin (CCmdUI * pCmdUI)
 {
   pCmdUI->SetCheck (m_bTopMargin);
 }
 
+// 機能: 上余白の表示を切り替える
 void CCrystalTextView::
 OnTopMargin ()
 {
@@ -6424,12 +6615,14 @@ OnTopMargin ()
   SetTopMargin (!m_bTopMargin);
 }
 
+// 機能: 「選択余白」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateSelMargin (CCmdUI * pCmdUI)
 {
   pCmdUI->SetCheck (m_bSelMargin);
 }
 
+// 機能: 選択余白の表示を切り替える
 void CCrystalTextView::
 OnSelMargin ()
 {
@@ -6441,12 +6634,14 @@ OnSelMargin ()
   SetSelectionMargin (!m_bSelMargin);
 }
 
+// 機能: 「折り返し」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateWordWrap (CCmdUI * pCmdUI)
 {
   pCmdUI->SetCheck (m_bWordWrap);
 }
 
+// 機能: 折り返しを切り替える
 void CCrystalTextView::
 OnWordWrap ()
 {
@@ -6463,6 +6658,7 @@ OnWordWrap ()
     }
 }
 
+// 機能: 強制的に再描画する
 void CCrystalTextView::
 OnForceRedraw ()
 {
@@ -6470,6 +6666,7 @@ OnForceRedraw ()
   RedrawWindow (nullptr, nullptr, RDW_INVALIDATE|RDW_UPDATENOW|RDW_ERASE|RDW_ERASENOW);
 }
 
+// 機能: 矩形選択モードを切り替える
 void CCrystalTextView::
 OnToggleColumnSelection ()
 {
@@ -6477,6 +6674,7 @@ OnToggleColumnSelection ()
   Invalidate ();
 }
 
+// 機能: 描画方式 (GDI / DirectWrite) を設定する
 void CCrystalTextView::SetRenderingMode(RENDERING_MODE nRenderingMode)
 {
 #ifdef _WIN64
@@ -6490,11 +6688,13 @@ void CCrystalTextView::SetRenderingMode(RENDERING_MODE nRenderingMode)
 }
 
 //BEGIN SW
+// 機能: 折り返しが有効かを返す
 bool CCrystalTextView::GetWordWrapping() const
 {
   return m_bWordWrap;
 }
 
+// 機能: 折り返しを設定する
 void CCrystalTextView::SetWordWrapping( bool bWordWrap )
 {
   m_bWordWrap = bWordWrap;
@@ -6506,6 +6706,7 @@ void CCrystalTextView::SetWordWrapping( bool bWordWrap )
     }
 }
 
+// 機能: 折り返し用パーサーを設定する
 CCrystalParser *CCrystalTextView::SetParser( CCrystalParser *pParser )
 {
   CCrystalParser	*pOldParser = m_pParser;
@@ -6521,6 +6722,7 @@ CCrystalParser *CCrystalTextView::SetParser( CCrystalParser *pParser )
 /**
  * @brief Set syntax parser using the new interface.
  */
+// 機能: 構文解析器を設定する
 void CCrystalTextView::SetSyntaxParser(std::shared_ptr<LangServices::ISyntaxParser> pParser)
 {
   m_pSyntaxParser = std::move(pParser);
@@ -6539,6 +6741,7 @@ void CCrystalTextView::SetSyntaxParser(std::shared_ptr<LangServices::ISyntaxPars
 /**
  * @brief Return whether a line is visible.
  */
+// 機能: 行が表示対象かを返す
 bool CCrystalTextView::GetLineVisible (int nLineIndex) const
 {
   return !m_bHideLines || !(GetLineFlags (nLineIndex) & LF_INVISIBLE);
@@ -6546,6 +6749,7 @@ bool CCrystalTextView::GetLineVisible (int nLineIndex) const
 
 //BEGIN SW
 // incremental search imlementation
+// 機能: コマンドメッセージを振り分ける
 BOOL CCrystalTextView::OnCmdMsg( UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO *pHandlerInfo )
 {
   // just look for commands
@@ -6566,6 +6770,7 @@ BOOL CCrystalTextView::OnCmdMsg( UINT nID, int nCode, void* pExtra, AFX_CMDHANDL
   return CView::OnCmdMsg( nID, nCode, pExtra, pHandlerInfo );
 }
 
+// 機能: 文字入力を処理する (インクリメンタル検索用)
 void CCrystalTextView::OnChar( wchar_t nChar, UINT nRepCnt, UINT nFlags )
 {
   CView::OnChar( nChar, nRepCnt, nFlags );
@@ -6612,6 +6817,7 @@ void CCrystalTextView::OnChar( wchar_t nChar, UINT nRepCnt, UINT nFlags )
   OnEditFindIncremental();
 }
 
+// 機能: IME 変換の開始を処理する
 LRESULT CCrystalTextView::OnImeStartComposition(WPARAM wParam, LPARAM lParam) /* IME */
 {
   UpdateCompositionWindowFont();
@@ -6620,6 +6826,7 @@ LRESULT CCrystalTextView::OnImeStartComposition(WPARAM wParam, LPARAM lParam) /*
   return DefWindowProc(WM_IME_STARTCOMPOSITION, wParam, lParam);
 }
 
+// 機能: IME 再変換用の文字列を作る
 LRESULT CCrystalTextView::BuildReconvertString(
     RECONVERTSTRING* pReconv, int nLineIndex, DWORD dwTargetCharOffset, DWORD dwTargetCharLen)
 {
@@ -6661,6 +6868,7 @@ LRESULT CCrystalTextView::BuildReconvertString(
   return static_cast<LRESULT>(dwSize);
 }
 
+// 機能: IME からの要求に応える
 LRESULT CCrystalTextView::OnImeRequest(WPARAM wParam, LPARAM lParam)
 {
   if (wParam != IMR_RECONVERTSTRING &&
@@ -6743,6 +6951,7 @@ LRESULT CCrystalTextView::OnImeRequest(WPARAM wParam, LPARAM lParam)
   return 0;  // Should not reach here
 }
 
+// 機能: インクリメンタル検索中の BackSpace を処理する
 void CCrystalTextView::OnEditDeleteBack() 
 {
   if( !m_bIncrementalSearchForward && !m_bIncrementalSearchBackward )
@@ -6757,6 +6966,7 @@ void CCrystalTextView::OnEditDeleteBack()
 }
 
 
+// 機能: インクリメンタル検索を開始する
 void CCrystalTextView::OnEditFindIncremental( bool bFindNextOccurence /*= false*/ )
 {
   // when string is empty, then goto position where the search starts
@@ -6802,6 +7012,7 @@ void CCrystalTextView::OnEditFindIncremental( bool bFindNextOccurence /*= false*
 
 
 
+// 機能: 前方へのインクリメンタル検索を開始する
 void CCrystalTextView::OnEditFindIncrementalForward()
 {
   if( !m_bIncrementalSearchForward && !m_bIncrementalSearchBackward )
@@ -6833,6 +7044,7 @@ void CCrystalTextView::OnEditFindIncrementalForward()
   OnEditFindIncremental();
 }
 
+// 機能: 後方へのインクリメンタル検索を開始する
 void CCrystalTextView::OnEditFindIncrementalBackward()
 {
   if( !m_bIncrementalSearchForward && !m_bIncrementalSearchBackward )
@@ -6864,6 +7076,7 @@ void CCrystalTextView::OnEditFindIncrementalBackward()
   OnEditFindIncremental();
 }
 
+// 機能: 前方インクリメンタル検索メニューの状態を更新する
 void CCrystalTextView::OnUpdateEditFindIncrementalForward(CCmdUI* pCmdUI)
 {
   if (m_pTextBuffer != nullptr)
@@ -6876,6 +7089,7 @@ void CCrystalTextView::OnUpdateEditFindIncrementalForward(CCmdUI* pCmdUI)
   pCmdUI->Enable(false);
 }
 
+// 機能: 後方インクリメンタル検索メニューの状態を更新する
 void CCrystalTextView::OnUpdateEditFindIncrementalBackward(CCmdUI* pCmdUI)
 {
   if (m_pTextBuffer != nullptr)
@@ -6886,6 +7100,7 @@ void CCrystalTextView::OnUpdateEditFindIncrementalBackward(CCmdUI* pCmdUI)
   pCmdUI->Enable(false);
 }
 
+// 機能: インクリメンタル検索の状態をステータスバーに表示する
 void CCrystalTextView::OnUpdateStatusMessage( CStatusBar *pStatusBar )
 {
   static bool	bUpdatedAtLastCall = false;
@@ -6921,16 +7136,19 @@ void CCrystalTextView::OnUpdateStatusMessage( CStatusBar *pStatusBar )
 }
 //END SW
 
+// 機能: テキストバッファが初期化済みかを判定する
 bool CCrystalTextView::IsTextBufferInitialized () const
 {
   return m_pTextBuffer && m_pTextBuffer->IsTextBufferInitialized(); 
 }
 
+// 機能: 行の改行文字列を返す
 CString CCrystalTextView::GetTextBufferEol(int nLine) const
 {
   return m_pTextBuffer->GetLineEol(nLine); 
 }
 
+// 機能: マーカー管理を設定する
 void CCrystalTextView::SetMarkersContext(CCrystalTextMarkers * pMarkers)
 {
   if (pMarkers)
@@ -6939,6 +7157,7 @@ void CCrystalTextView::SetMarkersContext(CCrystalTextMarkers * pMarkers)
 }
 
 #ifdef _UNICODE
+// 機能: Unicode 文字が占める桁数 (全角 / 半角) を返す
 int CCrystalTextView::GetCharCellCountUnicodeChar(const wchar_t *pch)
 {  
   wchar_t ch = *pch;
@@ -6981,6 +7200,7 @@ int CCrystalTextView::GetCharCellCountUnicodeChar(const wchar_t *pch)
 #endif
 
 /** @brief Reset computed unicode character widths. */
+// 機能: 文字幅のキャッシュを初期化する
 void CCrystalTextView::ResetCharWidths ()
 {
 #ifdef _UNICODE
@@ -6990,6 +7210,7 @@ void CCrystalTextView::ResetCharWidths ()
 }
 
 // This function assumes selection is in one line
+// 機能: 指定範囲が見えるようにスクロールする
 void CCrystalTextView::EnsureVisible (CEPoint ptStart, CEPoint ptEnd)
 {
   //  Scroll vertically
@@ -7126,6 +7347,7 @@ void CCrystalTextView::EnsureVisible (CEPoint ptStart, CEPoint ptEnd)
 
 // Analyze the first line of file to detect its type
 // Mainly it works for xml files
+// 機能: ファイルの先頭行の内容から構文種別を決める
 bool CCrystalTextView::
 SetTextTypeByContent (const tchar_t* pszContent)
 {
@@ -7144,6 +7366,7 @@ SetTextTypeByContent (const tchar_t* pszContent)
   return false;
 }
 
+// 機能: 表形式の列幅を内容に合わせる
 void CCrystalTextView::
 AutoFitColumn (int nColumn)
 {
@@ -7240,6 +7463,7 @@ AutoFitColumn (int nColumn)
   m_pTextBuffer->InvalidateColumns ();
 }
 
+// 機能: テキストの配置モード (通常 / 表形式 / 折り返し) を返す
 CCrystalTextView::TextLayoutMode CCrystalTextView::GetTextLayoutMode () const
 {
   if (m_pTextBuffer && m_pTextBuffer->GetTableEditing ())

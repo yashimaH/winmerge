@@ -3,6 +3,7 @@
 #include "utils/cregexp.h"
 #include "utils/string_util.h"
 
+// 機能: メモリ範囲から文字列を探す
 static const tchar_t *memstr(const tchar_t *str1, size_t str1len, const tchar_t *str2, size_t str2len)
 {
   ASSERT(str1 && str2 && str2len > 0);
@@ -17,11 +18,13 @@ static const tchar_t *memstr(const tchar_t *str1, size_t str1len, const tchar_t 
   return nullptr;
 }
 
+// 機能: 文字を大文字に変換する
 inline tchar_t mytoupper(tchar_t ch)
 {
     return static_cast<tchar_t>(reinterpret_cast<uintptr_t>(CharUpper(reinterpret_cast<LPTSTR>(ch))));
 }
 
+// 機能: メモリ範囲から大小文字を区別せずに文字列を探す
 static const tchar_t *memistr(const tchar_t *str1, size_t str1len, const tchar_t *str2, size_t str2len)
 {
   ASSERT(str1 && str2 && str2len > 0);
@@ -42,6 +45,7 @@ static const tchar_t *memistr(const tchar_t *str1, size_t str1len, const tchar_t
   return nullptr;
 }
 
+// 機能: 検索条件 (正規表現 / 単語単位 / 大小文字) に従って文字列を探す
 ptrdiff_t
 FindStringHelper (const tchar_t* pszLineBegin, size_t nLineLength, const tchar_t* pszFindWhere, const tchar_t* pszFindWhat, findtext_flags_t dwFlags, int &nLen, RxNode *&rxnode, RxMatchRes *rxmatch)
 {
@@ -105,6 +109,7 @@ FindStringHelper (const tchar_t* pszLineBegin, size_t nLineLength, const tchar_t
 //~  ASSERT (false);               // Unreachable
 }
 
+// 機能: 検索ダイアログの設定を検索フラグに変換する
 findtext_flags_t ConvertSearchInfosToSearchFlags(const LastSearchInfos* lastSearch)
 {
     findtext_flags_t dwSearchFlags = 0;
@@ -123,6 +128,7 @@ findtext_flags_t ConvertSearchInfosToSearchFlags(const LastSearchInfos* lastSear
     return dwSearchFlags;
 }
 
+// 機能: 検索フラグを検索ダイアログの設定に変換する
 void ConvertSearchFlagsToLastSearchInfos(LastSearchInfos* lastSearch, findtext_flags_t dwFlags)
 {
     lastSearch->m_bMatchCase = (dwFlags & FIND_MATCH_CASE) != 0;

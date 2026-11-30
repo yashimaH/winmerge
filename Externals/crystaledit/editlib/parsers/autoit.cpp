@@ -481,18 +481,21 @@ static const tchar_t * s_apszAutoItKeywordList[] =
     _T ("With"),
   };
 
+// 機能: AutoIt のキーワードかを判定する
 static bool
 IsAutoItKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszAutoItKeywordList, pszChars, nLength);
 }
 
+// 機能: AutoIt の識別子に使える文字かを判定する
 static inline bool
 IsAutoItIdentChar (tchar_t ch)
 {
   return xisalnum(ch) || ch == '_';
 }
 
+// 機能: AutoIt のディレクティブかを判定する
 static bool
 IsAutoItDirective (const tchar_t *pszChars, int nLength, int nPos,
                    const tchar_t *pszDirective, int nDirectiveLength)
@@ -505,6 +508,7 @@ IsAutoItDirective (const tchar_t *pszChars, int nLength, int nPos,
 static constexpr unsigned AUTOIT_COMMENT_DEPTH_SHIFT = 16;
 static constexpr unsigned AUTOIT_COMMENT_DEPTH_MASK = 0xFFFF0000u;
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I)
 {
@@ -538,6 +542,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: AutoIt の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineAutoIt (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

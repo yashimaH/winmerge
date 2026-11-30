@@ -137,30 +137,35 @@ static const tchar_t * s_apszVariableModifierList[] =
   };
 
 
+// 機能: Smarty のキーワードかを判定する
 static bool
 IsSmartyKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszBuiltInFunctionList, pszChars, nLength);
 }
 
+// 機能: Smarty の演算子キーワードかを判定する
 static bool
 IsOperatorKeyword(const tchar_t* pszChars, int nLength)
 {
     return ISXKEYWORDI(s_apszOperatorList, pszChars, nLength);
 }
 
+// 機能: Smarty のユーザー定義キーワード 1 (組み込み関数など) かを判定する
 static bool
 IsUser1Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszCustomFunctionList, pszChars, nLength);
 }
 
+// 機能: Smarty のユーザー定義キーワード 2 (組み込み関数など) かを判定する
 static bool
 IsUser2Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszVariableModifierList, pszChars, nLength);
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I, DWORD dwCookie)
 {
@@ -210,12 +215,14 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: Smarty の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineSmarty(unsigned dwCookie, const tchar_t* pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {
   return ParseLineHtmlEx(dwCookie, pszChars, nLength, pBuf, LanguageId::SRC_SMARTY);
 }
 
+// 機能: HTML 内の Smarty 部分の 1 行を構文解析する
 unsigned
 CrystalLineParser::ParseLineSmartyLanguage (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

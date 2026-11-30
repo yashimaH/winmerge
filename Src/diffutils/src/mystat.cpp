@@ -5,6 +5,7 @@
 #include <cerrno>
 #include <windows.h>
 
+// 機能: Windows の FILETIME を time_t に変換する
 inline time_t filetime_to_time_t(const FILETIME& ft)
 {
 	if (ft.dwHighDateTime == 0 && ft.dwLowDateTime == 0)
@@ -13,6 +14,7 @@ inline time_t filetime_to_time_t(const FILETIME& ft)
 		return ((static_cast<time_t>(ft.dwHighDateTime) << 32) + ft.dwLowDateTime) / 10000000ULL - 11644473600ULL;
 }
 
+// 機能: Win32 のファイル情報から stat 構造体を埋める
 template<typename FileInfo>
 inline void set_statbuf(const FileInfo& hfi, struct _stat64& buf)
 {
@@ -27,6 +29,7 @@ inline void set_statbuf(const FileInfo& hfi, struct _stat64& buf)
 			((_S_IREAD | _S_IWRITE) | ((_S_IREAD | _S_IWRITE) >> 3) | ((_S_IREAD | _S_IWRITE) >> 6)));
 }
 
+// 機能: ファイルハンドルから 64 bit 対応の stat 情報を取得する
 extern "C" int myfstat(int fd, struct _stat64 *buf)
 {
 	if (buf == nullptr)
@@ -67,6 +70,7 @@ extern "C" int myfstat(int fd, struct _stat64 *buf)
 	}
 }
 
+// 機能: ワイド文字パスから 64 bit 対応の stat 情報を取得する
 extern "C" int mywstat(const wchar_t *filename, struct _stat64 *buf)
 {
 	if (buf == nullptr)

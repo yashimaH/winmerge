@@ -136,6 +136,7 @@ static enum UNICODESET get_unicode_signature(struct file_data *current, int *pBo
    Return nonzero if SKIP_TEST is zero,
    and if it appears to be a binary file.  */
 
+// 機能: ファイル先頭を読み込み、バイナリかどうかを判定する
 int
 sip (struct file_data *current, int skip_test)
 {
@@ -179,6 +180,7 @@ sip (struct file_data *current, int skip_test)
 
 /* Slurp the rest of the current file completely into memory.  */
 
+// 機能: ファイル全体をメモリバッファへ読み込む
 void
 slurp (struct file_data *current)
 {
@@ -258,6 +260,7 @@ ISWSPACE (char ch)
 
 /* Split the file into lines, simultaneously computing the equivalence class for
    each line. */
+// 機能: バッファを行に分割し、オプション (空白 / 大小文字無視など) に応じた行ハッシュと等価クラスを計算する
 static void
 find_and_hash_each_line (struct file_data *current)
 {
@@ -495,6 +498,7 @@ hashing_done:;
 
 # pragma warning(push)          // Saves the current warning state.
 # pragma warning(disable:4244)  // Temporarily disables warning 4244: "conversion from 'int' to 'char', possible loss of data"
+// 機能: 末尾に改行がない場合の処理を行い、行分割用の番兵を置く
 static char *
 prepare_text_end (struct file_data *current, short side)
 {
@@ -725,6 +729,7 @@ prepare_text_end (struct file_data *current, short side)
 /* Given a vector of two file_data objects, find the identical
    prefixes and suffixes of each object. */
 
+// 機能: 2 ファイルの先頭と末尾で一致する部分を検出し、比較対象から外す
 static void
 find_identical_ends (struct file_data filevec[])
 {
@@ -997,6 +1002,7 @@ static int const primes[] =
   0
 };
 
+// 機能: パスが NUL デバイスかどうかを判定する
 static int isnulldev(const char* filename)
 {
     return (_stricmp(filename, "NUL") == 0 || _stricmp(filename, "\\\\.\\NUL") == 0);
@@ -1009,6 +1015,7 @@ static int isnulldev(const char* filename)
 /* WinMerge: Add int * bin_file param for getting actual binary file
    If bin_file is given, then check both files for binary files,
    otherwise check second file only if first wasn't binary */
+// 機能: 2 ファイルを読み込み、行分割と等価クラス化を行って比較の準備をする
 int
 read_files (struct file_data filevec[], int pretend_binary, int *bin_file)
 {

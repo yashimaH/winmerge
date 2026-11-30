@@ -36,6 +36,7 @@ namespace Options
  * using WinMerge and many users never change them. So pick
  * default values carefully!
  */
+// 機能: 全設定項目 (表示、比較、色、フォント、フォルダ比較など) を既定値付きで登録する
 void Init(COptionsMgr *pOptions)
 {
 	LANGID LangId = GetUserDefaultLangID();
@@ -293,6 +294,7 @@ void Init(COptionsMgr *pOptions)
  * few of those values for "user" values. E.g. enabling ShellExtension
  * initially for user is done by this function.
  */
+// 機能: インストーラが HKLM に書いた設定を HKCU へコピーする
 void CopyHKLMValues()
 {
 	HKEY LMKey;
@@ -326,6 +328,7 @@ void CopyHKLMValues()
  * @param [in] relpath Relative registry path (to WinMerge reg path) to open, or nullptr.
  * @return true if opening succeeded.
  */
+// 機能: HKLM の WinMerge キーを開く
 static bool OpenHKLM(HKEY *key, const tchar_t* relpath)
 {
 	tchar_t valuename[256];
@@ -349,6 +352,7 @@ static bool OpenHKLM(HKEY *key, const tchar_t* relpath)
  * @param [in] relpath Relative registry path (to WinMerge reg path) to open, or nullptr.
  * @return true if opening succeeded.
  */
+// 機能: HKCU の WinMerge キーを開く (なければ作る)
 static bool OpenHKCU(HKEY *key, const tchar_t* relpath)
 {
 	tchar_t valuename[256];
@@ -378,6 +382,7 @@ static bool OpenHKCU(HKEY *key, const tchar_t* relpath)
  * @param [in] cuKey HKCU key to where to copy.
  * @param [in] valname Name of the value to copy.
  */
+// 機能: 1 つの値を HKLM から HKCU へコピーする
 static void CopyFromLMtoCU(HKEY lmKey, HKEY cuKey, const tchar_t* valname)
 {
 	DWORD len = 0;

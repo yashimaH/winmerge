@@ -65,6 +65,7 @@ enum CopyGranularity { DiffHunk, InlineDiff, Line, Character };
 
 IMPLEMENT_DYNCREATE(CMergeEditView, CGhostTextView)
 
+// 機能: 差分表示ビューを初期化する
 CMergeEditView::CMergeEditView()
 : m_bCurrentLineIsDiff(false)
 , m_nThisPane(0)
@@ -81,6 +82,7 @@ CMergeEditView::CMergeEditView()
 	Options::DiffColors::Load(GetOptionsMgr(), m_cachedColors);
 }
 
+// 機能: 差分表示ビューを破棄する
 CMergeEditView::~CMergeEditView()
 {
 }
@@ -278,6 +280,7 @@ END_MESSAGE_MAP()
 // CMergeEditView diagnostics
 
 #ifdef _DEBUG
+// 機能: 所属するテキスト比較ドキュメントを返す
 CMergeDoc* CMergeEditView::GetDocument() // non-debug version is inline
 {
 	ASSERT(m_pDocument->IsKindOf(RUNTIME_CLASS(CMergeDoc)));
@@ -292,6 +295,7 @@ CMergeDoc* CMergeEditView::GetDocument() // non-debug version is inline
 /**
  * @brief Return text buffer for file in view
  */
+// 機能: このビューが表示するテキストバッファを返す
 CCrystalTextBuffer *CMergeEditView::LocateTextBuffer()
 {
 	return GetDocument()->m_ptBuf[m_nThisPane].get();
@@ -300,15 +304,18 @@ CCrystalTextBuffer *CMergeEditView::LocateTextBuffer()
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CMergeEditView::UpdateResources()
 {
 }
 
+// 機能: 同じビューグループの指定ペインのビューを返す
 CMergeEditView *CMergeEditView::GetGroupView(int nBuffer) const
 {
 	return GetDocument()->GetView(m_nThisGroup, nBuffer);
 }
 
+// 機能: アクティブなビューグループの番号を返す
 int CMergeEditView::GetActiveGroup() const
 {
 	CMergeEditView* pView = dynamic_cast<CMergeEditView*>(GetFocus());
@@ -317,6 +324,7 @@ int CMergeEditView::GetActiveGroup() const
 	return -1;
 }
 
+// 機能: ファイル読み込み後にビューの表示を準備する
 void CMergeEditView::PrimeListWithFile()
 {
 	// Set the tab size now, just in case the options change...
@@ -327,6 +335,7 @@ void CMergeEditView::PrimeListWithFile()
 /**
  * @brief Return text from line given
  */
+// 機能: 指定行の文字列を返す
 CString CMergeEditView::GetLineText(int idx)
 {
 	return GetLineChars(idx);
@@ -335,6 +344,7 @@ CString CMergeEditView::GetLineText(int idx)
 /**
  * @brief Return text from selection
  */
+// 機能: 選択範囲の文字列を返す
 CString CMergeEditView::GetSelectedText()
 {
 	CString strText;
@@ -355,6 +365,7 @@ CString CMergeEditView::GetSelectedText()
  * @todo This shouldn't be called when there is no diffs, so replace
  * first 'if' with ASSERT()?
  */
+// 機能: 選択範囲に完全に含まれる差分の範囲を返す
 void CMergeEditView::GetFullySelectedDiffs(int & firstDiff, int & lastDiff)
 {
 	firstDiff = -1;
@@ -401,30 +412,35 @@ void CMergeEditView::GetFullySelectedDiffs(int & firstDiff, int & lastDiff)
 	}
 }
 
+// 機能: 行を含む差分の番号を返す
 int CMergeEditView::LineToDiff(int nLine) const
 {
 	const CMergeDoc* pDoc = GetDocument();
 	return pDoc->m_diffList.LineToDiff(nLine);
 }
 
+// 機能: 指定行以降の有効差分の番号を返す
 int CMergeEditView::NextSignificantDiffFromLine(int nLine) const
 {
 	const CMergeDoc* pDoc = GetDocument();
 	return pDoc->m_diffList.NextSignificantDiffFromLine(nLine);
 }
 
+// 機能: 指定行より前の有効差分の番号を返す
 int CMergeEditView::PrevSignificantDiffFromLine(int nLine) const
 {
 	const CMergeDoc* pDoc = GetDocument();
 	return pDoc->m_diffList.PrevSignificantDiffFromLine(nLine);
 }
 
+// 機能: 3 方向比較で指定種別の次の差分の番号を返す
 int CMergeEditView::NextSignificant3wayDiffFromLine(int line, int nDiffType) const
 {
 	const CMergeDoc* pDoc = GetDocument();
 	return pDoc->m_diffList.NextSignificant3wayDiffFromLine(line, nDiffType);
 }
 
+// 機能: 3 方向比較で指定種別の前の差分の番号を返す
 int CMergeEditView::PrevSignificant3wayDiffFromLine(int line, int nDiffType) const
 {
 	const CMergeDoc* pDoc = GetDocument();
@@ -441,6 +457,7 @@ int CMergeEditView::PrevSignificant3wayDiffFromLine(int line, int nDiffType) con
  * @todo This shouldn't be called when there is no diffs, so replace
  * first 'if' with ASSERT()?
  */
+// 機能: 選択範囲に含まれる差分の最初と最後の番号を返す
 void CMergeEditView::GetFullySelectedDiffs(int & firstDiff, int & lastDiff, int & firstWordDiff, int & lastWordDiff, const CEPoint *pptStart, const CEPoint *pptEnd)
 {
 	firstDiff = -1;
@@ -567,6 +584,7 @@ void CMergeEditView::GetFullySelectedDiffs(int & firstDiff, int & lastDiff, int 
 	ASSERT(firstDiff != -1 ? firstWordDiff != -1 : true);
 }
 
+// 機能: 選択範囲にかかる差分の最初と最後の番号を返す
 void CMergeEditView::GetSelectedDiffs(int & firstDiff, int & lastDiff)
 {
 	firstDiff = -1;
@@ -602,6 +620,7 @@ void CMergeEditView::GetSelectedDiffs(int & firstDiff, int & lastDiff)
 	ASSERT(lastDiff  == -1 ? (firstDiff == -1) : true);
 }
 
+// 機能: 矩形選択範囲にかかる行内差分の番号を返す
 std::map<int, std::vector<int>> CMergeEditView::GetColumnSelectedWordDiffIndice()
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -639,6 +658,7 @@ std::map<int, std::vector<int>> CMergeEditView::GetColumnSelectedWordDiffIndice(
 	return ret;
 }
 
+// 機能: ビュー初期表示時にフォントと設定を適用する
 void CMergeEditView::OnInitialUpdate()
 {
 	PushCursors();
@@ -653,6 +673,7 @@ void CMergeEditView::OnInitialUpdate()
 	m_lineEnd = -1;
 }
 
+// 機能: ビューがアクティブになったときにヘッダーとステータスを更新する
 void CMergeEditView::OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDeactiveView)
 {
 	CCrystalEditView::OnActivateView(bActivate, pActivateView, pDeactiveView);
@@ -661,6 +682,7 @@ void CMergeEditView::OnActivateView(BOOL bActivate, CView* pActivateView, CView*
 	pDoc->UpdateHeaderActivity(m_nThisPane, !!bActivate);
 }
 
+// 機能: 検索マーカーの強調範囲を行ごとに返す
 std::vector<LangServices::TEXTBLOCK> CMergeEditView::GetMarkerTextBlocks(int nLineIndex) const
 {
 	if (m_bDetailView)
@@ -671,6 +693,7 @@ std::vector<LangServices::TEXTBLOCK> CMergeEditView::GetMarkerTextBlocks(int nLi
 	return CCrystalTextView::GetMarkerTextBlocks(nLineIndex);
 }
 
+// 機能: 行内差分の強調範囲 (文字の背景色を変える区間) を行ごとに返す
 std::vector<LangServices::TEXTBLOCK> CMergeEditView::GetAdditionalTextBlocks (int nLineIndex)
 {
 	static const std::vector<LangServices::TEXTBLOCK> emptyBlocks;
@@ -764,6 +787,7 @@ std::vector<LangServices::TEXTBLOCK> CMergeEditView::GetAdditionalTextBlocks (in
 	return blocks;
 }
 
+// 機能: 色番号に対応する色を返す (差分表示用の色を優先する)
 CEColor CMergeEditView::GetColor(int nColorIndex) const
 {
 	switch (nColorIndex & ~COLORINDEX_MASK)
@@ -792,6 +816,7 @@ CEColor CMergeEditView::GetColor(int nColorIndex) const
  * @param [out] crBkgnd Backround color for line
  * @param [out] crText Text color for line
  */
+// 機能: 行の文字色と背景色を行フラグ (差分 / 選択差分 / 移動 / 無視) から決める
 void CMergeEditView::GetLineColors(int nLineIndex, CEColor & crBkgnd,
                                 CEColor & crText, bool & bDrawWhitespace)
 {
@@ -808,6 +833,7 @@ void CMergeEditView::GetLineColors(int nLineIndex, CEColor & crBkgnd,
  *
  * This version allows caller to suppress particular flags
  */
+// 機能: 行の文字色と背景色を差分種別ごとの設定色から決める
 void CMergeEditView::GetLineColors2(int nLineIndex, DWORD ignoreFlags, CEColor & crBkgnd,
                                 CEColor & crText, bool & bDrawWhitespace)
 {
@@ -964,6 +990,7 @@ void CMergeEditView::GetLineColors2(int nLineIndex, DWORD ignoreFlags, CEColor &
 /**
  * @brief Sync other pane position
  */
+// 機能: 他のペインのスクロール位置をこのペインに同期する
 void CMergeEditView::UpdateSiblingScrollPos (bool bHorz)
 {
 	CSplitterWnd *pSplitterWnd = GetParentSplitter (this, false);
@@ -1015,6 +1042,7 @@ void CMergeEditView::UpdateSiblingScrollPos (bool bHorz)
 /**
  * @brief Update other panes
  */
+// 機能: 他のペインのカーソルと表示を同期する
 void CMergeEditView::OnUpdateSibling (CCrystalTextView * pUpdateSource, bool bHorz)
 {
 	if (pUpdateSource != this)
@@ -1055,6 +1083,7 @@ void CMergeEditView::OnUpdateSibling (CCrystalTextView * pUpdateSource, bool bHo
 	}
 }
 
+// 機能: 指定した差分を表示して選択する
 void CMergeEditView::OnDisplayDiff(int nDiff /*=0*/)
 {
 	int newlineBegin, newlineEnd;
@@ -1110,6 +1139,7 @@ void CMergeEditView::OnDisplayDiff(int nDiff /*=0*/)
  * @sa CMergeDoc::SetCurrentDiff()
  * @todo Parameter bSelectText is never used?
  */
+// 機能: 番号で差分を選択し、全ペインをその位置へ移動する
 void CMergeEditView::SelectDiff(int nDiff, bool bScroll /*= true*/, bool bSelectText /*= true*/)
 {
 	CMergeDoc *pd = GetDocument();
@@ -1132,6 +1162,7 @@ void CMergeEditView::SelectDiff(int nDiff, bool bScroll /*= true*/, bool bSelect
 	pd->OnResultPaneCurrentDiffChanged(nDiff);
 }
 
+// 機能: カーソルが選択中の差分外なら選択を解除する
 void CMergeEditView::DeselectDiffIfCursorNotInCurrentDiff()
 {
 	CMergeDoc *pd = GetDocument();
@@ -1152,6 +1183,7 @@ void CMergeEditView::DeselectDiffIfCursorNotInCurrentDiff()
 /**
  * @brief Copy selected text to clipboard
  */
+// 機能: 選択範囲をクリップボードへコピーする (ゴースト行を除く)
 void CMergeEditView::OnEditCopy()
 {
 	CMergeDoc * pDoc = GetDocument();
@@ -1181,6 +1213,7 @@ void CMergeEditView::OnEditCopy()
 /**
  * @brief Called when "Copy" item is updated
  */
+// 機能: 「コピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditCopy(CCmdUI* pCmdUI)
 {
 	CCrystalEditView::OnUpdateEditCopy(pCmdUI);
@@ -1189,6 +1222,7 @@ void CMergeEditView::OnUpdateEditCopy(CCmdUI* pCmdUI)
 /**
  * @brief Cut current selection to clipboard
  */
+// 機能: 選択範囲を切り取ってクリップボードへ入れる
 void CMergeEditView::OnEditCut()
 {
 	if (!QueryEditable())
@@ -1235,6 +1269,7 @@ void CMergeEditView::OnEditCut()
 /**
  * @brief Called when "Cut" item is updated
  */
+// 機能: 「切り取り」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditCut(CCmdUI* pCmdUI)
 {
 	if (QueryEditable())
@@ -1246,6 +1281,7 @@ void CMergeEditView::OnUpdateEditCut(CCmdUI* pCmdUI)
 /**
  * @brief Paste text from clipboard
  */
+// 機能: クリップボードから貼り付ける
 void CMergeEditView::OnEditPaste()
 {
 	if (!QueryEditable())
@@ -1258,6 +1294,7 @@ void CMergeEditView::OnEditPaste()
 /**
  * @brief Called when "Paste" item is updated
  */
+// 機能: 「貼り付け」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditPaste(CCmdUI* pCmdUI)
 {
 	if (QueryEditable())
@@ -1269,6 +1306,7 @@ void CMergeEditView::OnUpdateEditPaste(CCmdUI* pCmdUI)
 /**
  * @brief Undo last action
  */
+// 機能: 直前の操作を元に戻す
 void CMergeEditView::OnEditUndo()
 {
 	CWaitCursor waitstatus;
@@ -1312,6 +1350,7 @@ void CMergeEditView::OnEditUndo()
 /**
  * @brief Called when "Undo" item is updated
  */
+// 機能: 「元に戻す」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditUndo(CCmdUI* pCmdUI)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -1330,81 +1369,97 @@ void CMergeEditView::OnUpdateEditUndo(CCmdUI* pCmdUI)
 		pCmdUI->Enable(false);
 }
 
+// 機能: 現在の差分へ移動する
 void CMergeEditView::OnCurdiff()
 {
 	CMergeDiffNavigation::OnCurdiff(this);
 }
 
+// 機能: 「現在の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateCurdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateCurdiff(this, pCmdUI);
 }
 
+// 機能: 最初の差分へ移動する
 void CMergeEditView::OnFirstdiff()
 {
 	CMergeDiffNavigation::OnFirstdiff(this);
 }
 
+// 機能: 「最初の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateFirstdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateFirstdiff(this, pCmdUI);
 }
 
+// 機能: 最後の差分へ移動する
 void CMergeEditView::OnLastdiff()
 {
 	CMergeDiffNavigation::OnLastdiff(this);
 }
 
+// 機能: 「最後の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateLastdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateLastdiff(this, pCmdUI);
 }
 
+// 機能: 次の差分へ移動する
 void CMergeEditView::OnNextdiff()
 {
 	CMergeDiffNavigation::OnNextdiff(this);
 }
 
+// 機能: 「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateNextdiff(this, pCmdUI);
 }
 
+// 機能: 前の差分へ移動する
 void CMergeEditView::OnPrevdiff()
 {
 	CMergeDiffNavigation::OnPrevdiff(this);
 }
 
+// 機能: 「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdatePrevdiff(this, pCmdUI);
 }
 
+// 機能: 次の衝突へ移動する
 void CMergeEditView::OnNextConflict()
 {
 	CMergeConflictNavigation::OnConflict(this, true);
 }
 
+// 機能: 「次の衝突」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextConflict(CCmdUI* pCmdUI)
 {
 	CMergeConflictNavigation::OnUpdateConflict(this, pCmdUI, true);
 }
 
+// 機能: 前の衝突へ移動する
 void CMergeEditView::OnPrevConflict()
 {
 	CMergeConflictNavigation::OnConflict(this, false);
 }
 
+// 機能: 「前の衝突」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevConflict(CCmdUI* pCmdUI)
 {
 	CMergeConflictNavigation::OnUpdateConflict(this, pCmdUI, false);
 }
 
+// 機能: 3 方向比較で指定種別の次の差分へ移動する
 void CMergeEditView::OnNext3wayDiff(int nDiffType)
 {
 	CMergeDiffNavigation::OnNext3wayDiff(this, nDiffType);
 }
 
+// 機能: 3 方向比較の「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNext3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 {
 	CMergeDoc *pd = GetDocument();
@@ -1434,6 +1489,7 @@ void CMergeEditView::OnUpdateNext3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 /**
  * @brief Go to previous 3-way diff and select it.
  */
+// 機能: 3 方向比較で指定種別の前の差分へ移動する
 void CMergeEditView::OnPrev3wayDiff(int nDiffType)
 {
 	CMergeDiffNavigation::OnPrev3wayDiff(this, nDiffType);
@@ -1442,6 +1498,7 @@ void CMergeEditView::OnPrev3wayDiff(int nDiffType)
 /**
  * @brief Update "Previous diff X and Y" UI items
  */
+// 機能: 3 方向比較の「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrev3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 {
 	CMergeDoc *pd = GetDocument();
@@ -1468,121 +1525,145 @@ void CMergeEditView::OnUpdatePrev3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 	}
 }
 
+// 機能: 左と中央が異なる次の差分へ移動する
 void CMergeEditView::OnNextdiffLM()
 {
 	OnNext3wayDiff(THREEWAYDIFFTYPE_LEFTMIDDLE);
 }
 
+// 機能: 左と中央の「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiffLM(CCmdUI* pCmdUI)
 {
 	OnUpdateNext3wayDiff(pCmdUI, THREEWAYDIFFTYPE_LEFTMIDDLE);
 }
 
+// 機能: 左と右が異なる次の差分へ移動する
 void CMergeEditView::OnNextdiffLR()
 {
 	OnNext3wayDiff(THREEWAYDIFFTYPE_LEFTRIGHT);
 }
 
+// 機能: 左と右の「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiffLR(CCmdUI* pCmdUI)
 {
 	OnUpdateNext3wayDiff(pCmdUI, THREEWAYDIFFTYPE_LEFTRIGHT);
 }
 
+// 機能: 中央と右が異なる次の差分へ移動する
 void CMergeEditView::OnNextdiffMR()
 {
 	OnNext3wayDiff(THREEWAYDIFFTYPE_MIDDLERIGHT);
 }
 
+// 機能: 中央と右の「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiffMR(CCmdUI* pCmdUI)
 {
 	OnUpdateNext3wayDiff(pCmdUI, THREEWAYDIFFTYPE_MIDDLERIGHT);
 }
 
+// 機能: 左だけが異なる次の差分へ移動する
 void CMergeEditView::OnNextdiffLO()
 {
 	OnNext3wayDiff(THREEWAYDIFFTYPE_LEFTONLY);
 }
 
+// 機能: 左だけの「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiffLO(CCmdUI* pCmdUI)
 {
 	OnUpdateNext3wayDiff(pCmdUI, THREEWAYDIFFTYPE_LEFTONLY);
 }
 
+// 機能: 中央だけが異なる次の差分へ移動する
 void CMergeEditView::OnNextdiffMO()
 {
 	OnNext3wayDiff(THREEWAYDIFFTYPE_MIDDLEONLY);
 }
 
+// 機能: 中央だけの「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiffMO(CCmdUI* pCmdUI)
 {
 	OnUpdateNext3wayDiff(pCmdUI, THREEWAYDIFFTYPE_MIDDLEONLY);
 }
 
+// 機能: 右だけが異なる次の差分へ移動する
 void CMergeEditView::OnNextdiffRO()
 {
 	OnNext3wayDiff(THREEWAYDIFFTYPE_RIGHTONLY);
 }
 
+// 機能: 右だけの「次の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdateNextdiffRO(CCmdUI* pCmdUI)
 {
 	OnUpdateNext3wayDiff(pCmdUI, THREEWAYDIFFTYPE_RIGHTONLY);
 }
 
+// 機能: 左と中央が異なる前の差分へ移動する
 void CMergeEditView::OnPrevdiffLM()
 {
 	OnPrev3wayDiff(THREEWAYDIFFTYPE_LEFTMIDDLE);
 }
 
+// 機能: 左と中央の「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiffLM(CCmdUI* pCmdUI)
 {
 	OnUpdatePrev3wayDiff(pCmdUI, THREEWAYDIFFTYPE_LEFTMIDDLE);
 }
 
+// 機能: 左と右が異なる前の差分へ移動する
 void CMergeEditView::OnPrevdiffLR()
 {
 	OnPrev3wayDiff(THREEWAYDIFFTYPE_LEFTRIGHT);
 }
 
+// 機能: 左と右の「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiffLR(CCmdUI* pCmdUI)
 {
 	OnUpdatePrev3wayDiff(pCmdUI, THREEWAYDIFFTYPE_LEFTRIGHT);
 }
 
+// 機能: 中央と右が異なる前の差分へ移動する
 void CMergeEditView::OnPrevdiffMR()
 {
 	OnPrev3wayDiff(THREEWAYDIFFTYPE_MIDDLERIGHT);
 }
 
+// 機能: 中央と右の「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiffMR(CCmdUI* pCmdUI)
 {
 	OnUpdatePrev3wayDiff(pCmdUI, THREEWAYDIFFTYPE_MIDDLERIGHT);
 }
 
+// 機能: 左だけが異なる前の差分へ移動する
 void CMergeEditView::OnPrevdiffLO()
 {
 	OnPrev3wayDiff(THREEWAYDIFFTYPE_LEFTONLY);
 }
 
+// 機能: 左だけの「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiffLO(CCmdUI* pCmdUI)
 {
 	OnUpdatePrev3wayDiff(pCmdUI, THREEWAYDIFFTYPE_LEFTONLY);
 }
 
+// 機能: 中央だけが異なる前の差分へ移動する
 void CMergeEditView::OnPrevdiffMO()
 {
 	OnPrev3wayDiff(THREEWAYDIFFTYPE_MIDDLEONLY);
 }
 
+// 機能: 中央だけの「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiffMO(CCmdUI* pCmdUI)
 {
 	OnUpdatePrev3wayDiff(pCmdUI, THREEWAYDIFFTYPE_MIDDLEONLY);
 }
 
+// 機能: 右だけが異なる前の差分へ移動する
 void CMergeEditView::OnPrevdiffRO()
 {
 	OnPrev3wayDiff(THREEWAYDIFFTYPE_RIGHTONLY);
 }
 
+// 機能: 右だけの「前の差分」メニューの状態を更新する
 void CMergeEditView::OnUpdatePrevdiffRO(CCmdUI* pCmdUI)
 {
 	OnUpdatePrev3wayDiff(pCmdUI, THREEWAYDIFFTYPE_RIGHTONLY);
@@ -1591,6 +1672,7 @@ void CMergeEditView::OnUpdatePrevdiffRO(CCmdUI* pCmdUI)
 /**
  * @brief Clear selection
  */
+// 機能: 選択を解除する
 void CMergeEditView::SelectNone()
 {
 	SetSelection (GetCursorPos(), GetCursorPos());
@@ -1603,6 +1685,7 @@ void CMergeEditView::SelectNone()
  * @sa CMergeDoc::GetCurrentDiff()
  * @sa CMergeDoc::LineInDiff()
  */
+// 機能: 行が選択中の差分内にあるかを判定する
 bool CMergeEditView::IsLineInCurrentDiff(int nLine) const
 {
 	// Check validity of nLine
@@ -1626,6 +1709,7 @@ bool CMergeEditView::IsLineInCurrentDiff(int nLine) const
  *
  * Double-clicking mouse inside diff selects that diff
  */
+// 機能: ダブルクリックした位置の差分を選択する
 void CMergeEditView::OnLButtonDblClk(UINT nFlags, CPoint point)
 {
 	CMergeDoc *pd = GetDocument();
@@ -1644,6 +1728,7 @@ void CMergeEditView::OnLButtonDblClk(UINT nFlags, CPoint point)
  * If button is released outside diffs, current diff
  * is deselected.
  */
+// 機能: 差分外でボタンを離したら差分の選択を解除する
 void CMergeEditView::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	CCrystalEditView::OnLButtonUp(nFlags, point);
@@ -1657,6 +1742,7 @@ void CMergeEditView::OnLButtonUp(UINT nFlags, CPoint point)
  * right button + wheel scrolling combination, current diff
  * is deselected.
  */
+// 機能: 右クリック位置が差分外なら選択を解除する
 void CMergeEditView::OnRButtonUp(UINT nFlags, CPoint point)
 {
 	if (!CMouseHook::IsRightWheelScrolling())
@@ -1666,6 +1752,7 @@ void CMergeEditView::OnRButtonUp(UINT nFlags, CPoint point)
 	CCrystalEditView::OnRButtonUp(nFlags, point);
 }
 
+// 機能: 差分 (または選択範囲) をペイン X からペイン Y へコピーする
 void CMergeEditView::OnX2Y(int srcPane, int dstPane, bool selectedLineOnly)
 {
 	// Check that right side is not readonly
@@ -1761,6 +1848,7 @@ void CMergeEditView::OnX2Y(int srcPane, int dstPane, bool selectedLineOnly)
 	}
 }
 
+// 機能: ペイン間コピーメニューの状態を更新する
 void CMergeEditView::OnUpdateX2Y(CCmdUI* pCmdUI)
 {
 	auto [srcPane, dstPane] = CMergeFrameCommon::MenuIDtoXY(pCmdUI->m_nID, m_nThisPane, GetDocument()->m_nBuffers);
@@ -1804,6 +1892,7 @@ void CMergeEditView::OnUpdateX2Y(CCmdUI* pCmdUI)
 		pCmdUI->Enable(false);
 }
 
+// 機能: メニューで指定したペイン間で差分をコピーする
 void CMergeEditView::OnCopyX2Y(UINT nID)
 {
 	auto [srcPane, dstPane] = CMergeFrameCommon::MenuIDtoXY(nID, m_nThisPane, GetDocument()->m_nBuffers);
@@ -1811,6 +1900,7 @@ void CMergeEditView::OnCopyX2Y(UINT nID)
 		OnX2Y(srcPane, dstPane);
 }
 
+// 機能: メニューで指定したペイン間で選択行をコピーする
 void CMergeEditView::OnCopyLinesX2Y(UINT nID)
 {
 	auto [srcPane, dstPane] = CMergeFrameCommon::MenuIDtoXY(nID, m_nThisPane, GetDocument()->m_nBuffers);
@@ -1818,6 +1908,7 @@ void CMergeEditView::OnCopyLinesX2Y(UINT nID)
 		OnX2Y(srcPane, dstPane, true);
 }
 
+// 機能: 選択した差分を指定ペインからコピーする
 void CMergeEditView::SelDiffCopy(int actPane)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -1849,30 +1940,36 @@ void CMergeEditView::SelDiffCopy(int actPane)
 	PutToClipboard(dfLines.c_str(), static_cast<int>(dfLines.length()));
 }
 
+// 機能: 1 番目のペインから差分をコピーする
 void CMergeEditView::OnSelDiffCopyFirst()
 {
 	SelDiffCopy(0);
 }
+// 機能: 1 番目のペインからのコピーメニューの状態を更新する
 void CMergeEditView::OnUpdateSelDiffCopyFirst(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable((GetDocument()->GetCurrentDiff() >= 0 || m_bCurrentLineIsDiff) && GetDocument()->m_nBuffers > 0);
 }
 
+// 機能: 2 番目のペインから差分をコピーする
 void CMergeEditView::OnSelDiffCopySecond()
 {
 	SelDiffCopy(1);
 }
 
+// 機能: 2 番目のペインからのコピーメニューの状態を更新する
 void CMergeEditView::OnUpdateSelDiffCopySecond(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable((GetDocument()->GetCurrentDiff() >= 0 || m_bCurrentLineIsDiff) && GetDocument()->m_nBuffers > 1);
 }
 
+// 機能: 3 番目のペインから差分をコピーする
 void CMergeEditView::OnSelDiffCopyThird()
 {
 	SelDiffCopy(GetDocument()->m_nBuffers - 1);
 }
 
+// 機能: 3 番目のペインからのコピーメニューの状態を更新する
 void CMergeEditView::OnUpdateSelDiffCopyThird(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable((GetDocument()->GetCurrentDiff() >= 0 || m_bCurrentLineIsDiff) && GetDocument()->m_nBuffers > 2);
@@ -1889,6 +1986,7 @@ void CMergeEditView::OnUpdateSelDiffCopyThird(CCmdUI* pCmdUI)
  * If there is selected diff outside selection, we copy selected
  * difference only.
  */
+// 機能: 差分を左から右へコピーする
 void CMergeEditView::OnL2r()
 {
 	OnCopyX2Y(ID_L2R);
@@ -1897,16 +1995,19 @@ void CMergeEditView::OnL2r()
 /**
  * @brief Called when "Copy to Right" item is updated
  */
+// 機能: 「右へコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateL2r(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
 }
 
+// 機能: 選択行を左から右へコピーする
 void CMergeEditView::OnLinesL2r()
 {
 	OnCopyLinesX2Y(ID_LINES_L2R);
 }
 
+// 機能: 「選択行を右へコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateLinesL2r(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
@@ -1923,6 +2024,7 @@ void CMergeEditView::OnUpdateLinesL2r(CCmdUI* pCmdUI)
  * If there is selected diff outside selection, we copy selected
  * difference only.
  */
+// 機能: 差分を右から左へコピーする
 void CMergeEditView::OnR2l()
 {
 	OnCopyX2Y(ID_R2L);
@@ -1931,56 +2033,67 @@ void CMergeEditView::OnR2l()
 /**
  * @brief Called when "Copy to Left" item is updated
  */
+// 機能: 「左へコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateR2l(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
 }
 
+// 機能: 選択行を右から左へコピーする
 void CMergeEditView::OnLinesR2l()
 {
 	OnCopyLinesX2Y(ID_LINES_R2L);
 }
 
+// 機能: 「選択行を左へコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateLinesR2l(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
 }
 
+// 機能: 左ペインからこのペインへ差分をコピーする
 void CMergeEditView::OnCopyFromLeft()
 {
 	OnCopyX2Y(ID_COPY_FROM_LEFT);
 }
 
+// 機能: 「左からコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateCopyFromLeft(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
 }
 
+// 機能: 左ペインからこのペインへ選択行をコピーする
 void CMergeEditView::OnCopyLinesFromLeft()
 {
 	OnCopyLinesX2Y(ID_COPY_LINES_FROM_LEFT);
 }
 
+// 機能: 「左から選択行をコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateCopyLinesFromLeft(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
 }
 
+// 機能: 右ペインからこのペインへ差分をコピーする
 void CMergeEditView::OnCopyFromRight()
 {
 	OnCopyX2Y(ID_COPY_FROM_RIGHT);
 }
 
+// 機能: 「右からコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateCopyFromRight(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
 }
 
+// 機能: 右ペインからこのペインへ選択行をコピーする
 void CMergeEditView::OnCopyLinesFromRight()
 {
 	OnCopyLinesX2Y(ID_COPY_LINES_FROM_RIGHT);
 }
 
+// 機能: 「右から選択行をコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateCopyLinesFromRight(CCmdUI* pCmdUI)
 {
 	OnUpdateX2Y(pCmdUI);
@@ -1989,6 +2102,7 @@ void CMergeEditView::OnUpdateCopyLinesFromRight(CCmdUI* pCmdUI)
 /**
  * @brief Copy all diffs from right pane to left pane
  */
+// 機能: 全差分を右から左へコピーする
 void CMergeEditView::OnAllLeft()
 {
 	UINT userChoice = 0;
@@ -2010,6 +2124,7 @@ void CMergeEditView::OnAllLeft()
 /**
  * @brief Called when "Copy all to left" item is updated
  */
+// 機能: 「全て左へコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateAllLeft(CCmdUI* pCmdUI)
 {
 	// Check that left side is not readonly
@@ -2025,6 +2140,7 @@ void CMergeEditView::OnUpdateAllLeft(CCmdUI* pCmdUI)
 /**
  * @brief Copy all diffs from left pane to right pane
  */
+// 機能: 全差分を左から右へコピーする
 void CMergeEditView::OnAllRight()
 {
 	UINT userChoice = 0;
@@ -2047,6 +2163,7 @@ void CMergeEditView::OnAllRight()
 /**
  * @brief Called when "Copy all to right" item is updated
  */
+// 機能: 「全て右へコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateAllRight(CCmdUI* pCmdUI)
 {
 	// Check that right side is not readonly
@@ -2062,6 +2179,7 @@ void CMergeEditView::OnUpdateAllRight(CCmdUI* pCmdUI)
 /**
  * @brief Do Auto merge
  */
+// 機能: 3 方向比較の自動マージを行う
 void CMergeEditView::OnAutoMerge()
 {
 	// With a merge result pane available, Auto Merge switches to the
@@ -2095,6 +2213,7 @@ void CMergeEditView::OnAutoMerge()
 /**
  * @brief Called when "Auto Merge" item is updated
  */
+// 機能: 「自動マージ」メニューの状態を更新する
 void CMergeEditView::OnUpdateAutoMerge(CCmdUI* pCmdUI)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -2125,6 +2244,7 @@ void CMergeEditView::OnUpdateAutoMerge(CCmdUI* pCmdUI)
  * or else the one under the caret. There is deliberately no fallback to the
  * document's current difference, which may be somewhere else entirely.
  */
+// 機能: 右クリックメニューのマージ操作の対象となる差分を返す
 int CMergeEditView::GetMergeTargetDiff()
 {
 	int firstDiff, lastDiff;
@@ -2138,6 +2258,7 @@ int CMergeEditView::GetMergeTargetDiff()
  * @brief Use this pane's content for every difference touched by the
  * selection in the merge result.
  */
+// 機能: 選択範囲にかかる差分の結果にこのペインの内容を採用する
 void CMergeEditView::OnMergeChooseThis()
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -2159,6 +2280,7 @@ void CMergeEditView::OnMergeChooseThis()
 /**
  * @brief Name of this pane as the merge commands refer to it.
  */
+// 機能: マージメニューで使うこのペインの名前を返す
 String CMergeEditView::GetPaneNameForMergeMenu() const
 {
 	if (GetDocument()->m_nBuffers < 3)
@@ -2167,6 +2289,7 @@ String CMergeEditView::GetPaneNameForMergeMenu() const
 		(m_nThisPane == 1) ? _("Middle") : _("Right");
 }
 
+// 機能: 「このペインを採用」メニューの状態を更新する
 void CMergeEditView::OnUpdateMergeChooseThis(CCmdUI* pCmdUI)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -2204,6 +2327,7 @@ void CMergeEditView::OnUpdateMergeChooseThis(CCmdUI* pCmdUI)
 /**
  * @brief Add synchronization point
  */
+// 機能: カーソル行を同期点として追加する
 void CMergeEditView::OnAddSyncPoint()
 {
 	GetDocument()->AddSyncPoint();
@@ -2212,6 +2336,7 @@ void CMergeEditView::OnAddSyncPoint()
 /**
  * @brief Called when "Add Synchronization Point" item is updated
  */
+// 機能: 「同期点を追加」メニューの状態を更新する
 void CMergeEditView::OnUpdateAddSyncPoint(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(!GetDocument()->GetMergeResultBuildState());
@@ -2220,6 +2345,7 @@ void CMergeEditView::OnUpdateAddSyncPoint(CCmdUI* pCmdUI)
 /**
  * @brief Clear synchronization points
  */
+// 機能: 全同期点を削除する
 void CMergeEditView::OnClearSyncPoints()
 {
 	GetDocument()->ClearSyncPoints();
@@ -2228,6 +2354,7 @@ void CMergeEditView::OnClearSyncPoints()
 /**
  * @brief Called when "Clear Synchronization Points" item is updated
  */
+// 機能: 「同期点を削除」メニューの状態を更新する
 void CMergeEditView::OnUpdateClearSyncPoints(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetDocument()->HasSyncPoints() && !GetDocument()->GetMergeResultBuildState());
@@ -2240,6 +2367,7 @@ void CMergeEditView::OnUpdateClearSyncPoints(CCmdUI* pCmdUI)
  * @sa CCrystalEditView::OnEditOperation()
  * @todo More edit-events for rescan delaying?
  */
+// 機能: 編集操作の前に呼ばれ、差分の選択解除や他ペインの同期を行う
 void CMergeEditView::OnEditOperation(int nAction, const tchar_t* pszText, size_t cchText)
 {
 	if (!QueryEditable())
@@ -2308,6 +2436,7 @@ void CMergeEditView::OnEditOperation(int nAction, const tchar_t* pszText, size_t
 	}
 }
 
+// 機能: テキストバッファの変更を受けて表示を更新する
 void CMergeEditView::OnTextBufferChanged(bool bInsert, const CEPoint& ptStartPos, const CEPoint& ptEndPos, const tchar_t* pszText, size_t cchText, int nActionType)
 {
 	__super::OnTextBufferChanged(bInsert, ptStartPos, ptEndPos, pszText, cchText, nActionType);
@@ -2319,6 +2448,7 @@ void CMergeEditView::OnTextBufferChanged(bool bInsert, const CEPoint& ptStartPos
 /**
  * @brief Redo last action
  */
+// 機能: 元に戻した操作をやり直す
 void CMergeEditView::OnEditRedo()
 {
 	CWaitCursor waitstatus;
@@ -2354,6 +2484,7 @@ void CMergeEditView::OnEditRedo()
 /**
  * @brief Called when "Redo" item is updated
  */
+// 機能: 「やり直し」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditRedo(CCmdUI* pCmdUI)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -2372,6 +2503,7 @@ void CMergeEditView::OnUpdateEditRedo(CCmdUI* pCmdUI)
 		pCmdUI->Enable(false);
 }
 
+// 機能: ドキュメント更新時に表示を再描画する
 void CMergeEditView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
 {
 	CCrystalEditView::OnUpdate(pSender, lHint, pHint);
@@ -2385,6 +2517,7 @@ void CMergeEditView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
  * @todo This shouldn't be called when no diff is selected, so
  * somebody could try to ASSERT(nDiff > -1)...
  */
+// 機能: 選択中の差分が見えるようにスクロールし、必要なら差分を選択する
 void CMergeEditView::ShowDiff(bool bScroll, bool bSelectText)
 {
 	CMergeDoc *pd = GetDocument();
@@ -2466,6 +2599,7 @@ void CMergeEditView::ShowDiff(bool bScroll, bool bSelectText)
 }
 
 
+// 機能: 遅延処理 (再比較など) のタイマーを処理する
 void CMergeEditView::OnTimer(UINT_PTR nIDEvent)
 {
 	// Maybe we want theApp::OnIdle to proceed before processing a timer message
@@ -2505,6 +2639,7 @@ void CMergeEditView::OnTimer(UINT_PTR nIDEvent)
  * @brief Returns if buffer is read-only
  * @note This has no any relation to file being read-only!
  */
+// 機能: バッファが読み取り専用かを判定する
 bool CMergeEditView::IsReadOnly(int pane) const
 {
 	return m_bDetailView ? true : (GetDocument()->m_ptBuf[pane]->GetReadOnly() != false);
@@ -2513,6 +2648,7 @@ bool CMergeEditView::IsReadOnly(int pane) const
 /**
  * @brief Handle some keys when in merging mode
  */
+// 機能: マージモード中のキー操作 (矢印でコピーなど) を処理する
 bool CMergeEditView::MergeModeKeyDown(MSG* pMsg)
 {
 	bool bHandled = false;
@@ -2559,6 +2695,7 @@ bool CMergeEditView::MergeModeKeyDown(MSG* pMsg)
  * Checks if ESC key was pressed, saves and closes doc.
  * Also if in merge mode traps cursor keys.
  */
+// 機能: ESC で閉じるなどのキー入力を前処理する
 BOOL CMergeEditView::PreTranslateMessage(MSG* pMsg)
 {
 	if (pMsg->message == WM_KEYDOWN)
@@ -2586,6 +2723,7 @@ BOOL CMergeEditView::PreTranslateMessage(MSG* pMsg)
 }
 
 /// Store interface we use to display status line info
+// 機能: ステータスバー表示用のインターフェースを設定する
 void CMergeEditView::SetStatusInterface(IMergeEditStatus * piMergeEditStatus)
 {
 	ASSERT(m_piMergeEditStatus == nullptr);
@@ -2595,6 +2733,7 @@ void CMergeEditView::SetStatusInterface(IMergeEditStatus * piMergeEditStatus)
 /**
  * @brief Update status bar contents.
  */
+// 機能: ステータスバーの内容を更新する
 void CMergeEditView::UpdateStatusbar()
 {
 	OnUpdateCaret();
@@ -2604,6 +2743,7 @@ void CMergeEditView::UpdateStatusbar()
  * @brief Set the text type, then show it in the status bar (see UpdateSyntaxStatus).
  * Every SetTextType variant comes here when the text type changes.
  */
+// 機能: 構文種別を設定してステータスバーに表示する
 bool CMergeEditView::DoSetTextType(LangServices::TextDefinition* def)
 {
 	const bool bResult = __super::DoSetTextType(def);
@@ -2612,6 +2752,7 @@ bool CMergeEditView::DoSetTextType(LangServices::TextDefinition* def)
 }
 
 /** @brief Name of the syntax type "Auto Syntax": the types the file extensions give */
+// 機能: 自動構文判定の表示名を返す
 static String AutoSyntaxName()
 {
 	return I18n::LoadString(IDS_AUTO_SYNTAX);
@@ -2621,6 +2762,7 @@ static String AutoSyntaxName()
  * @brief Show the syntax type in the syntax column of the status bar. A click on the column shows all types
  * (ShowSyntaxTypeMenu).
  */
+// 機能: ステータスバーに構文種別を表示する
 void CMergeEditView::UpdateSyntaxStatus()
 {
 	if (m_piMergeEditStatus == nullptr || m_pDocument == nullptr)
@@ -2636,6 +2778,7 @@ void CMergeEditView::UpdateSyntaxStatus()
  * cursor, which stays until the files are rescanned and repainted with the new syntax. If paneOnly, change only
  * this view's file pane.
  */
+// 機能: ファイルの構文種別を変更する
 void CMergeEditView::ChangeSyntaxType(int nTextType, bool paneOnly)
 {
 	CWaitCursor waitstatus;
@@ -2655,6 +2798,7 @@ void CMergeEditView::ChangeSyntaxType(int nTextType, bool paneOnly)
  * since we want to show how many chars there are and tab is just one
  * character although it expands to several spaces.
  */
+// 機能: カーソル移動時にステータスバーの行 / 列 / 文字コード表示を更新する
 void CMergeEditView::OnUpdateCaret()
 {
 	if (m_bCursorHidden || m_piMergeEditStatus == nullptr || !IsTextBufferInitialized())
@@ -2717,6 +2861,7 @@ void CMergeEditView::OnUpdateCaret()
  * Select line difference in current line. Selection type
  * is choosed by highlight type.
  */
+// 機能: 現在行の行内差分を選択する
 template<bool reversed>
 void CMergeEditView::OnSelectLineDiff()
 {
@@ -2725,22 +2870,26 @@ void CMergeEditView::OnSelectLineDiff()
 }
 
 /// Enable select difference menuitem if current line is inside difference.
+// 機能: 「行内差分を選択」メニューの状態を更新する
 void CMergeEditView::OnUpdateSelectLineDiff(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(!GetDocument()->IsEditedAfterRescan());
 }
 
+// 機能: 選択した差分を置換フィルタに追加する
 void CMergeEditView::OnAddToSubstitutionFilters()
 {
 	// Pass this to the document, to compare this file to other
 	GetDocument()->AddToSubstitutionFilters(this, false);
 }
 
+// 機能: 「置換フィルタに追加」メニューの状態を更新する
 void CMergeEditView::OnUpdateAddToSubstitutionFilters(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetDocument()->m_nBuffers == 2 && !GetDocument()->IsEditedAfterRescan());
 }
 
+// 機能: 選択した文字列を行フィルタに追加する
 void CMergeEditView::OnAddToLineFilters()
 {
 	// Pass this to the document, to compare this file to other
@@ -2769,11 +2918,13 @@ void CMergeEditView::OnAddToLineFilters()
 	pDoc->FlushAndRescan(true);
 }
 
+// 機能: 「行フィルタに追加」メニューの状態を更新する
 void CMergeEditView::OnUpdateAddToLineFilters(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(IsSelection() && GetDocument()->m_nBuffers == 2 && !GetDocument()->IsEditedAfterRescan());
 }
 
+// 機能: 選択した文字列を表示フィルタに追加する
 void CMergeEditView::OnAddToDisplayFilters()
 {
 	CString sText;
@@ -2795,6 +2946,7 @@ void CMergeEditView::OnAddToDisplayFilters()
 		GetDocument()->AddToDisplayFilters((const tchar_t *)sText);
 }
 
+// 機能: 「表示フィルタに追加」メニューの状態を更新する
 void CMergeEditView::OnUpdateAddToDisplayFilters(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -2803,6 +2955,7 @@ void CMergeEditView::OnUpdateAddToDisplayFilters(CCmdUI* pCmdUI)
 /**
  * @brief Enable/disable Replace-menuitem
  */
+// 機能: 「置換」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditReplace(CCmdUI* pCmdUI)
 {
 	CMergeDoc *pd = GetDocument();
@@ -2814,6 +2967,7 @@ void CMergeEditView::OnUpdateEditReplace(CCmdUI* pCmdUI)
 /**
  * @brief Offer a context menu built with scriptlet/ActiveX functions
  */
+// 機能: 右クリックメニューを組み立てて表示する
 void CMergeEditView::OnContextMenu(CWnd* pWnd, CPoint point)
 {
 	if (CMouseHook::IsRightWheelScrolling())
@@ -2957,6 +3111,7 @@ void CMergeEditView::OnContextMenu(CWnd* pWnd, CPoint point)
 /**
  * @brief Update EOL mode in status bar
  */
+// 機能: ステータスバーの改行コード表示を更新する
 void CMergeEditView::OnUpdateStatusEOL(CCmdUI* pCmdUI)
 {
 	GetGroupView(pCmdUI->m_nID - ID_STATUS_PANE0FILE_EOL)->OnUpdateIndicatorCRLF(pCmdUI);
@@ -2965,6 +3120,7 @@ void CMergeEditView::OnUpdateStatusEOL(CCmdUI* pCmdUI)
 /**
  * @brief Change EOL mode and unify all the lines EOL to this new mode
  */
+// 機能: 全行の改行コードを指定の形式に統一する
 void CMergeEditView::OnConvertEolTo(UINT nID )
 {
 	CRLFSTYLE nStyle = CRLFSTYLE::AUTOMATIC;;
@@ -2999,6 +3155,7 @@ void CMergeEditView::OnConvertEolTo(UINT nID )
 /**
  * @brief allow convert to entries in file submenu
  */
+// 機能: 改行コード変換メニューの状態を更新する
 void CMergeEditView::OnUpdateConvertEolTo(CCmdUI* pCmdUI)
 {
 	CRLFSTYLE nStyle = CRLFSTYLE::AUTOMATIC;
@@ -3036,6 +3193,7 @@ void CMergeEditView::OnUpdateConvertEolTo(CCmdUI* pCmdUI)
 /**
  * @brief Copy diff from left to right and advance to next diff
  */
+// 機能: 差分をペイン X から Y へコピーして次の差分へ進む
 void CMergeEditView::OnX2YNext(int srcPane, int dstPane)
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -3089,6 +3247,7 @@ void CMergeEditView::OnX2YNext(int srcPane, int dstPane)
 /**
  * @brief Copy diff from left to right and advance to next diff
  */
+// 機能: 差分を左から右へコピーして次の差分へ進む
 void CMergeEditView::OnL2RNext()
 {
 	auto [srcPane, dstPane] = CMergeFrameCommon::MenuIDtoXY(ID_L2R, m_nThisPane, GetDocument()->m_nBuffers);
@@ -3098,6 +3257,7 @@ void CMergeEditView::OnL2RNext()
 /**
  * @brief Update "Copy right and advance" UI item
  */
+// 機能: 「右へコピーして次へ」メニューの状態を更新する
 void CMergeEditView::OnUpdateL2RNext(CCmdUI* pCmdUI)
 {
 	OnUpdateL2r(pCmdUI);
@@ -3106,6 +3266,7 @@ void CMergeEditView::OnUpdateL2RNext(CCmdUI* pCmdUI)
 /**
  * @brief Copy diff from right to left and advance to next diff
  */
+// 機能: 差分を右から左へコピーして次の差分へ進む
 void CMergeEditView::OnR2LNext()
 {
 	auto [srcPane, dstPane] = CMergeFrameCommon::MenuIDtoXY(ID_R2L, m_nThisPane, GetDocument()->m_nBuffers);
@@ -3115,6 +3276,7 @@ void CMergeEditView::OnR2LNext()
 /**
  * @brief Update "Copy left and advance" UI item
  */
+// 機能: 「左へコピーして次へ」メニューの状態を更新する
 void CMergeEditView::OnUpdateR2LNext(CCmdUI* pCmdUI)
 {
 	OnUpdateR2l(pCmdUI);
@@ -3127,6 +3289,7 @@ void CMergeEditView::OnUpdateR2LNext(CCmdUI* pCmdUI)
  * active pane but we could be smarter too? Maybe update cursor
  * only when it is not visible in new pane?
  */
+// 機能: アクティブなペインを切り替え、カーソル位置を保つ
 void CMergeEditView::OnChangePane(UINT nID)
 {
 	CSplitterWnd *pSplitterWnd = GetParentSplitter(this, false);
@@ -3166,6 +3329,7 @@ void CMergeEditView::OnChangePane(UINT nID)
  * and selected.
  * @note Conversions needed between apparent and real lines
  */
+// 機能: 「移動」ダイアログを表示して指定行 / 差分へ移動する
 void CMergeEditView::OnWMGoto()
 {
 	WMGotoDlg dlg;
@@ -3225,6 +3389,7 @@ void CMergeEditView::OnWMGoto()
 	}
 }
 
+// 機能: このビューの tree-sitter 構文解析器を返す
 CTreeSitterParser* CMergeEditView::GetTreeSitterParser()
 {
 	CTreeSitterParser* pSyntaxParser = dynamic_cast<CTreeSitterParser *>(GetSyntaxParser().get());
@@ -3243,6 +3408,7 @@ CTreeSitterParser* CMergeEditView::GetTreeSitterParser()
 	return dynamic_cast<CTreeSitterParser *>(m_pTreeSitterParser.get());
 }
 
+// 機能: tree-sitter でカーソル位置の識別子の定義へ移動する
 void CMergeEditView::GotoTreeSitterDefinition()
 {
 	CTreeSitterParser* pParser = GetTreeSitterParser();
@@ -3256,11 +3422,13 @@ void CMergeEditView::GotoTreeSitterDefinition()
 		GotoLine(nDefLine, false, m_nThisPane, true, nDefChar);
 }
 
+// 機能: 定義へ移動する
 void CMergeEditView::OnGotoDefinition()
 {
 	GotoTreeSitterDefinition();
 }
 
+// 機能: 「定義へ移動」メニューの状態を更新する
 void CMergeEditView::OnUpdateGotoDefinition(CCmdUI* pCmdUI)
 {
 	CTreeSitterParser* pParser = GetTreeSitterParser();
@@ -3272,6 +3440,7 @@ void CMergeEditView::OnUpdateGotoDefinition(CCmdUI* pCmdUI)
 * Go to moved line between the left and right panes when in 2-way file comparison.
 * Go to moved line between the left and middle panes when in 3-way file comparison.
 */
+// 機能: 左と中央の間で移動行の対応先へ移動する
 void CMergeEditView::OnGotoMovedLineLM()
 {
 	if (!GetOptionsMgr()->GetBool(OPT_CMP_MOVED_BLOCKS))
@@ -3304,6 +3473,7 @@ void CMergeEditView::OnGotoMovedLineLM()
  * @param [in] pCmdUI UI component to update.
  * @note The item label is changed to "Go to Moved Line" when 2-way file comparison.
  */
+// 機能: 左と中央の「移動行へ」メニューの状態を更新する
 void CMergeEditView::OnUpdateGotoMovedLineLM(CCmdUI* pCmdUI)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -3340,6 +3510,7 @@ void CMergeEditView::OnUpdateGotoMovedLineLM(CCmdUI* pCmdUI)
 * @brief Called when "Go to Moved Line Between Middle and Right" item is selected.
 * Go to moved line between the middle and right panes when in 3-way file comparison.
 */
+// 機能: 中央と右の間で移動行の対応先へ移動する
 void CMergeEditView::OnGotoMovedLineMR()
 {
 	if (!GetOptionsMgr()->GetBool(OPT_CMP_MOVED_BLOCKS))
@@ -3371,6 +3542,7 @@ void CMergeEditView::OnGotoMovedLineMR()
  * @brief Called when "Go to Moved Line Between Middle and Right" item is updated.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 中央と右の「移動行へ」メニューの状態を更新する
 void CMergeEditView::OnUpdateGotoMovedLineMR(CCmdUI* pCmdUI)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -3400,12 +3572,14 @@ void CMergeEditView::OnUpdateGotoMovedLineMR(CCmdUI* pCmdUI)
 	}
 }
 
+// 機能: シェルのコンテキストメニューを表示する
 void CMergeEditView::OnShellMenu()
 {
 	const String path = GetDocument()->m_filePaths[m_nThisPane];
 	CMergeFrameCommon::ShowShellMenu(this, path);
 }
 
+// 機能: シェルメニューの状態を更新する
 void CMergeEditView::OnUpdateShellMenu(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(!GetDocument()->m_filePaths[m_nThisPane].empty());
@@ -3414,6 +3588,7 @@ void CMergeEditView::OnUpdateShellMenu(CCmdUI* pCmdUI)
 /**
  * @brief Reload options.
  */
+// 機能: 設定 (タブ幅、色、空白表示など) を読み直してビューに反映する
 void CMergeEditView::RefreshOptions()
 { 
 	RENDERING_MODE nRenderingMode = static_cast<RENDERING_MODE>(GetOptionsMgr()->GetInt(OPT_RENDERING_MODE));
@@ -3457,6 +3632,7 @@ void CMergeEditView::RefreshOptions()
 	Options::DiffColors::Load(GetOptionsMgr(), m_cachedColors);
 }
 
+// 機能: スクリプトメニューを処理する
 void CMergeEditView::OnScripts(UINT nID)
 {
 	// text is CHAR if compiled without UNICODE, WCHAR with UNICODE
@@ -3476,6 +3652,7 @@ void CMergeEditView::OnScripts(UINT nID)
 		ReplaceSelection(text.c_str(), text.length(), 0);
 }
 
+// 機能: 選択範囲をスクリプトで変換する
 void CMergeEditView::OnTransformWithScript() 
 {
 	// let the user choose a handler
@@ -3506,6 +3683,7 @@ void CMergeEditView::OnTransformWithScript()
  * @param [in] bMoveAnchor if true the anchor is moved to nLine
  * @param [in] nChar Destination character position
  */
+// 機能: 指定行へ移動し、他のペインも同期する
 void CMergeEditView::GotoLine(UINT nLine, bool bRealLine, int pane, bool bMoveAnchor, int nChar)
 {
  	CMergeDoc *pDoc = GetDocument();
@@ -3563,6 +3741,7 @@ void CMergeEditView::GotoLine(UINT nLine, bool bRealLine, int pane, bool bMoveAn
  * @brief Check for horizontal scroll. Re-route to CSplitterEx if not from
  * a scroll bar.
  */
+// 機能: 横スクロールを処理し、他のペインと同期する
 void CMergeEditView::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 {
 	if (pScrollBar == nullptr)
@@ -3584,6 +3763,7 @@ void CMergeEditView::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 /**
  * @brief When view is scrolled using scrollbars update location pane.
  */
+// 機能: 縦スクロールを処理し、ロケーションペインを更新する
 void CMergeEditView::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 {
 	if (pScrollBar == nullptr)
@@ -3618,6 +3798,7 @@ void CMergeEditView::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 /**
  * @brief Copy selected lines adding linenumbers.
  */
+// 機能: 選択行を行番号付きでコピーする
 void CMergeEditView::OnEditCopyLineNumbers()
 {
 	CString strText;
@@ -3650,11 +3831,13 @@ void CMergeEditView::OnEditCopyLineNumbers()
 	PutToClipboard(strText, strText.GetLength(), m_bRectangularSelection);
 }
 
+// 機能: 「行番号付きでコピー」メニューの状態を更新する
 void CMergeEditView::OnUpdateEditCopyLinenumbers(CCmdUI* pCmdUI)
 {
 	CCrystalEditView::OnUpdateEditCopy(pCmdUI);
 }
 
+// 機能: ブックマークを切り替える
 void CMergeEditView::OnEditToggleBookmark()
 {
 	if (!GetSelectionMargin())
@@ -3669,6 +3852,7 @@ void CMergeEditView::OnEditToggleBookmark()
  * action open scripts etc. to editor instead of running them. If
  * edit-action is not registered, 'Open' action is used.
  */
+// 機能: ファイルを関連付けられたアプリで開く
 void CMergeEditView::OnOpenFile()
 {
 	CMergeDoc * pDoc = GetDocument();
@@ -3683,6 +3867,7 @@ void CMergeEditView::OnOpenFile()
 /**
  * @brief Open active file with app selection dialog
  */
+// 機能: アプリを選んでファイルを開く
 void CMergeEditView::OnOpenFileWith()
 {
 	CMergeDoc * pDoc = GetDocument();
@@ -3697,6 +3882,7 @@ void CMergeEditView::OnOpenFileWith()
 /**
  * @brief Open active file with external editor
  */
+// 機能: 外部エディタでファイルを開く
 void CMergeEditView::OnOpenFileWithEditor()
 {
 	CMergeDoc * pDoc = GetDocument();
@@ -3713,6 +3899,7 @@ void CMergeEditView::OnOpenFileWithEditor()
 /**
  * @brief Open parent folder of active file
  */
+// 機能: ファイルのあるフォルダを開く
 void CMergeEditView::OnOpenParentFolder()
 {
 	CMergeDoc * pDoc = GetDocument();
@@ -3728,6 +3915,7 @@ void CMergeEditView::OnOpenParentFolder()
 /**
  * @brief Force repaint of the location pane.
  */
+// 機能: ロケーションペインを再描画する
 void CMergeEditView::RepaintLocationPane()
 {
 	// Must force recalculation due to caching of data in location pane.
@@ -3739,6 +3927,7 @@ void CMergeEditView::RepaintLocationPane()
 /**
  * @brief Enables/disables linediff (different color for diffs)
  */
+// 機能: 行内差分の色付けを切り替える
 void CMergeEditView::OnViewLineDiffs()
 {
 	bool bWordDiffHighlight = GetOptionsMgr()->GetBool(OPT_WORDDIFF_HIGHLIGHT);
@@ -3750,6 +3939,7 @@ void CMergeEditView::OnViewLineDiffs()
 	pDoc->FlushAndRescan(true);
 }
 
+// 機能: 「行内差分」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewLineDiffs(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -3759,6 +3949,7 @@ void CMergeEditView::OnUpdateViewLineDiffs(CCmdUI* pCmdUI)
 /**
  * @brief Enables/disables line number
  */
+// 機能: 行番号表示を切り替える
 void CMergeEditView::OnViewLineNumbers()
 {
 	GetOptionsMgr()->SaveOption(OPT_VIEW_LINENUMBERS, !GetViewLineNumbers());
@@ -3768,6 +3959,7 @@ void CMergeEditView::OnViewLineNumbers()
 	pDoc->RefreshOptions();
 }
 
+// 機能: 「行番号」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewLineNumbers(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -3777,6 +3969,7 @@ void CMergeEditView::OnUpdateViewLineNumbers(CCmdUI* pCmdUI)
 /**
  * @brief Enables/disables word wrap
  */
+// 機能: 折り返し表示を切り替える
 void CMergeEditView::OnViewWordWrap()
 {
 	GetOptionsMgr()->SaveOption(
@@ -3791,6 +3984,7 @@ void CMergeEditView::OnViewWordWrap()
 	UpdateCaret();
 }
 
+// 機能: 「折り返し」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewWordWrap(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -3799,6 +3993,7 @@ void CMergeEditView::OnUpdateViewWordWrap(CCmdUI* pCmdUI)
 		_("W&rap Text") : _("W&rap Lines")).c_str());
 }
 
+// 機能: 空白文字の表示を切り替える
 void CMergeEditView::OnViewWhitespace() 
 {
 	GetOptionsMgr()->SaveOption(OPT_VIEW_WHITESPACE, !GetViewTabs());
@@ -3808,22 +4003,26 @@ void CMergeEditView::OnViewWhitespace()
 	pDoc->RefreshOptions();
 }
 
+// 機能: 「空白表示」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewWhitespace(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(GetViewTabs());
 }
 
+// 機能: 改行文字の表示を切り替える
 void CMergeEditView::OnViewEOL() 
 {
 	GetOptionsMgr()->SaveOption(OPT_VIEW_EOL, !GetViewEols());
 	GetDocument()->RefreshOptions();
 }
 
+// 機能: 「改行表示」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewEOL(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(GetViewEols());
 }
 
+// 機能: サイズ変更時に折り返しとスクロールを再計算する
 void CMergeEditView::OnSize(UINT nType, int cx, int cy) 
 {
 	if (!IsInitialized())
@@ -3856,6 +4055,7 @@ void CMergeEditView::OnSize(UINT nType, int cx, int cy)
 * @param pDC [in] points to the printer device context
 * @param pInfo [in] points to a CPrintInfo structure that describes the current print job
 */
+// 機能: 印刷用の GDI リソースを確保する
 void CMergeEditView::OnBeginPrinting(CDC * pDC, CPrintInfo * pInfo)
 {
 	GetParentFrame()->PostMessage(WM_TIMER);
@@ -3874,6 +4074,7 @@ void CMergeEditView::OnBeginPrinting(CDC * pDC, CPrintInfo * pInfo)
 * @param pDC [in] points to the printer device context
 * @param pInfo [in] points to a CPrintInfo structure that describes the current print job
 */
+// 機能: 印刷用の GDI リソースを解放する
 void CMergeEditView::OnEndPrinting(CDC * pDC, CPrintInfo * pInfo)
 {
 	for (int pane = 0; pane < GetDocument()->m_nBuffers; pane++)
@@ -3887,6 +4088,7 @@ void CMergeEditView::OnEndPrinting(CDC * pDC, CPrintInfo * pInfo)
 * @param [in]  nPageNum the page number to print
 * @param [out] header text to print
 */
+// 機能: 印刷のヘッダー文字列を返す
 void CMergeEditView::GetPrintHeaderText(int nPageNum, CString & text)
 {
 	text = GetDocument()->GetTitle();
@@ -3896,6 +4098,7 @@ void CMergeEditView::GetPrintHeaderText(int nPageNum, CString & text)
 * @brief Prints header
 * @param [in] nPageNum the page number to print
 */
+// 機能: 印刷のヘッダーを描画する
 void CMergeEditView::PrintHeader(CDC * pdc, int nPageNum)
 {
 	if (m_nThisPane > 0)
@@ -3910,6 +4113,7 @@ void CMergeEditView::PrintHeader(CDC * pdc, int nPageNum)
 * @brief Prints footer
 * @param [in] nPageNum the page number to print
 */
+// 機能: 印刷のフッターを描画する
 void CMergeEditView::PrintFooter(CDC * pdc, int nPageNum)
 {
 	if (m_nThisPane > 0)
@@ -3920,6 +4124,7 @@ void CMergeEditView::PrintFooter(CDC * pdc, int nPageNum)
 	m_rcPrintArea.right = oldRight;
 }
 
+// 機能: 印刷のページレイアウトを再計算する
 void CMergeEditView::RecalcPageLayouts (CDC * pDC, CPrintInfo * pInfo)
 {
 	for (int pane = 0; pane < GetDocument()->m_nBuffers; pane++)
@@ -3931,6 +4136,7 @@ void CMergeEditView::RecalcPageLayouts (CDC * pDC, CPrintInfo * pInfo)
 * @param pDC [in] points to the printer device context
 * @param pInfo [in] points to a CPrintInfo structure that describes the current print job
 */
+// 機能: 全ペインを並べて印刷 / プレビューする
 void CMergeEditView::OnPrint(CDC* pDC, CPrintInfo* pInfo) 
 {
 	CRect rDraw = pInfo->m_rectDraw;
@@ -3954,6 +4160,7 @@ void CMergeEditView::OnPrint(CDC* pDC, CPrintInfo* pInfo)
 	}
 }
 
+// 機能: ビューが初期化済みかを判定する
 bool CMergeEditView::IsInitialized() const
 {
 	CMergeEditView * pThis = const_cast<CMergeEditView *>(this);
@@ -3964,6 +4171,7 @@ bool CMergeEditView::IsInitialized() const
 /**
  * @brief returns the number of empty lines which are added for synchronizing the line in two/three panes.
  */
+// 機能: 折り返し時に他ペインとそろえるために追加する空の表示行数を返す
 int CMergeEditView::GetEmptySubLines( int nLineIndex )
 {
 	int	nBreaks[3] = {0};
@@ -3991,6 +4199,7 @@ int CMergeEditView::GetEmptySubLines( int nLineIndex )
  * @brief Invalidate sub line index cache from the specified index to the end of file.
  * @param [in] nLineIndex Index of the first line to invalidate 
  */
+// 機能: 指定行以降の折り返し行番号のキャッシュを無効にする
 void CMergeEditView::InvalidateSubLineIndexCache( int nLineIndex )
 {
 	CMergeDoc * pDoc = GetDocument();
@@ -4005,6 +4214,7 @@ void CMergeEditView::InvalidateSubLineIndexCache( int nLineIndex )
 	}
 }
 
+// 機能: 折り返しを設定し、他のペインにも反映する
 void CMergeEditView::SetWordWrapping( bool bWordWrap )
 {
 	for (int pane = 0; pane < GetDocument()->m_nBuffers; pane++)
@@ -4017,6 +4227,7 @@ void CMergeEditView::SetWordWrapping( bool bWordWrap )
 * @param [in] nDiff Number of diff to check.
 * @return true if difference is visible.
 */
+// 機能: 差分が画面内に見えているかを判定する
 bool CMergeEditView::IsDiffVisible(int nDiff)
 {
 	const CMergeDoc *pd = GetDocument();
@@ -4033,6 +4244,7 @@ bool CMergeEditView::IsDiffVisible(int nDiff)
  * @param [in] nLinesBelow Allow "minimizing" the number of visible lines.
  * @return true if difference is visible, false otherwise.
  */
+// 機能: 差分が余白行数を考慮して画面内に見えているかを判定する
 bool CMergeEditView::IsDiffVisible(const DIFFRANGE& diff, int nLinesBelow /*=0*/)
 {
 	int nLineCount = GetLineCount();
@@ -4064,6 +4276,7 @@ bool CMergeEditView::IsDiffVisible(const DIFFRANGE& diff, int nLinesBelow /*=0*/
  * @param [in] nDiff Number of diff to check.
  * @return true if all lines in the diff block are hidden by filter.
  */
+// 機能: 差分が行フィルタで隠されているかを判定する
 bool CMergeEditView::IsDiffFiltered(int nDiff)
 {
 	DIFFRANGE diff;
@@ -4076,6 +4289,7 @@ bool CMergeEditView::IsDiffFiltered(int nDiff)
  * @param [in] diff diff to check.
  * @return true if all lines in the diff block are hidden by filter.
  */
+// 機能: 差分番号の差分が行フィルタで隠されているかを判定する
 bool CMergeEditView::IsDiffFiltered(const DIFFRANGE& diff)
 {
 	int nLineCount = GetLineCount();
@@ -4093,6 +4307,7 @@ bool CMergeEditView::IsDiffFiltered(const DIFFRANGE& diff)
 }
 
 /** @brief Open help from mainframe when user presses F1*/
+// 機能: ヘルプを開く
 void CMergeEditView::OnHelp()
 {
 	CMergeApp::ShowHelp(MergeViewHelpLocation);
@@ -4103,6 +4318,7 @@ void CMergeEditView::OnHelp()
  * This function is called from CMergeDoc::OpenDocs() after documents are
  * loaded. So this is good place to set View's options etc.
  */
+// 機能: 読み込み完了後に設定を適用して表示を整える
 void CMergeEditView::DocumentsLoaded()
 {
 	if (GetDocument()->m_ptBuf[m_nThisPane]->GetTableEditing())
@@ -4151,6 +4367,7 @@ void CMergeEditView::DocumentsLoaded()
  * @param [in] nTopLine Top line of current view.
  * @param [in] nBottomLine Bottom line of current view.
  */
+// 機能: ロケーションペインの表示範囲を更新する
 void CMergeEditView::UpdateLocationViewPosition(int nTopLine /*=-1*/,
 		int nBottomLine /*= -1*/)
 {
@@ -4172,6 +4389,7 @@ void CMergeEditView::UpdateLocationViewPosition(int nTopLine /*=-1*/,
  * useful. But it appears many users don't use/need those features and for them
  * selection margins are just wasted screen estate.
  */
+// 機能: 選択余白 (ブックマーク表示領域) の表示を切り替える
 void CMergeEditView::OnViewMargin()
 {
 	bool bViewMargin = GetOptionsMgr()->GetBool(OPT_VIEW_FILEMARGIN);
@@ -4187,6 +4405,7 @@ void CMergeEditView::OnViewMargin()
  * @brief Update GUI for Enable/Disable view's selection margin.
  * @param [in] pCmdUI Pointer to UI item to update.
  */
+// 機能: 「選択余白」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewMargin(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -4196,6 +4415,7 @@ void CMergeEditView::OnUpdateViewMargin(CCmdUI* pCmdUI)
 /**
  * @brief Enable/Disable view's top margins.
  */
+// 機能: 上余白 (列ルーラー) の表示を切り替える
 void CMergeEditView::OnViewTopMargin()
 {
 	bool bTableEditing = GetDocument()->m_ptBuf[m_nThisPane]->GetTableEditing();
@@ -4212,6 +4432,7 @@ void CMergeEditView::OnViewTopMargin()
  * @brief Update GUI for Enable/Disable view's top margin.
  * @param [in] pCmdUI Pointer to UI item to update.
  */
+// 機能: 「上余白」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateViewTopMargin(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -4219,6 +4440,7 @@ void CMergeEditView::OnUpdateViewTopMargin(CCmdUI* pCmdUI)
 		GetDocument()->m_ptBuf[m_nThisPane]->GetTableEditing() ? OPT_VIEW_TOPMARGIN_TABLE : OPT_VIEW_TOPMARGIN));
 }
 
+// 機能: 表形式表示で 1 行目を見出しとして扱うかを切り替える
 void CMergeEditView::OnUseFirstLineAsHeaders()
 {
 	bool bUseFirstLineAsHeaders = GetOptionsMgr()->GetInt(OPT_LINE_NUMBER_USED_AS_HEADERS) != -1;
@@ -4230,17 +4452,20 @@ void CMergeEditView::OnUseFirstLineAsHeaders()
 	pDoc->UpdateAllViews(this);
 }
 
+// 機能: 「1 行目を見出しに」メニューの状態を更新する
 void CMergeEditView::OnUpdateUseFirstLineAsHeaders(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
 	pCmdUI->SetCheck(GetOptionsMgr()->GetInt(OPT_LINE_NUMBER_USED_AS_HEADERS) != -1);
 }
 
+// 機能: 表形式表示の全列幅を内容に合わせる
 void CMergeEditView::OnAutoFitAllColumns()
 {
 	AutoFitColumn();
 }
 
+// 機能: 表形式比較で列を比較対象から外す
 void CMergeEditView::OnIgnoreColumnInComparison(UINT nID)
 {
 	if (m_nClickedColumn < 0)
@@ -4252,6 +4477,7 @@ void CMergeEditView::OnIgnoreColumnInComparison(UINT nID)
 		(GetKeyState(VK_CONTROL) & 0x8000) != 0);
 }
 
+// 機能: 「列を比較から除外」メニューの状態を更新する
 void CMergeEditView::OnUpdateIgnoreColumnInComparison(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetOptionsMgr()->GetBool(OPT_PLUGINS_ENABLED) &&
@@ -4259,21 +4485,25 @@ void CMergeEditView::OnUpdateIgnoreColumnInComparison(CCmdUI* pCmdUI)
 		GetDocument()->m_ptBuf[m_nThisPane]->GetTableEditing());
 }
 
+// 機能: 比較から外した列を元に戻す
 void CMergeEditView::OnResetIgnoredColumnsInComparison()
 {
 	GetDocument()->ResetIgnoredColumnsInComparison();
 }
 
+// 機能: 「除外列を戻す」メニューの状態を更新する
 void CMergeEditView::OnUpdateResetIgnoredColumnsInComparison(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetDocument()->m_ptBuf[m_nThisPane]->GetTableEditing());
 }
 
+// 機能: Ctrl + クリックでの列除外メニューの状態を更新する
 void CMergeEditView::OnUpdateIgnoreColumnInComparisonCtrlClick(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(false);
 }
 
+// 機能: 表形式の列をフィルタ条件に追加する
 void CMergeEditView::OnFilterMenuColumn(UINT nID)
 {
 	if (m_nClickedColumn == -1)
@@ -4286,6 +4516,7 @@ void CMergeEditView::OnFilterMenuColumn(UINT nID)
 * @brief Create the "Change Scheme" sub menu.
 * @param [in] pCmdUI Pointer to UI item to update.
 */
+// 機能: 構文ハイライト方式の変更サブメニューを作る
 void CMergeEditView::OnUpdateViewChangeScheme(CCmdUI *pCmdUI)
 {
 	// Delete the place holder menu.
@@ -4319,6 +4550,7 @@ void CMergeEditView::OnUpdateViewChangeScheme(CCmdUI *pCmdUI)
 * @brief Change the editor's syntax highlighting scheme.
 * @param [in] nID Selected color scheme sub menu id.
 */
+// 機能: 構文ハイライトの方式 (言語) を変更する
 void CMergeEditView::OnChangeScheme(UINT nID)
 {
 	ASSERT(GetDocument() != nullptr);
@@ -4329,6 +4561,7 @@ void CMergeEditView::OnChangeScheme(UINT nID)
 * @brief Enable all color schemes sub menu items.
 * @param [in] pCmdUI Pointer to UI item to update.
 */
+// 機能: 構文ハイライト方式メニューの状態を更新する
 void CMergeEditView::OnUpdateChangeScheme(CCmdUI* pCmdUI)
 {
 	const bool bIsCurrentScheme = (static_cast<UINT>(m_CurSourceDef->type) == (pCmdUI->m_nID - ID_COLORSCHEME_FIRST));
@@ -4339,6 +4572,7 @@ void CMergeEditView::OnUpdateChangeScheme(CCmdUI* pCmdUI)
 /**
  * @brief Called when mouse's wheel is scrolled.
  */
+// 機能: マウスホイール (Ctrl 併用でズーム) を処理する
 BOOL CMergeEditView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
 	if ( nFlags == MK_CONTROL )
@@ -4364,6 +4598,7 @@ BOOL CMergeEditView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 /**
  * @brief Called when mouse's horizontal wheel is scrolled.
  */
+// 機能: 横ホイールを処理する
 void CMergeEditView::OnMouseHWheel(UINT nFlags, short zDelta, CPoint pt)
 {
 	HandleHorizontalScrollWheel(zDelta);
@@ -4377,6 +4612,7 @@ void CMergeEditView::OnMouseHWheel(UINT nFlags, short zDelta, CPoint pt)
  * @param [in] amount Amount of change/zoom, negative number makes
  *  font smaller, positive number bigger and 0 reset the font size.
  */
+// 機能: 全ペインのフォントサイズを拡大 / 縮小する
 void CMergeEditView::ZoomText(short amount)
 {
 	LOGFONT lf = { 0 };
@@ -4421,6 +4657,7 @@ void CMergeEditView::ZoomText(short amount)
 	GetOptionsMgr()->SaveOption(OPT_VIEW_ZOOM, nPointSize * 1000 / nOrgPointSize);
 }
 
+// 機能: 編集可能かを確認する
 bool CMergeEditView::QueryEditable()
 {
 	return m_bDetailView ? false : !GetDocument()->m_ptBuf[m_nThisPane]->GetReadOnly();
@@ -4431,6 +4668,7 @@ bool CMergeEditView::QueryEditable()
  *
  * @return Tells if the point has been changed
  */
+// 機能: 差分のみ表示中に位置が表示範囲内に収まるよう補正する
 bool CMergeEditView::EnsureInDiff(CEPoint& pt)
 {
 	int nLineCount = GetLineCount();
@@ -4468,6 +4706,7 @@ bool CMergeEditView::EnsureInDiff(CEPoint& pt)
 	return false;
 }
 
+// 機能: 指定位置が見えるようにスクロールする
 void CMergeEditView::EnsureVisible(CEPoint pt)
 {
 	CEPoint ptNew = pt;
@@ -4480,11 +4719,13 @@ void CMergeEditView::EnsureVisible(CEPoint pt)
 	CCrystalTextView::EnsureVisible(ptNew);
 }
 
+// 機能: 指定範囲が見えるようにスクロールする
 void CMergeEditView::EnsureVisible(CEPoint ptStart, CEPoint ptEnd)
 {
 	CCrystalTextView::EnsureVisible(ptStart, ptEnd);
 }
 
+// 機能: 選択範囲を設定する (表示範囲内に補正)
 void CMergeEditView::SetSelection(const CEPoint& ptStart, const CEPoint& ptEnd, bool bUpdateView)
 {
 	CEPoint ptStartNew = ptStart;
@@ -4498,6 +4739,7 @@ void CMergeEditView::SetSelection(const CEPoint& ptStart, const CEPoint& ptEnd, 
 	CCrystalTextView::SetSelection(ptStartNew, ptEndNew, bUpdateView);
 }
 
+// 機能: 指定の表示行 (折り返し単位) へスクロールし、他ペインも同期する
 void CMergeEditView::ScrollToSubLine(int nNewTopLine, bool bNoSmoothScroll /*= FALSE*/, bool bTrackScrollBar /*= TRUE*/)
 {
 	if (m_bDetailView)
@@ -4534,6 +4776,7 @@ void CMergeEditView::ScrollToSubLine(int nNewTopLine, bool bNoSmoothScroll /*= F
 	CCrystalTextView::ScrollToSubLine(nNewTopLine, bNoSmoothScroll, bTrackScrollBar);
 }
 
+// 機能: 指定ペインをアクティブにする
 void CMergeEditView::SetActivePane()
 {
 	auto* pwndSplitterChild = GetParentSplitter(this, false);
@@ -4548,6 +4791,7 @@ void CMergeEditView::SetActivePane()
 /**
  * @brief Called when user selects View/Zoom In from menu.
  */
+// 機能: 表示を拡大する
 void CMergeEditView::OnViewZoomIn()
 {
 	ZoomText(1);
@@ -4556,6 +4800,7 @@ void CMergeEditView::OnViewZoomIn()
 /**
  * @brief Called when user selects View/Zoom Out from menu.
  */
+// 機能: 表示を縮小する
 void CMergeEditView::OnViewZoomOut()
 {
 	ZoomText(-1);
@@ -4564,11 +4809,13 @@ void CMergeEditView::OnViewZoomOut()
 /**
  * @brief Called when user selects View/Zoom Normal from menu.
  */
+// 機能: 表示倍率を標準に戻す
 void CMergeEditView::OnViewZoomNormal()
 {
 	ZoomText(0);
 }
 
+// 機能: ドロップされたファイルでペインのファイルを差し替える
 void CMergeEditView::OnDropFiles(const std::vector<String>& tFiles)
 {
 	if (tFiles.size() > 1 || paths::IsDirectory(tFiles[0]))
@@ -4580,6 +4827,7 @@ void CMergeEditView::OnDropFiles(const std::vector<String>& tFiles)
 	GetDocument()->ChangeFile(m_nThisPane, tFiles[0]);
 }
 
+// 機能: ビューの上下分割を切り替える
 void CMergeEditView::OnWindowSplit()
 {
 	CMergeEditFrame* pFrame = dynamic_cast<CMergeEditFrame*>(GetParentFrame());
@@ -4607,6 +4855,7 @@ void CMergeEditView::OnWindowSplit()
 	}
 }
 
+// 機能: 「分割」メニューのチェック状態を更新する
 void CMergeEditView::OnUpdateWindowSplit(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(!m_bDetailView);
@@ -4624,9 +4873,13 @@ class CStateCmdUI : public CCmdUI
 public:
 	bool m_bEnabled = true;
 	bool m_bChecked = false;
+	// 機能: メニュー状態の有効化要求を記録する
 	void Enable(BOOL bOn = TRUE) override { m_bEnabled = !!bOn; m_bEnableChanged = TRUE; }
+	// 機能: メニュー状態のチェック要求を記録する
 	void SetCheck(int nCheck = 1) override { m_bChecked = (nCheck != 0); }
+	// 機能: メニュー状態のラジオ要求を記録する
 	void SetRadio(BOOL bOn = TRUE) override { m_bChecked = !!bOn; }
+	// 機能: メニュー状態の文字列要求を記録する
 	void SetText(LPCTSTR) override {}
 };
 
@@ -4640,6 +4893,7 @@ public:
  * The types get their enabled and current state from OnUpdateChangeScheme, the same as View > Syntax highlight;
  * the choice runs ChangeSyntaxType.
  */
+// 機能: 構文種別の一覧をポップアップ表示する
 void CMergeEditView::ShowSyntaxTypeMenu(CPoint ptScreen, CFont* pFont)
 {
 	std::vector<int> types{ SYNTAX_TYPE_AUTO };
@@ -4664,6 +4918,7 @@ void CMergeEditView::ShowSyntaxTypeMenu(CPoint ptScreen, CFont* pFont)
 		ChangeSyntaxType(types[selection.index], selection.checkBoxChecked);
 }
 
+// 機能: ステータスバーのクリック (文字コード / 改行 / 構文欄) を処理する
 void CMergeEditView::OnStatusBarClick(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	*pResult = 0;

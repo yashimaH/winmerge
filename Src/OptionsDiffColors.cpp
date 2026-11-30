@@ -10,6 +10,7 @@
 
 namespace Options { namespace DiffColors {
 
+// 機能: 差分の背景色 / 文字色 (差分、選択差分、削除、移動、行内差分など) の既定値を登録する
 void Init(COptionsMgr *pOptionsMgr)
 {
 	pOptionsMgr->InitOption(OPT_CLR_DIFF, (int)CEColor(239,203,5));
@@ -42,6 +43,7 @@ void Init(COptionsMgr *pOptionsMgr)
 	pOptionsMgr->InitOption(OPT_CLR_DEFAULT_TEXT_COLORING, true);
 }
 
+// 機能: 差分の色を設定から読み込む
 void Load(const COptionsMgr *pOptionsMgr, COLORSETTINGS& colors)
 {
 	colors.clrDiff = pOptionsMgr->GetInt(OPT_CLR_DIFF);
@@ -73,6 +75,7 @@ void Load(const COptionsMgr *pOptionsMgr, COLORSETTINGS& colors)
 	colors.clrSelWordDiffText = pOptionsMgr->GetInt(OPT_CLR_SELECTED_WORDDIFF_TEXT);
 }
 
+// 機能: 差分の色を設定に保存する
 void Save(COptionsMgr *pOptionsMgr, const COLORSETTINGS& colors)
 {
 	pOptionsMgr->SaveOption(OPT_CLR_DIFF, (int)colors.clrDiff);

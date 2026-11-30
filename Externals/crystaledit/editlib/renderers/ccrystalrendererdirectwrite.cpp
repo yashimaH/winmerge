@@ -19,6 +19,7 @@
 
 struct CustomGlyphRun : public DWRITE_GLYPH_RUN
 {
+	// 機能: グリフ列をコピーして保持する
 	CustomGlyphRun(const DWRITE_GLYPH_RUN& glyphRun, const float *customGlyphAdvances, float charHeight)
 		: DWRITE_GLYPH_RUN(glyphRun)
 		, sumCharWidth(0)
@@ -39,6 +40,7 @@ struct CustomGlyphRun : public DWRITE_GLYPH_RUN
 		ascent = fontFaceMetrics.ascent * fontEmSize / fontFaceMetrics.designUnitsPerEm;
 	}
 
+	// 機能: グリフ列をムーブして保持する
 	CustomGlyphRun(const CustomGlyphRun& other)
 		: DWRITE_GLYPH_RUN(other)
 		, sumCharWidth(other.sumCharWidth)
@@ -49,6 +51,7 @@ struct CustomGlyphRun : public DWRITE_GLYPH_RUN
 			const_cast<float*>(glyphAdvances)[i] = other.glyphAdvances[i];
 	}
 
+	// 機能: 保持したグリフ列を解放する
 	~CustomGlyphRun()
 	{
 		delete[] glyphAdvances;
@@ -60,6 +63,7 @@ struct CustomGlyphRun : public DWRITE_GLYPH_RUN
 
 struct DrawGlyphRunParams
 {
+	// 機能: グリフ描画の引数を保持する
 	DrawGlyphRunParams(
 		float fBaselineOriginXOther,
 		float fBaselineOriginYOther,
@@ -83,6 +87,7 @@ struct DrawGlyphRunParams
 		}
 	}
 
+	// 機能: グリフ描画の引数をムーブして保持する
 	DrawGlyphRunParams(const DrawGlyphRunParams &other)
 		: glyphRun(other.glyphRun)
 		, fBaselineOriginX(other.fBaselineOriginX)
@@ -102,6 +107,7 @@ struct DrawGlyphRunParams
 		}
 	}
 
+	// 機能: グリフ描画の引数を解放する
 	~DrawGlyphRunParams()
 	{
 		delete[] glyphRun.glyphAdvances;
@@ -119,6 +125,7 @@ struct DrawGlyphRunParams
 class CDrawingContext
 {
 public:
+	// 機能: 描画中の情報を保持する
 	CDrawingContext(CRenderTarget* pRenderTarget)
 	: m_pRenderTarget(pRenderTarget)
 	{
@@ -152,6 +159,7 @@ public:
 	END_INTERFACE_PART(CustomTextRenderer)
 };
 
+// 機能: 独自テキスト描画器のインターフェースを返す
 inline IDWriteTextRenderer* CCustomTextRenderer::Get()
 {
 	return &m_xCustomTextRenderer;
@@ -163,6 +171,7 @@ BEGIN_INTERFACE_MAP(CCustomTextRenderer, CCmdTarget)
 	INTERFACE_PART(CCustomTextRenderer, __uuidof(IDWriteTextRenderer), CustomTextRenderer)
 END_INTERFACE_MAP()
 
+// 機能: グリフ列の描画要求を記録する
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawGlyphRun(void* pClientDrawingContext,
 	FLOAT fBaselineOriginX, FLOAT fBaselineOriginY, DWRITE_MEASURING_MODE measuringMode,
 	const DWRITE_GLYPH_RUN* pGlyphRun, const DWRITE_GLYPH_RUN_DESCRIPTION* pGlyphRunDescription,
@@ -174,6 +183,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawGlyphRun(void* pClien
 	return S_OK;
 }
 
+// 機能: インラインオブジェクトの描画 (未対応)
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawInlineObject(void* pClientDrawingContext,
 	FLOAT fOriginX, FLOAT fOriginY, IDWriteInlineObject* pInlineObject,
 	BOOL bIsSideways, BOOL bIsRightToLeft,
@@ -182,6 +192,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawInlineObject(void* pC
 	return E_NOTIMPL;
 }
 
+// 機能: 取り消し線の描画 (未対応)
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawStrikethrough(void* pClientDrawingContext,
 	FLOAT fBaselineOriginX, FLOAT fBaselineOriginY, const DWRITE_STRIKETHROUGH* pStrikethrough,
 	IUnknown* pClientDrawingEffect)
@@ -189,6 +200,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawStrikethrough(void* p
 	return E_NOTIMPL;
 }
 
+// 機能: 下線の描画 (未対応)
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawUnderline(void* pClientDrawingContext,
 	FLOAT fBaselineOriginX, FLOAT fBaselineOriginY, const DWRITE_UNDERLINE* pUnderline,
 	IUnknown* pClientDrawingEffect)
@@ -196,6 +208,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::DrawUnderline(void* pClie
 	return E_NOTIMPL;
 }
 
+// 機能: 現在の座標変換を返す
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::GetCurrentTransform(void* pClientDrawingContext, DWRITE_MATRIX* pTransform)
 {
 	CDrawingContext* pDrawingContext = static_cast<CDrawingContext*>(pClientDrawingContext);
@@ -203,6 +216,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::GetCurrentTransform(void*
 	return S_OK;
 }
 
+// 機能: DIP あたりのピクセル数を返す
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::GetPixelsPerDip(void* pClientDrawingContext, FLOAT* pfPixelsPerDip)
 {
 	CDrawingContext* pDrawingContext = static_cast<CDrawingContext*>(pClientDrawingContext);
@@ -210,6 +224,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::GetPixelsPerDip(void* pCl
 	return S_OK;
 }
 
+// 機能: ピクセルスナップの無効状態を返す
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::IsPixelSnappingDisabled(void* pClientDrawingContext, BOOL* pbIsDisabled)
 {
 	*pbIsDisabled = FALSE;
@@ -228,6 +243,7 @@ STDMETHODIMP_(ULONG) CCustomTextRenderer::XCustomTextRenderer::Release()
 	return pThis->ExternalRelease();
 }
 
+// 機能: COM インターフェースを問い合わせる
 STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::QueryInterface(REFIID iid, LPVOID* ppvObj)
 {
 	METHOD_PROLOGUE(CCustomTextRenderer, CustomTextRenderer);
@@ -238,6 +254,7 @@ STDMETHODIMP CCustomTextRenderer::XCustomTextRenderer::QueryInterface(REFIID iid
 // CCrystalRendererDirectWrite construction/destruction
 
 
+// 機能: DirectWrite 描画器を初期化する
 CCrystalRendererDirectWrite::CCrystalRendererDirectWrite(int nRenderingMode)
 	: m_pCurrentTextFormat{ nullptr }, m_charSize{}, m_lfBaseFont{}
 	, m_pTextBrush(new CD2DSolidColorBrush(&m_renderTarget, D2D1::ColorF(D2D1::ColorF::Black)))
@@ -270,25 +287,30 @@ CCrystalRendererDirectWrite::CCrystalRendererDirectWrite(int nRenderingMode)
   m_renderTarget.SetDpi(CD2DSizeF(96.0F, 96.0F));
 }
 
+// 機能: DirectWrite 描画器を破棄する
 CCrystalRendererDirectWrite::~CCrystalRendererDirectWrite ()
 {
 }
 
+// 機能: 描画先のデバイスコンテキストを設定する
 void CCrystalRendererDirectWrite::BindDC(const CDC& dc, const CRect& rc)
 {
 	m_renderTarget.BindDC(dc, rc);
 }
 
+// 機能: 描画を開始する
 void CCrystalRendererDirectWrite::BeginDraw()
 {
 	m_renderTarget.BeginDraw();
 }
 
+// 機能: 描画を終了する
 bool CCrystalRendererDirectWrite::EndDraw()
 {
 	return (SUCCEEDED(m_renderTarget.EndDraw()));
 }
 
+// 機能: テキスト書式から文字の幅と高さを求める
 static D2D1_SIZE_F GetCharWidthHeight(IDWriteTextFormat *pTextFormat)
 {
 	CComPtr<IDWriteTextLayout> pTextLayout;
@@ -298,6 +320,7 @@ static D2D1_SIZE_F GetCharWidthHeight(IDWriteTextFormat *pTextFormat)
 	return {textMetrics.width, textMetrics.height};
 }
 
+// 機能: LOGFONT から DirectWrite のフォントを作る
 static CComPtr<IDWriteFont> CreateFontFromLOGFONT(const LOGFONT& logFont)
 {
 	IDWriteFactory *pDWriteFactory = AfxGetD2DState()->GetWriteFactory();
@@ -312,6 +335,7 @@ static CComPtr<IDWriteFont> CreateFontFromLOGFONT(const LOGFONT& logFont)
 	return dwriteFont;
 }
 
+// 機能: フォントからファミリー名を取得する
 static void GetFontFamilyNameFromFont(IDWriteFont* pFont, wchar_t* fontFamilyName, size_t bufsize)
 {
 	if (!pFont)
@@ -334,6 +358,7 @@ static void GetFontFamilyNameFromFont(IDWriteFont* pFont, wchar_t* fontFamilyNam
 	pLocalizedStrings->GetString(index, fontFamilyName, (std::max)(length + 1, static_cast<UINT32>(bufsize)));
 }
 
+// 機能: 太字 / 通常に対応するフォントの太さを返す
 static DWRITE_FONT_WEIGHT GetDWriteFontWeight(const LOGFONT& lf, bool bold)
 {
 	const long weight = bold ? (lf.lfWeight + 300) : lf.lfWeight;
@@ -350,6 +375,7 @@ static DWRITE_FONT_WEIGHT GetDWriteFontWeight(const LOGFONT& lf, bool bold)
 	else return DWRITE_FONT_WEIGHT_EXTRA_BLACK;
 }
 
+// 機能: 表示フォントを作る
 void CCrystalRendererDirectWrite::SetFont(const LOGFONT &lf)
 {
 	CComPtr<IDWriteFont> pFont = CreateFontFromLOGFONT(lf);
@@ -376,6 +402,7 @@ void CCrystalRendererDirectWrite::SetFont(const LOGFONT &lf)
 	m_charSize = ::GetCharWidthHeight(m_pTextFormat[3]->Get());
 }
 
+// 機能: 太字 / 斜体を指定して描画フォントを切り替える
 void CCrystalRendererDirectWrite::SwitchFont(bool italic, bool bold)
 {
 	int nIndex = 0;
@@ -386,6 +413,7 @@ void CCrystalRendererDirectWrite::SwitchFont(bool italic, bool bold)
 	m_pCurrentTextFormat = m_pTextFormat[nIndex].get();
 }
 
+// 機能: 文字の幅と高さを返す
 CSize CCrystalRendererDirectWrite::GetCharWidthHeight()
 {
 	if (m_pTextFormat[3] == nullptr)
@@ -393,6 +421,7 @@ CSize CCrystalRendererDirectWrite::GetCharWidthHeight()
 	return CSize(static_cast<int>(m_charSize.width + 0.9999), static_cast<int>(m_charSize.height + 0.9999));
 }
 
+// 機能: 文字列の各文字の幅を求める
 bool CCrystalRendererDirectWrite::GetCharWidth(unsigned start, unsigned end, int * nWidthArray)
 {
 	if (!m_pFont)
@@ -410,32 +439,38 @@ bool CCrystalRendererDirectWrite::GetCharWidth(unsigned start, unsigned end, int
 	return succeeded;
 }
 
+// 機能: 線の色を設定する
 void CCrystalRendererDirectWrite::SetLineColor(CEColor clr)
 {
 	m_pLineBrush->SetColor(ColorRefToColorF(clr));
 }
 
+// 機能: 文字色を設定する
 void CCrystalRendererDirectWrite::SetTextColor(CEColor clr)
 {
 	m_pTextBrush->SetColor(ColorRefToColorF(clr));
 }
 
+// 機能: 背景色を設定する
 void CCrystalRendererDirectWrite::SetBkColor(CEColor clr)
 {
 	m_pBackgroundBrush->SetColor(ColorRefToColorF(clr));
 }
 
+// 機能: 矩形を背景色で塗りつぶす
 void CCrystalRendererDirectWrite::FillRectangle(const CRect &rc)
 {
 	m_renderTarget.FillRectangle(CD2DRectF(rc), m_pBackgroundBrush.get());
 }
 
+// 機能: 矩形を指定色で塗りつぶす
 void CCrystalRendererDirectWrite::FillSolidRectangle(const CRect &rc, CEColor color)
 {
 	m_pTempBrush->SetColor(ColorRefToColorF(color));
 	m_renderTarget.FillRectangle(CD2DRectF(rc), m_pTempBrush.get());
 }
 
+// 機能: 角丸矩形を描画する
 void CCrystalRendererDirectWrite::DrawRoundRectangle(int left, int top, int right, int bottom, int width, int height)
 {
 	m_renderTarget.DrawRoundedRectangle(
@@ -443,16 +478,19 @@ void CCrystalRendererDirectWrite::DrawRoundRectangle(int left, int top, int righ
 		static_cast<float>(width), static_cast<float>(height) }, m_pTextBrush.get());
 }
 
+// 機能: 描画のクリップ領域を設定する
 void CCrystalRendererDirectWrite::PushAxisAlignedClip(const CRect & rc)
 {
 	m_renderTarget.PushAxisAlignedClip(rc);
 }
 
+// 機能: クリップ領域を解除する
 void CCrystalRendererDirectWrite::PopAxisAlignedClip()
 {
 	m_renderTarget.PopAxisAlignedClip();
 }
 
+// 機能: 余白にアイコンを描画する
 void CCrystalRendererDirectWrite::DrawMarginIcon(int x, int y, int iconIndex, int iconsize)
 {
 	if (!m_pIconBitmap)
@@ -468,6 +506,7 @@ void CCrystalRendererDirectWrite::DrawMarginIcon(int x, int y, int iconIndex, in
 		1.0f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, &rcSrc);
 }
 
+// 機能: 余白に行番号を描画する
 void CCrystalRendererDirectWrite::DrawMarginLineNumber(int x, int y, int number)
 {
 	tchar_t szNumbers[32];
@@ -478,6 +517,7 @@ void CCrystalRendererDirectWrite::DrawMarginLineNumber(int x, int y, int number)
 		m_pTextBrush.get(), m_pTextFormat[0].get());
 }
 
+// 機能: 余白と本文の境界線を描画する
 void CCrystalRendererDirectWrite::DrawBoundaryLine(int left, int right, int y)
 {
 	m_renderTarget.DrawLine(
@@ -485,6 +525,7 @@ void CCrystalRendererDirectWrite::DrawBoundaryLine(int left, int right, int y)
 		{ static_cast<float>(right), static_cast<float>(y) }, m_pLineBrush.get());
 }
 
+// 機能: 表形式の罫線を描画する
 void  CCrystalRendererDirectWrite::DrawGridLine(int x1, int y1, int x2, int y2, int sourceConstantAlpha)
 {
 	m_renderTarget.DrawLine(
@@ -492,6 +533,7 @@ void  CCrystalRendererDirectWrite::DrawGridLine(int x1, int y1, int x2, int y2, 
 		{ static_cast<float>(x2), static_cast<float>(y2) }, m_pLineBrush.get(), sourceConstantAlpha / 255.f);
 }
 
+// 機能: 行カーソルの線を描画する
 void CCrystalRendererDirectWrite::DrawLineCursor(int left, int right, int y, int height)
 {
 	m_pTempBrush->SetColor(m_pLineBrush->GetColor());
@@ -503,6 +545,7 @@ void CCrystalRendererDirectWrite::DrawLineCursor(int left, int right, int y, int
 	m_pTempBrush->SetOpacity(1.0f);
 }
 
+// 機能: 文字列を文字幅指定で描画する
 void CCrystalRendererDirectWrite::DrawText(int x, int y, const CRect &rc, const tchar_t *text, size_t len, const int nWidths[])
 {
 	CD2DRectF rcF(rc);

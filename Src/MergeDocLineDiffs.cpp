@@ -24,6 +24,7 @@ using std::vector;
 /**
  * @brief Display the line/word difference highlight in edit view
  */
+// 機能: ビューで行内差分の範囲を選択状態にして強調表示する
 static void
 HighlightDiffRect(CMergeEditView * pView, const std::pair<CEPoint, CEPoint> & rc)
 {
@@ -47,6 +48,7 @@ HighlightDiffRect(CMergeEditView * pView, const std::pair<CEPoint, CEPoint> & rc
 /**
  * @brief Highlight difference in current line (left & right panes)
  */
+// 機能: 現在行の行内差分を各ペインで強調表示する
 void CMergeDoc::Showlinediff(CMergeEditView *pView, bool bReversed)
 {
 	std::pair<CEPoint, CEPoint> rc[3];
@@ -66,6 +68,7 @@ void CMergeDoc::Showlinediff(CMergeEditView *pView, bool bReversed)
 		HighlightDiffRect(m_pView[pView->m_nThisGroup][nBuffer], rc[nBuffer]);
 }
 
+// 機能: 選択した差分の文字列を置換フィルタに追加する
 void CMergeDoc::AddToSubstitutionFilters(CMergeEditView* pView, bool bReversed)
 {
 	if (m_nBuffers != 2)
@@ -125,6 +128,7 @@ void CMergeDoc::AddToSubstitutionFilters(CMergeEditView* pView, bool bReversed)
 	return;
 }
 
+// 機能: 行内差分が行単位で区切られているかを判定する
 static inline bool IsDiffPerLine(bool bTableEditing, const DIFFRANGE& cd)
 {
 	const int LineLimit = 20;
@@ -134,6 +138,7 @@ static inline bool IsDiffPerLine(bool bTableEditing, const DIFFRANGE& cd)
 /**
  * @brief Returns rectangles to highlight in both views (to show differences in line specified)
  */
+// 機能: 指定行の行内差分を計算し、各ペインで強調する範囲を返す
 void CMergeDoc::Computelinediff(CMergeEditView *pView, std::pair<CEPoint, CEPoint> rc[], bool bReversed)
 {
 	int file;
@@ -298,6 +303,7 @@ void CMergeDoc::Computelinediff(CMergeEditView *pView, std::pair<CEPoint, CEPoin
 	m_CurWordDiff.nWordDiff = nWordDiff;
 }
 
+// 機能: 行内差分のキャッシュを消去する
 void CMergeDoc::ClearWordDiffCache(int nDiff/* = -1 */)
 {
 	if (nDiff == -1)
@@ -312,6 +318,7 @@ void CMergeDoc::ClearWordDiffCache(int nDiff/* = -1 */)
 	}
 }
 
+// 機能: 差分ブロック全体の行内差分を求める
 std::vector<WordDiff> CMergeDoc::GetWordDiffArrayInDiffBlock(int nDiff, bool ignoreDiffOptions/*=false*/)
 {
 	DIFFRANGE cd;
@@ -330,6 +337,7 @@ std::vector<WordDiff> CMergeDoc::GetWordDiffArrayInDiffBlock(int nDiff, bool ign
 	return worddiffs;
 }
 
+// 機能: 指定行範囲の行内差分を求める
 std::vector<WordDiff>
 CMergeDoc::GetWordDiffArrayInRange(const int begin[3], const int end[3], bool ignoreDiffOptions/*=false*/, int pane1/*=-1*/, int pane2/*=-1*/)
 {
@@ -442,6 +450,7 @@ CMergeDoc::GetWordDiffArrayInRange(const int begin[3], const int end[3], bool ig
  * This is used by algorithm for line diff coloring
  * (Line diff coloring is distinct from the selection highlight code)
  */
+// 機能: 指定行の行内差分を返す (キャッシュあり、行内差分の色付け用)
 std::vector<WordDiff> CMergeDoc::GetWordDiffArray(int nLineIndex, bool ignoreDiffOptions/*=false*/)
 {
 	int file;

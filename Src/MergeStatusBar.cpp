@@ -35,6 +35,7 @@ static const UINT SYNTAX_PANEL_WIDTH = 40;
 /**
  * @brief Statusbar pane index of a column of a file pane
  */
+// 機能: ファイルペインの欄種別からステータスバーの欄番号を求める
 static int PaneIndex(int pane, int column)
 {
 	return pane * CMergeStatusBar::COLUMN_COUNT + column;
@@ -53,6 +54,7 @@ END_MESSAGE_MAP()
 /**
  * @brief Constructor.
  */
+// 機能: テキスト比較のステータスバーを初期化する
 CMergeStatusBar::CMergeStatusBar() : m_nPanes(2), m_bDiff{}
 {
 	for (int pane = 0; pane < sizeof(m_status) / sizeof(m_status[0]); pane++)
@@ -66,10 +68,12 @@ CMergeStatusBar::CMergeStatusBar() : m_nPanes(2), m_bDiff{}
 /**
  * @brief Destructor.
  */
+// 機能: ステータスバーを破棄する
 CMergeStatusBar::~CMergeStatusBar()
 {
 }
 
+// 機能: ステータスバーの欄を作る
 BOOL CMergeStatusBar::Create(CWnd* pParentWnd)
 {
 	if (! __super::Create(pParentWnd, WS_CHILD | WS_VISIBLE | CBRS_BOTTOM, AFX_IDW_CONTROLBAR_FIRST+28))
@@ -101,6 +105,7 @@ BOOL CMergeStatusBar::Create(CWnd* pParentWnd)
 	return TRUE;
 };
 
+// 機能: 各ペイン分の欄を描画する
 void CMergeStatusBar::OnPaint()
 {
 	CStatusBarCtrl& ctrl = GetStatusBarCtrl();
@@ -196,6 +201,7 @@ void CMergeStatusBar::OnPaint()
 	memDC.SelectObject(pOldBitmap);
 }
 
+// 機能: ペインの幅に合わせて欄の幅を変える
 void CMergeStatusBar::Resize(int widths[])
 {
 	BeginPaneLayoutUpdate();
@@ -240,6 +246,7 @@ void CMergeStatusBar::Resize(int widths[])
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CMergeStatusBar::UpdateResources()
 {
 	for (int pane = 0; pane < m_nPanes; pane++)
@@ -247,6 +254,7 @@ void CMergeStatusBar::UpdateResources()
 }
 
 /// Bridge class which implements the interface from crystal editor to frame status line display
+// 機能: エディタからステータスバーへの橋渡しを初期化する
 CMergeStatusBar::MergeStatus::MergeStatus()
 : m_nColumn(0)
 , m_nColumns(0)
@@ -262,6 +270,7 @@ CMergeStatusBar::MergeStatus::MergeStatus()
 }
 
 /// Show the syntax type in the syntax column (SetPaneText skips an unchanged text)
+// 機能: 構文種別を表示する
 void CMergeStatusBar::MergeStatus::SetSyntaxName(const tchar_t* szName)
 {
 	if (IsWindow(m_pWndStatusBar->m_hWnd))
@@ -269,6 +278,7 @@ void CMergeStatusBar::MergeStatus::SetSyntaxName(const tchar_t* szName)
 }
 
 /// Send status line info (about one side of merge view) to screen
+// 機能: 1 ペイン分の行 / 列 / 文字コード / 改行コードを表示する
 void CMergeStatusBar::MergeStatus::Update()
 {
 	if (IsWindow(m_pWndStatusBar->m_hWnd))
@@ -306,12 +316,14 @@ void CMergeStatusBar::MergeStatus::Update()
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後に表示を更新する
 void CMergeStatusBar::MergeStatus::UpdateResources()
 {
 	Update();
 }
 
 /// Visible representation of eol
+// 機能: 改行コードの表示文字列を返す
 static String EolString(const String & sEol)
 {
 	if (sEol == _T("\r\n"))
@@ -336,6 +348,7 @@ static String EolString(const String & sEol)
 }
 
 /// Receive status line info from crystal window and display
+// 機能: エディタから行 / 列情報を受け取って表示する
 void CMergeStatusBar::MergeStatus::SetLineInfo(const tchar_t* szLine, int nColumn,
 		int nColumns, int nChar, int nChars, int nSelectedLines, int nSelectedChars, const tchar_t* szEol, int nCodepage, bool bHasBom)
 {

@@ -16,6 +16,7 @@ thread_local std::unique_ptr<ICUBreakIterator> m_pWordBreakIterator;
 class ICULoaderImpl {
 #ifdef _WIN32
 public:
+	// 機能: icu.dll を読み込む
 	ICULoaderImpl()
 	{
 		m_hLibrary = LoadLibraryW(L"icu.dll");
@@ -35,6 +36,7 @@ public:
 		ubrk_next = reinterpret_cast<ubrk_next_type>(GetProcAddress(m_hLibrary, "ubrk_next"));
 
 	}
+	// 機能: icu.dll を解放する
 	~ICULoaderImpl()
 	{
 		if (m_hLibrary)
@@ -43,18 +45,22 @@ public:
 	ICULoaderImpl(const ICULoaderImpl &) = delete;
 	ICULoaderImpl & operator=(const ICULoaderImpl &) = delete;
 
+	// 機能: ICU が読み込めたかを返す
 	bool IsLoaded() { return m_hLibrary != nullptr && ubrk_open != nullptr; }
 private:
 	HMODULE m_hLibrary = nullptr;
 #else
 public:
+	// 機能: ICU を使わない構成での初期化を行う
 	ICULoaderImpl() { }
+	// 機能: ICU を使わない構成では常に false を返す
 	bool IsLoaded() { return false; }
 #endif
 };
 
 static std::unique_ptr<ICULoaderImpl> m_loaderImpl{ new ICULoaderImpl() };
 
+// 機能: ICU が使えるかを返す
 bool ICULoader::IsLoaded()
 {
 	return m_loaderImpl->IsLoaded();

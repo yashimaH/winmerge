@@ -28,6 +28,7 @@
 /** 
  * @brief Default constructor.
  */
+// 機能: 配色スキームの設定ページを初期化する
 PropColorSchemes::PropColorSchemes(COptionsMgr *optionsMgr)
  : OptionsPanel(optionsMgr, PropColorSchemes::IDD)
  , m_nColorMode(0)
@@ -50,6 +51,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Reads options values from storage to UI.
  */
+// 機能: 設定から現在の配色スキームを読み込む
 void PropColorSchemes::ReadOptions()
 {
 	ReadOptionBindings();
@@ -60,6 +62,7 @@ void PropColorSchemes::ReadOptions()
 /** 
  * @brief Writes options values from UI to storage.
  */
+// 機能: 選択した配色スキームを設定に書き込む
 void PropColorSchemes::WriteOptions()
 {
 	WriteOptionBindings();
@@ -70,6 +73,7 @@ void PropColorSchemes::WriteOptions()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: 配色スキームの一覧を用意する
 BOOL PropColorSchemes::OnInitDialog()
 {
 	SetDlgItemComboBoxList(IDC_COLOR_MODE, { _("Light"), _("Dark"), _("Follow system") });
@@ -81,6 +85,7 @@ BOOL PropColorSchemes::OnInitDialog()
 	return TRUE;  // return TRUE unless you set the focus to a control
 }
 
+// 機能: 配色スキームの一覧を読み直す
 void PropColorSchemes::ReloadColorSchemes()
 {
 	for (int id : { IDC_COLOR_SCHEME_LIGHT, IDC_COLOR_SCHEME_DARK })
@@ -92,6 +97,7 @@ void PropColorSchemes::ReloadColorSchemes()
 	}
 }
 
+// 機能: 選択中の配色スキームのパスを返す
 String PropColorSchemes::GetCurrentColorSchemePath() const
 {
 	const int colorMode = WinMergeDarkMode::GetEffectiveColorMode(m_nColorMode);
@@ -99,6 +105,7 @@ String PropColorSchemes::GetCurrentColorSchemePath() const
 	return ColorSchemes::GetColorSchemePath(colorScheme);
 }
 
+// 機能: 項目の有効状態を更新する
 void PropColorSchemes::UpdateControls()
 {
 	EnableDlgItem(IDC_COLOR_SCHEME_LIGHT, m_nColorMode == 0 || m_nColorMode == 2);
@@ -108,6 +115,7 @@ void PropColorSchemes::UpdateControls()
 	EnableDlgItem(IDC_COLOR_SCHEME_DELETE, ColorSchemes::IsPrivateColorSchemePath(GetCurrentColorSchemePath()));
 }
 
+// 機能: 選択した配色スキームを読み込んで色関係のページに反映する
 void PropColorSchemes::UpdateColorScheme()
 {
 	DarkMode::DarkModeType dmType = WinMergeDarkMode::GetDarkModeType(m_nColorMode);
@@ -125,6 +133,7 @@ void PropColorSchemes::UpdateColorScheme()
 	GetParent()->GetParent()->PostMessage(WM_APP + IDC_COLOR_SCHEMES);
 }
 
+// 機能: 色モード (ライト / ダーク) の選択を処理する
 void PropColorSchemes::OnCbnSelchangeColorMode()
 {
 	UpdateData(TRUE);
@@ -132,6 +141,7 @@ void PropColorSchemes::OnCbnSelchangeColorMode()
 	UpdateColorScheme();
 }
 
+// 機能: 配色スキームの選択を処理する
 void PropColorSchemes::OnCbnSelchangeColorScheme()
 {
 	UpdateData(TRUE);
@@ -139,6 +149,7 @@ void PropColorSchemes::OnCbnSelchangeColorScheme()
 	UpdateColorScheme();
 }
 
+// 機能: 現在の色を配色スキームとして保存する
 void PropColorSchemes::OnSaveCurrentScheme()
 {
 	const String dir = ColorSchemes::GetPrivateColorSchemesFolder(GetOptionsMgr()->GetInt(OPT_USERDATA_LOCATION) != 0);
@@ -174,6 +185,7 @@ void PropColorSchemes::OnSaveCurrentScheme()
 	UpdateData(FALSE);
 }
 
+// 機能: ユーザーの配色スキームを削除する
 void PropColorSchemes::OnDeleteCurrentScheme()
 {
 	const String path = GetCurrentColorSchemePath();

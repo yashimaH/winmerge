@@ -22,6 +22,7 @@
  * @brief Default dialog constructor.
  * @param [in] pParent Dialog's parent component (window).
  */
+// 機能: 表示列の選択ダイアログを初期化する
 CDirColsDlg::CDirColsDlg(CWnd* pParent /*= nullptr*/)
 	: CTrDialog(CDirColsDlg::IDD, pParent)
 	, m_bReset(false)
@@ -32,6 +33,7 @@ CDirColsDlg::CDirColsDlg(CWnd* pParent /*= nullptr*/)
 /**
  * @brief Handle dialog data exchange between controls and variables.
  */
+// 機能: ダイアログ項目とデータを交換する
 void CDirColsDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CTrDialog::DoDataExchange(pDX);
@@ -56,6 +58,7 @@ END_MESSAGE_MAP()
 /**
  * @brief Initialize listcontrol in dialog.
  */
+// 機能: 列一覧のリストを初期化する
 void CDirColsDlg::InitList()
 {
 	const int lpx = CClientDC(this).GetDeviceCaps(LOGPIXELSX);
@@ -70,6 +73,7 @@ void CDirColsDlg::InitList()
 /**
  * @brief Dialog initialisation. Load column lists.
  */
+// 機能: 列一覧を読み込む
 BOOL CDirColsDlg::OnInitDialog() 
 {
 	CTrDialog::OnInitDialog();
@@ -86,6 +90,7 @@ BOOL CDirColsDlg::OnInitDialog()
 /**
  * @brief Load listboxes on screen from column array.
  */
+// 機能: 列の配列から一覧を作る
 void CDirColsDlg::LoadLists()
 {
 	for (ColumnArray::iterator iter = m_cols.begin(); iter != m_cols.end(); ++iter)
@@ -107,6 +112,7 @@ void CDirColsDlg::LoadLists()
  * @brief Select item in list.
  * @param [in] index Index of item to select.
  */
+// 機能: 一覧の項目を選択する
 void CDirColsDlg::SelectItem(int index)
 {
 	m_listColumns.SetItemState(index, LVIS_SELECTED, LVIS_SELECTED);
@@ -115,6 +121,7 @@ void CDirColsDlg::SelectItem(int index)
 /**
  * @brief Load listboxes on screen from defaults column array
  */
+// 機能: 既定の列の配列から一覧を作る
 void CDirColsDlg::LoadDefLists()
 {
 	for (ColumnArray::iterator iter = m_defCols.begin(); iter != m_defCols.end(); ++iter)
@@ -131,6 +138,7 @@ void CDirColsDlg::LoadDefLists()
 /**
  * @brief Sort m_cols so that it is in logical column order.
  */
+// 機能: 列の配列を表示順に並べる
 void CDirColsDlg::SortArrayToLogicalOrder()
 {
 	std::sort(m_cols.begin(), m_cols.end(), &CompareColumnsByLogicalOrder);
@@ -142,6 +150,7 @@ void CDirColsDlg::SortArrayToLogicalOrder()
  * @param [in] el2 Second column to compare.
  * @return Column order.
  */
+// 機能: 2 つの列の表示順を比較する
 bool CDirColsDlg::CompareColumnsByLogicalOrder( const column & el1, const column & el2 )
 {
    return el1.log_col < el2.log_col;
@@ -152,6 +161,7 @@ bool CDirColsDlg::CompareColumnsByLogicalOrder( const column & el1, const column
  * @param [in] index Index of column to move.
  * @param [in] newIndex New index for the column to move.
  */
+// 機能: 一覧の項目を移動する
 void CDirColsDlg::MoveItem(int index, int newIndex)
 {
 	// Get current column data
@@ -176,6 +186,7 @@ void CDirColsDlg::MoveItem(int index, int newIndex)
  * @param [in] bUp If `true` items are moved up,
  *  if `false` items are moved down.
  */
+// 機能: 選択項目を 1 つ上 / 下へ移動する
 void CDirColsDlg::MoveSelectedItems(bool bUp)
 {
 	int firstInd = -1;
@@ -197,6 +208,7 @@ void CDirColsDlg::MoveSelectedItems(bool bUp)
 /**
  * @brief Move selected items up in list.
  */
+// 機能: 選択項目を上へ移動する
 void CDirColsDlg::OnUp()
 {
 	MoveSelectedItems(true);
@@ -205,6 +217,7 @@ void CDirColsDlg::OnUp()
 /**
  * @brief Move selected items down (in show list)
  */
+// 機能: 選択項目を下へ移動する
 void CDirColsDlg::OnDown() 
 {
 	MoveSelectedItems(false);
@@ -213,6 +226,7 @@ void CDirColsDlg::OnDown()
 /**
  * @brief Close this dialog and show Additional Properties dialog
  */
+// 機能: 追加プロパティのダイアログを開く
 void CDirColsDlg::OnAdditionalProperties() 
 {
 	m_showAdditionalProperties = true;
@@ -222,6 +236,7 @@ void CDirColsDlg::OnAdditionalProperties()
 /**
  * @brief Move hidden columns as last items in the list.
  */
+// 機能: 非表示の列を末尾へ移動する
 void CDirColsDlg::SanitizeOrder()
 {
 	// Find last visible column.
@@ -246,6 +261,7 @@ void CDirColsDlg::SanitizeOrder()
 /**
  * @brief User clicked ok, so we update m_cols and close.
  */
+// 機能: 選択内容を列の配列に反映して閉じる
 void CDirColsDlg::OnOK() 
 {
 	SanitizeOrder();
@@ -272,6 +288,7 @@ void CDirColsDlg::OnOK()
 /**
  * @brief Empty lists and load default columns and order.
  */
+// 機能: 既定の列と順序に戻す
 void CDirColsDlg::OnDefaults()
 {
 	m_listColumns.DeleteAllItems();
@@ -285,6 +302,7 @@ void CDirColsDlg::OnDefaults()
 /**
  * @brief Update description when selected item changes.
  */
+// 機能: 選択した列の説明を表示する
 void CDirColsDlg::OnLvnItemchangedColdlgList(NMHDR *pNMHDR, LRESULT *pResult)
 {
 	POSITION pos = m_listColumns.GetFirstSelectedItemPosition();

@@ -7,6 +7,7 @@
 #include "../Version.h"
 
 // Get user language description of error, if available
+// 機能: システムエラーの説明文を返す
 String GetSysError(int nerr /* =-1 */)
 {
 	if (nerr == -1)
@@ -36,6 +37,7 @@ String GetSysError(int nerr /* =-1 */)
  * @brief Get Options Manager.
  * @return Pointer to OptionsMgr.
  */
+// 機能: 設定管理を返す
 COptionsMgr * GetOptionsMgr()
 {
 	CMergeApp *pApp = static_cast<CMergeApp *>(AfxGetApp());
@@ -43,23 +45,27 @@ COptionsMgr * GetOptionsMgr()
 }
 
 // Send message to log and debug window
+// 機能: エラーをログに記録する
 void LogErrorString(const String& sz)
 {
 	RootLogger::Error(sz);
 }
 
 // Send message to log and debug window
+// 機能: UTF-8 のエラーをログに記録する
 void LogErrorStringUTF8(const std::string& sz)
 {
 	RootLogger::Error(sz);
 }
 
+// 機能: エラーのメッセージボックスを表示する
 void AppErrorMessageBox(const String& msg)
 {
 	AppMsgBox::error(msg);
 	RootLogger::Error(msg);
 }
 
+// 機能: メインウィンドウのハンドルを返す
 void* AppGetMainHWND()
 {
 	return AfxGetMainWnd()->GetSafeHwnd();
@@ -70,6 +76,7 @@ namespace AppMsgBox
 
 namespace detail
 {
+	// 機能: 独自のメッセージフラグを Windows のフラグに変換する
 	int convert_to_winflags(int flags)
 	{
 		int newflags = 0;
@@ -85,6 +92,7 @@ namespace detail
 		return newflags;
 	}
 
+	// 機能: Windows の応答を独自の応答値に変換する
 	int convert_resp(int resp)
 	{
 		switch (resp)
@@ -105,16 +113,19 @@ namespace detail
 	}
 }
 
+// 機能: エラーメッセージを表示する
 int error(const String& msg, int type)
 {
 	return detail::convert_resp(AfxMessageBox(msg.c_str(), detail::convert_to_winflags(type) | MB_ICONSTOP));
 }
 
+// 機能: 警告メッセージを表示する
 int warning(const String& msg, int type)
 {
 	return detail::convert_resp(AfxMessageBox(msg.c_str(), detail::convert_to_winflags(type) | MB_ICONWARNING));
 }
 
+// 機能: 情報メッセージを表示する
 int information(const String& msg, int type)
 {
 	return detail::convert_resp(AfxMessageBox(msg.c_str(), detail::convert_to_winflags(type) | MB_ICONINFORMATION));
@@ -122,6 +133,7 @@ int information(const String& msg, int type)
 
 }
 
+// 機能: バージョン情報を集める
 AboutInfo::AboutInfo()
 {
 	CVersionInfo verinfo;

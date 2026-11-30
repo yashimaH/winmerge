@@ -85,6 +85,7 @@ private:
 	PathContext m_paths;
 };
 
+// 機能: 比較フレーム共通部を初期化する
 CMergeFrameCommon::CMergeFrameCommon(int nIdenticalIcon, int nDifferentIcon)
 	: m_hIdentical(nIdenticalIcon < 0 ? nullptr : AfxGetApp()->LoadIcon(nIdenticalIcon))
 	, m_hDifferent(nDifferentIcon < 0 ? nullptr : AfxGetApp()->LoadIcon(nDifferentIcon))
@@ -94,10 +95,12 @@ CMergeFrameCommon::CMergeFrameCommon(int nIdenticalIcon, int nDifferentIcon)
 {
 }
 
+// 機能: 比較フレーム共通部を破棄する
 CMergeFrameCommon::~CMergeFrameCommon()
 {
 }
 
+// 機能: 保存した最大化状態などを適用してフレームをアクティブにする
 void CMergeFrameCommon::ActivateFrame(int nCmdShow)
 {
 	if (!m_bActivated) 
@@ -119,6 +122,7 @@ void CMergeFrameCommon::ActivateFrame(int nCmdShow)
 	__super::ActivateFrame(nCmdShow);
 }
 
+// 機能: ウィンドウの最大化状態を保存する
 void CMergeFrameCommon::SaveWindowState()
 {
 	// If we are active, save the restored/maximized state
@@ -135,6 +139,7 @@ void CMergeFrameCommon::SaveWindowState()
  * @brief Reflect comparison result in window's icon.
  * @param nResult [in] Last comparison result which the application returns.
  */
+// 機能: 比較結果 (同一 / 差分あり) をウィンドウアイコンに反映する
 void CMergeFrameCommon::SetLastCompareResult(int nResult)
 {
 	HICON hReplace = (nResult == 0) ? m_hIdentical : ((nResult < 0) ? nullptr : m_hDifferent);
@@ -151,6 +156,7 @@ void CMergeFrameCommon::SetLastCompareResult(int nResult)
 	theApp.SetLastCompareResult(nResult);
 }
 
+// 機能: ファイルのシェルコンテキストメニューを表示する
 void CMergeFrameCommon::ShowShellMenu(CWnd* pWnd, const String& path)
 {
 	CFrameWnd *pFrame = pWnd->GetTopLevelFrame();
@@ -173,6 +179,7 @@ void CMergeFrameCommon::ShowShellMenu(CWnd* pWnd, const String& path)
 	pFrame->m_bAutoMenuEnable = bAutoMenuEnableOld;
 }
 
+// 機能: ファイルが同一である旨のメッセージを表示する
 void CMergeFrameCommon::ShowIdenticalMessage(const PathContext& paths, bool bIdenticalAll, bool bExactCompareAsync)
 {
 	String s;
@@ -231,6 +238,7 @@ void CMergeFrameCommon::ShowIdenticalMessage(const PathContext& paths, bool bIde
 	}
 }
 
+// 機能: ペイン数に合わせてマージメニューの文言を変える
 void CMergeFrameCommon::ChangeMergeMenuText(int srcPane, int dstPane, CCmdUI* pCmdUI)
 {
 	String text;
@@ -273,6 +281,7 @@ void CMergeFrameCommon::ChangeMergeMenuText(int srcPane, int dstPane, CCmdUI* pC
 		pCmdUI->SetText(text.c_str());
 }
 
+// 機能: コピー系メニュー ID からコピー元とコピー先のペインを求める
 std::pair<int, int> CMergeFrameCommon::MenuIDtoXY(UINT nID, int nActivePane, int nBuffers)
 {
 	if (nActivePane < 0 || nActivePane >= nBuffers)
@@ -393,6 +402,7 @@ std::pair<int, int> CMergeFrameCommon::MenuIDtoXY(UINT nID, int nActivePane, int
 	return { srcPane, dstPane };
 }
 
+// 機能: ウィンドウの最小サイズを設定する
 void CMergeFrameCommon::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
 {
 	__super::OnGetMinMaxInfo(lpMMI);
@@ -402,12 +412,14 @@ void CMergeFrameCommon::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
 	lpMMI->ptMaxTrackSize.y = (std::max)(lpMMI->ptMaxTrackSize.y, lpMMI->ptMaxSize.y);
 }
 
+// 機能: 破棄時にウィンドウ状態を保存する
 void CMergeFrameCommon::OnDestroy()
 {
 	// https://stackoverflow.com/questions/35553955/getting-rid-of-3d-look-of-mdi-frame-window
 	CFrameWnd::OnDestroy();
 }
 
+// 機能: ウィンドウ切り替え時の共通処理を行う
 void CMergeFrameCommon::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDeactivateWnd)
 {
 	// call the base class to let standard processing switch to
@@ -415,6 +427,7 @@ void CMergeFrameCommon::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* 
 	__super::OnMDIActivate(bActivate, pActivateWnd, pDeactivateWnd);
 }
 
+// 機能: ファイルパスバーでパスを編集したときに開き直す
 void CMergeFrameCommon::OnEditorEditPath()
 {
 	if (GetHeaderInterface())

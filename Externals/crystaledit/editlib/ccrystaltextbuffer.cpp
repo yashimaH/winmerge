@@ -88,6 +88,7 @@ int CCrystalTextBuffer::m_nDefaultEncoding = -1;
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextBuffer::CUpdateContext
 
+// 機能: 挿入に合わせて位置を補正する
 void CCrystalTextBuffer::CInsertContext::
 RecalcPoint (CEPoint & ptPoint)
 {
@@ -106,6 +107,7 @@ RecalcPoint (CEPoint & ptPoint)
   ptPoint.x = m_ptEnd.x + (ptPoint.x - m_ptStart.x);
 }
 
+// 機能: 削除に合わせて位置を補正する
 void CCrystalTextBuffer::CDeleteContext::
 RecalcPoint (CEPoint & ptPoint)
 {
@@ -137,6 +139,7 @@ RecalcPoint (CEPoint & ptPoint)
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextBuffer
 
+// 機能: テキストバッファを初期化する
 CCrystalTextBuffer::CCrystalTextBuffer ()
 {
   m_bInit = false;
@@ -165,6 +168,7 @@ CCrystalTextBuffer::CCrystalTextBuffer ()
   m_pSharedTableProps->m_textBufferList.push_back(this);
 }
 
+// 機能: テキストバッファを破棄する
 CCrystalTextBuffer:: ~ CCrystalTextBuffer ()
 {
   ASSERT (!m_bInit);            //  You must call FreeAll() before deleting the object
@@ -178,6 +182,7 @@ CCrystalTextBuffer:: ~ CCrystalTextBuffer ()
  *
  * @param nPosition : not defined (or -1) = add lines at the end of array
  */
+// 機能: 同じ行を 1 行以上挿入する
 void CCrystalTextBuffer::InsertLine (const tchar_t* pszLine, size_t nLength,
     int nPosition /*= -1*/, int nCount /*= 1*/ )
 {
@@ -210,6 +215,7 @@ void CCrystalTextBuffer::InsertLine (const tchar_t* pszLine, size_t nLength,
 
 // Add characters to end of specified line
 // Specified line must not have any EOL characters
+// 機能: 行の末尾に文字列を追加する
 void CCrystalTextBuffer::
 AppendLine (int nLineIndex, const tchar_t* pszChars, size_t nLength, bool bDetectEol)
 {
@@ -247,6 +253,7 @@ AppendLine (int nLineIndex, const tchar_t* pszChars, size_t nLength, bool bDetec
  *     l=41  lines[11] = lines[41]
  *     l=42  lines[12] = lines[42]
  */
+// 機能: 行範囲を別の位置へ代入する
 void CCrystalTextBuffer::MoveLine(int line1, int line2, int newline1)
 {
   int ldiff = newline1 - line1;
@@ -262,6 +269,7 @@ void CCrystalTextBuffer::MoveLine(int line1, int line2, int newline1)
     }
 }
 
+// 機能: 指定行を空行にする
 void CCrystalTextBuffer::SetEmptyLine (int nPosition, int nCount /*= 1*/ )
 {
   for (int i = 0; i < nCount; i++) 
@@ -270,6 +278,7 @@ void CCrystalTextBuffer::SetEmptyLine (int nPosition, int nCount /*= 1*/ )
     }
 }
 
+// 機能: 全行と Undo 履歴を解放する
 void CCrystalTextBuffer::
 FreeAll ()
 {
@@ -291,6 +300,7 @@ FreeAll ()
   //END SW
 }
 
+// 機能: 空の新規バッファとして初期化する
 bool CCrystalTextBuffer::
 InitNew (CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::DOS*/ )
 {
@@ -314,6 +324,7 @@ InitNew (CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::DOS*/ )
   return true;
 }
 
+// 機能: 読み取り専用かを返す
 bool CCrystalTextBuffer::
 GetReadOnly ()
 const
@@ -324,6 +335,7 @@ const
   return m_bReadOnly;
 }
 
+// 機能: 読み取り専用を設定する
 void CCrystalTextBuffer::SetReadOnly (bool bReadOnly /*= true*/ )
 {
   ASSERT (m_bInit);             //  Text buffer not yet initialized.
@@ -343,6 +355,7 @@ static const tchar_t* crlfs[] =
   _T ("\x0a")      //  Macintosh style
 };
 
+// 機能: ファイルを読み込んで行に分割する
 bool CCrystalTextBuffer::
 LoadFromFile (const tchar_t* pszFileName, CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::AUTOMATIC*/ )
 {
@@ -501,6 +514,7 @@ LoadFromFile (const tchar_t* pszFileName, CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::AU
 
 // WinMerge has own routine for saving
 #ifdef CRYSTALEDIT_ENABLESAVER
+// 機能: バッファの内容をファイルへ保存する
 bool CCrystalTextBuffer::SaveToFile(const tchar_t* pszFileName,
                   CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::AUTOMATIC*/,
                   bool bClearModifiedFlag /*= true*/)
@@ -648,6 +662,7 @@ EXIT:
 
 // Default EOL to use if editor has to manufacture one
 // (this occurs with ghost lines)
+// 機能: 改行コードを補うときの既定の改行形式を設定する
 void CCrystalTextBuffer::
 SetCRLFMode (CRLFSTYLE nCRLFMode)
 {
@@ -659,6 +674,7 @@ SetCRLFMode (CRLFSTYLE nCRLFMode)
       m_nCRLFMode == CRLFSTYLE::MAC || m_nCRLFMode == CRLFSTYLE::MIXED);
 }
 
+// 機能: 全行の改行コードを既定の形式に統一する
 bool CCrystalTextBuffer::
 applyEOLMode()
 {
@@ -678,6 +694,7 @@ applyEOLMode()
   return bChanged;
 }
 
+// 機能: 行数を返す
 int CCrystalTextBuffer::
 GetLineCount () const
 {
@@ -689,6 +706,7 @@ GetLineCount () const
 }
 
 // number of characters in line (excluding any trailing eol characters)
+// 機能: 改行を除いた行の文字数を返す
 int CCrystalTextBuffer::
 GetLineLength (int nLine) const
 {
@@ -700,6 +718,7 @@ GetLineLength (int nLine) const
 }
 
 // number of characters in line (including any trailing eol characters)
+// 機能: 改行を含めた行の文字数を返す
 int CCrystalTextBuffer::
 GetFullLineLength (int nLine) const
 {
@@ -716,6 +735,7 @@ GetFullLineLength (int nLine) const
 }
 
 // get pointer to any trailing eol characters (pointer to empty string if none)
+// 機能: 行末の改行文字列を返す
 const tchar_t* CCrystalTextBuffer::
 GetLineEol (int nLine) const
 {
@@ -726,6 +746,7 @@ GetLineEol (int nLine) const
     return _T("");
 }
 
+// 機能: 行の改行コードを変更する
 bool CCrystalTextBuffer::
 ChangeLineEol (int nLine, const tchar_t* lpEOL) 
 {
@@ -733,6 +754,7 @@ ChangeLineEol (int nLine, const tchar_t* lpEOL)
   return li.ChangeEol(lpEOL);
 }
 
+// 機能: 行の文字列へのポインタを返す
 const tchar_t* CCrystalTextBuffer::
 GetLineChars (int nLine) const
 {
@@ -742,6 +764,7 @@ GetLineChars (int nLine) const
   return m_aLines[nLine].GetLine();
 }
 
+// 機能: 行フラグを返す
 lineflags_t CCrystalTextBuffer::
 GetLineFlags (int nLine) const
 {
@@ -763,6 +786,7 @@ GetLineFlags (int nLine) const
  *
  * @param nLine Index of the line to get the revision number.
  */
+// 機能: 行の変更番号を返す
 uint32_t CCrystalTextBuffer::
 GetLineRevisionNumber (int nLine) const
 {
@@ -772,6 +796,7 @@ GetLineRevisionNumber (int nLine) const
   return m_aLines[nLine].m_dwRevisionNumber;
 }
 
+// 機能: 単一ビットのフラグをビット番号に変換する
 static int
 FlagToIndex (lineflags_t dwFlag)
 {
@@ -790,6 +815,7 @@ FlagToIndex (lineflags_t dwFlag)
 
 }
 
+// 機能: 指定フラグが立っている行を探す
 int CCrystalTextBuffer::
 FindLineWithFlag (lineflags_t dwFlag) const
 {
@@ -802,6 +828,7 @@ FindLineWithFlag (lineflags_t dwFlag) const
   return -1;
 }
 
+// 機能: 指定フラグが立っている行の番号を返す
 int CCrystalTextBuffer::
 GetLineWithFlag (lineflags_t dwFlag) const
 {
@@ -815,6 +842,7 @@ GetLineWithFlag (lineflags_t dwFlag) const
   return FindLineWithFlag (dwFlag);
 }
 
+// 機能: 行フラグを設定または解除する
 void CCrystalTextBuffer::
 SetLineFlag (int nLine, lineflags_t dwFlag, bool bSet, bool bRemoveFromPreviousLine /*= true*/, bool bUpdate /*= true*/)
 {
@@ -886,6 +914,7 @@ SetLineFlag (int nLine, lineflags_t dwFlag, bool bSet, bool bRemoveFromPreviousL
 /**
  * @brief Get text of specified line range (excluding ghost lines)
  */
+// 機能: 指定範囲のテキストをゴースト行を除いて取得する
 void CCrystalTextBuffer::			/* virtual base */
 GetTextWithoutEmptys(int nStartLine, int nStartChar, 
                  int nEndLine, int nEndChar, 
@@ -896,6 +925,7 @@ GetTextWithoutEmptys(int nStartLine, int nStartChar,
 }
 
 
+// 機能: 指定範囲のテキストを取得する
 void CCrystalTextBuffer::
 GetText (int nStartLine, int nStartChar, int nEndLine, int nEndChar,
          std::basic_string<tchar_t>& text, const tchar_t* pszCRLF /*= nullptr*/, bool bExcludeInvisibleLines/*= true*/) const
@@ -976,12 +1006,14 @@ GetText (int nStartLine, int nStartChar, int nEndLine, int nEndChar,
   text.resize (pszBuf - text.data ());
 }
 
+// 機能: バッファを表示するビューを登録する
 void CCrystalTextBuffer::
 AddView (CCrystalTextView * pView)
 {
   m_lpViews.push_back (pView);
 }
 
+// 機能: ビューの登録を解除する
 void CCrystalTextBuffer::
 RemoveView (CCrystalTextView * pView)
 {
@@ -990,6 +1022,7 @@ RemoveView (CCrystalTextView * pView)
       m_lpViews.erase (it);
 }
 
+// 機能: 全ビューの構文種別を設定し直す
 LangServices::TextDefinition *CCrystalTextBuffer::
 RetypeViews (const tchar_t* lpszFileName)
 {
@@ -1000,6 +1033,7 @@ RetypeViews (const tchar_t* lpszFileName)
   return def;
 }
 
+// 機能: 全ビューに更新を通知する
 void CCrystalTextBuffer::
 UpdateViews (CCrystalTextView * pSource, CUpdateContext * pContext, DWORD dwUpdateFlags, int nLineIndex /*= -1*/ )
 {
@@ -1018,6 +1052,7 @@ UpdateViews (CCrystalTextView * pSource, CUpdateContext * pContext, DWORD dwUpda
  * @note Line numbers are apparent (screen) line numbers, not real
  * line numbers in the file.
  */
+// 機能: テキストを削除する (Undo 記録なし)
 bool CCrystalTextBuffer::
 InternalDeleteText (CCrystalTextView * pSource, int nStartLine, int nStartChar,
     int nEndLine, int nEndChar)
@@ -1090,6 +1125,7 @@ InternalDeleteText (CCrystalTextView * pSource, int nStartLine, int nStartChar,
 
 // Remove the last [bytes] characters from specified line, and return them
 // (EOL characters are included)
+// 機能: 行末から指定文字数を取り除いて返す
 std::basic_string<tchar_t> CCrystalTextBuffer::
 StripTail (int i, size_t bytes)
 {
@@ -1121,6 +1157,7 @@ StripTail (int i, size_t bytes)
  * @note Line numbers are apparent (screen) line numbers, not real
  * line numbers in the file.
  */
+// 機能: テキストを挿入する (Undo 記録なし)
 bool CCrystalTextBuffer::
 InternalInsertText (CCrystalTextView * pSource, int nLine, int nPos,
     const tchar_t* pszText, size_t cchText, int &nEndLine, int &nEndChar)
@@ -1278,6 +1315,7 @@ InternalInsertText (CCrystalTextView * pSource, int nLine, int nPos,
   return true;
 }
 
+// 機能: 元に戻せるかを判定する
 bool CCrystalTextBuffer::
 CanUndo () const
 {
@@ -1286,6 +1324,7 @@ CanUndo () const
   return m_nUndoPosition > 0;
 }
 
+// 機能: やり直せるかを判定する
 bool CCrystalTextBuffer::
 CanRedo () const
 {
@@ -1294,6 +1333,7 @@ CanRedo () const
   return m_nUndoPosition < static_cast<int>(m_aUndoBuf.size ());
 }
 
+// 機能: 次に元に戻す操作の種類と位置を返す
 size_t CCrystalTextBuffer::
 GetUndoActionCode (int & nAction, size_t pos /*= 0*/ ) const
 {
@@ -1331,6 +1371,7 @@ GetUndoActionCode (int & nAction, size_t pos /*= 0*/ ) const
   return (size_t) nPosition;
 }
 
+// 機能: 次にやり直す操作の種類と位置を返す
 size_t CCrystalTextBuffer::
 GetRedoActionCode (int & nAction, size_t pos /*= 0*/ ) const
 {
@@ -1372,6 +1413,7 @@ GetRedoActionCode (int & nAction, size_t pos /*= 0*/ ) const
   return (size_t) nPosition;
 }
 
+// 機能: 次に元に戻す操作の説明を返す
 size_t CCrystalTextBuffer::
 GetUndoDescription (std::basic_string<tchar_t>& desc, size_t pos /*= 0*/ ) const
 {
@@ -1385,6 +1427,7 @@ GetUndoDescription (std::basic_string<tchar_t>& desc, size_t pos /*= 0*/ ) const
   return retValue;
 }
 
+// 機能: 次にやり直す操作の説明を返す
 size_t CCrystalTextBuffer::
 GetRedoDescription (std::basic_string<tchar_t>& desc, size_t pos /*= 0*/ ) const
 {
@@ -1399,6 +1442,7 @@ GetRedoDescription (std::basic_string<tchar_t>& desc, size_t pos /*= 0*/ ) const
 }
 
 
+// 機能: 挿入を元に戻す
 bool CCrystalTextBuffer::		/* virtual base */		
 UndoInsert(CCrystalTextView * pSource, CEPoint & ptCursorPos, const CEPoint apparent_ptStartPos, CEPoint const apparent_ptEndPos, const UndoRecord & ur)
 {
@@ -1411,6 +1455,7 @@ UndoInsert(CCrystalTextView * pSource, CEPoint & ptCursorPos, const CEPoint appa
   return false;
 }
 
+// 機能: 直前の操作グループを元に戻す
 bool CCrystalTextBuffer::		/* virtual base */
 Undo (CCrystalTextView * pSource, CEPoint & ptCursorPos)
 {
@@ -1489,6 +1534,7 @@ Undo (CCrystalTextView * pSource, CEPoint & ptCursorPos)
   return !failed;
 }
 
+// 機能: 元に戻した操作グループをやり直す
 bool CCrystalTextBuffer::		/* virtual base */
 Redo (CCrystalTextView * pSource, CEPoint & ptCursorPos)
 {
@@ -1555,6 +1601,7 @@ Redo (CCrystalTextView * pSource, CEPoint & ptCursorPos)
 
 // the CEPoint parameters are apparent (on screen) line numbers
 
+// 機能: Undo 記録を追加する
 void CCrystalTextBuffer::			/* virtual base */
 AddUndoRecord (bool bInsert, const CEPoint & ptStartPos,
     const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText, int nActionType /*= CE_ACTION_UNKNOWN*/,
@@ -1605,6 +1652,7 @@ AddUndoRecord (bool bInsert, const CEPoint & ptStartPos,
  * @param [in] nCRLFMode.
  * @return string of CRLF style.
  */
+// 機能: 改行形式に対応する改行文字列を返す
 const tchar_t* CCrystalTextBuffer::GetStringEol(CRLFSTYLE nCRLFMode)
 {
   switch(nCRLFMode)
@@ -1617,6 +1665,7 @@ const tchar_t* CCrystalTextBuffer::GetStringEol(CRLFSTYLE nCRLFMode)
   }
 }
 
+// 機能: 既定の改行文字列を返す
 const tchar_t* CCrystalTextBuffer::GetDefaultEol() const
 {
   return GetStringEol(m_nCRLFMode);
@@ -1638,6 +1687,7 @@ const tchar_t* CCrystalTextBuffer::GetDefaultEol() const
  * @note Line numbers are apparent (screen) line numbers, not real
  * line numbers in the file.
  */
+// 機能: テキストを挿入し、Undo を記録してビューに通知する
 bool CCrystalTextBuffer::			/* virtual base */
 InsertText (CCrystalTextView * pSource, int nLine, int nPos, const tchar_t* pszText,
     size_t cchText, int &nEndLine, int &nEndChar, int nAction,
@@ -1702,6 +1752,7 @@ InsertText (CCrystalTextView * pSource, int nLine, int nPos, const tchar_t* pszT
  * @note Line numbers are apparent (screen) line numbers, not real
  * line numbers in the file.
  */
+// 機能: テキストを削除し、Undo を記録してビューに通知する
 bool CCrystalTextBuffer::			/* virtual base */
 DeleteText (CCrystalTextView * pSource, int nStartLine, int nStartChar,
             int nEndLine, int nEndChar, int nAction, bool bHistory /*= true*/, bool bExcludeInvisibleLines /*= true*/)
@@ -1760,6 +1811,7 @@ DeleteText (CCrystalTextView * pSource, int nStartLine, int nStartChar,
   return bResult;
 }
 
+// 機能: 行の変更番号を退避する
 std::vector<uint32_t> *CCrystalTextBuffer::
 CopyRevisionNumbers(int nStartLine, int nEndLine) const
 {
@@ -1771,6 +1823,7 @@ CopyRevisionNumbers(int nStartLine, int nEndLine) const
   return paSavedRevisionNumbers;
 }
 
+// 機能: 退避した行の変更番号を戻す
 void CCrystalTextBuffer::
 RestoreRevisionNumbers(int nStartLine, std::vector<uint32_t> *paSavedRevisionNumbers)
 {
@@ -1778,6 +1831,7 @@ RestoreRevisionNumbers(int nStartLine, std::vector<uint32_t> *paSavedRevisionNum
     m_aLines[nStartLine + i].m_dwRevisionNumber = (*paSavedRevisionNumbers)[i];
 }
 
+// 機能: テキストを削除する (変更番号の退避付き)
 bool CCrystalTextBuffer::			/* virtual base */
 DeleteText2 (CCrystalTextView * pSource, int nStartLine, int nStartChar,
             int nEndLine, int nEndChar, int nAction /* = CE_ACTION_UNKNOWN*/, bool bHistory /*= true*/)
@@ -1815,6 +1869,7 @@ DeleteText2 (CCrystalTextView * pSource, int nStartLine, int nStartChar,
   return true;
 }
 
+// 機能: 操作種別の説明文を返す
 bool CCrystalTextBuffer::
 GetActionDescription (int nAction, std::basic_string<tchar_t>& desc) const
 {
@@ -1883,12 +1938,14 @@ GetActionDescription (int nAction, std::basic_string<tchar_t>& desc) const
   return true;
 }
 
+// 機能: 変更状態を設定する
 void CCrystalTextBuffer::			/* virtual base */
 SetModified (bool bModified /*= true*/ )
 {
   m_bModified = bModified;
 }
 
+// 機能: Undo グループを開始する
 void CCrystalTextBuffer::
 BeginUndoGroup (bool bMergeWithPrevious /*= false*/ )
 {
@@ -1897,6 +1954,7 @@ BeginUndoGroup (bool bMergeWithPrevious /*= false*/ )
   m_bUndoBeginGroup = m_nUndoPosition == 0 || !bMergeWithPrevious;
 }
 
+// 機能: Undo グループを確定する
 void CCrystalTextBuffer::
 FlushUndoGroup (CCrystalTextView * pSource)
 {
@@ -1912,6 +1970,7 @@ FlushUndoGroup (CCrystalTextView * pSource)
   m_bUndoGroup = false;
 }
 
+// 機能: 次のブックマーク行を探す
 int CCrystalTextBuffer::
 FindNextBookmarkLine (int nCurrentLine) const
 {
@@ -1941,6 +2000,7 @@ FindNextBookmarkLine (int nCurrentLine) const
 //~  return -1;
 }
 
+// 機能: 前のブックマーク行を探す
 int CCrystalTextBuffer::
 FindPrevBookmarkLine (int nCurrentLine) const
 {
@@ -1971,11 +2031,13 @@ FindPrevBookmarkLine (int nCurrentLine) const
 }
 
 //BEGIN SW
+// 機能: 最後に変更した位置を返す
 CEPoint CCrystalTextBuffer::GetLastChangePos() const
 {
   return m_ptLastChange;
 }
 //END SW
+// 機能: 最後に変更した位置を設定する
 void CCrystalTextBuffer::RestoreLastChangePos(CEPoint pt)
 {
   m_ptLastChange = pt;
@@ -1985,6 +2047,7 @@ void CCrystalTextBuffer::RestoreLastChangePos(CEPoint pt)
 /**
  * @brief Delete one or several lines
  */
+// 機能: 1 行以上を削除する
 void CCrystalTextBuffer::DeleteLine(int line, int nCount /*=1*/)
 {
   for (int ic = 0; ic < nCount; ic++)
@@ -1994,18 +2057,21 @@ void CCrystalTextBuffer::DeleteLine(int line, int nCount /*=1*/)
   m_aLines.erase(iterBegin, iterEnd);
 }
 
+// 機能: タブ幅を返す
 int CCrystalTextBuffer::GetTabSize() const
 {
   ASSERT( m_nTabSize >= 0 && m_nTabSize <= 64 );
   return m_nTabSize;
 }
 
+// 機能: タブ幅を設定する
 void CCrystalTextBuffer::SetTabSize(int nTabSize)
 {
   ASSERT( nTabSize >= 0 && nTabSize <= 64 );
   m_nTabSize = nTabSize;
 }
 
+// 機能: 表形式表示の列幅を返す
 int CCrystalTextBuffer::GetColumnWidth (int nColumnIndex) const
 {
   ASSERT( nColumnIndex >= 0 );
@@ -2015,6 +2081,7 @@ int CCrystalTextBuffer::GetColumnWidth (int nColumnIndex) const
     return m_nTabSize;
 }
 
+// 機能: 表形式表示の列幅を設定する
 void CCrystalTextBuffer::SetColumnWidth (int nColumnIndex, int nColumnWidth)
 {
   ASSERT( nColumnIndex >= 0 );
@@ -2024,12 +2091,14 @@ void CCrystalTextBuffer::SetColumnWidth (int nColumnIndex, int nColumnWidth)
   m_pSharedTableProps->m_aColumnWidths[nColumnIndex] = nColumnWidth;
 }
 
+// 機能: 表形式表示の全列幅を設定する
 void CCrystalTextBuffer::SetColumnWidths (const std::vector<int>& columnWidths)
 {
   ASSERT( m_pSharedTableProps != nullptr );
   m_pSharedTableProps->m_aColumnWidths = columnWidths;
 }
 
+// 機能: 指定行の列数を返す
 int CCrystalTextBuffer::GetColumnCount (int nLineIndex) const
 {
   if (!GetTableEditing ())
@@ -2049,6 +2118,7 @@ int CCrystalTextBuffer::GetColumnCount (int nLineIndex) const
   return nColumnCount;
 }
 
+// 機能: 全行の最大列数を返す
 int CCrystalTextBuffer::GetColumnCountMax () const
 {
   if (!GetTableEditing ())
@@ -2064,6 +2134,7 @@ int CCrystalTextBuffer::GetColumnCountMax () const
   return nColumnCountMax;
 }
 
+// 機能: 表形式のセルの文字列を返す
 std::basic_string<tchar_t> CCrystalTextBuffer::GetCellText (int nLineIndex, int nColumnIndex) const
 {
   ASSERT( nLineIndex >= 0 && nColumnIndex >= 0 && GetTableEditing() );
@@ -2084,6 +2155,7 @@ std::basic_string<tchar_t> CCrystalTextBuffer::GetCellText (int nLineIndex, int 
   return sText;
 }
 
+// 機能: 表形式編集用に引用符内の改行で分かれた行を結合する
 void CCrystalTextBuffer::JoinLinesForTableEditingMode ()
 {
   if (!m_bAllowNewlinesInQuotes)
@@ -2121,6 +2193,7 @@ void CCrystalTextBuffer::JoinLinesForTableEditingMode ()
   m_bModified = false;
 }
 
+// 機能: 表形式編集の終了時に結合した行を元に戻す
 void CCrystalTextBuffer::SplitLinesForTableEditingMode ()
 {
   size_t nLineCount = m_aLines.size ();
@@ -2148,6 +2221,7 @@ void CCrystalTextBuffer::SplitLinesForTableEditingMode ()
   m_bModified = false;
 }
 
+// 機能: 列情報のキャッシュを無効にする
 void CCrystalTextBuffer::
 InvalidateColumns ()
 {

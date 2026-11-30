@@ -36,6 +36,7 @@ static DECL_TLS int find_function_last_match;
 
 /* Print a label for a context diff, with a file name and date or a label.  */
 
+// 機能: context / unified 形式のファイル見出し行を出力する
 static void
 print_context_label(char const *mark, struct file_data *inf, char const *label)
 {
@@ -52,6 +53,7 @@ print_context_label(char const *mark, struct file_data *inf, char const *label)
 
 /* Print a header for a context diff, with the file names and dates.  */
 
+// 機能: context / unified 形式の差分見出しを出力する
 void
 print_context_header(struct file_data inf[], int unidiff_flag)
 {
@@ -69,6 +71,7 @@ print_context_header(struct file_data inf[], int unidiff_flag)
 
 /* Print an edit script in context format.  */
 
+// 機能: change スクリプトを context / unified 形式で出力する
 void
 print_context_script (struct change *script, int unidiff_flag)
 {
@@ -96,6 +99,7 @@ print_context_script (struct change *script, int unidiff_flag)
    Args A and B are internal line numbers.
    We print the translated (real) line numbers.  */
 
+// 機能: context 形式の行範囲を出力する
 static void
 print_context_number_range (struct file_data const *file, int a, int b)
 {
@@ -118,6 +122,7 @@ print_context_number_range (struct file_data const *file, int a, int b)
    Prints out lines from both files, and precedes each
    line with the appropriate flag-character.  */
 
+// 機能: ハンク 1 件を context 形式で出力する
 static void
 pr_context_hunk (struct change *hunk)
 {
@@ -225,6 +230,7 @@ pr_context_hunk (struct change *hunk)
    Args A and B are internal line numbers.
    We print the translated (real) line numbers.  */
 
+// 機能: unified 形式の行範囲を出力する
 static void
 print_unidiff_number_range (struct file_data const *file, int a, int b)
 {
@@ -247,6 +253,7 @@ print_unidiff_number_range (struct file_data const *file, int a, int b)
    Prints out lines from both files, and precedes each
    line with the appropriate flag-character.  */
 
+// 機能: ハンク 1 件を unified 形式で出力する
 static void
 pr_unidiff_hunk (struct change *hunk)
 {
@@ -343,6 +350,7 @@ pr_unidiff_hunk (struct change *hunk)
    2*CONTEXT unchanged lines appear, and return a pointer
    to the `struct change' for the last change before those lines.  */
 
+// 機能: 前後の文脈行を含めて 1 ハンクにまとめる change の範囲を探す
 static struct change *
 find_hunk (struct change *start)
 {
@@ -378,6 +386,7 @@ find_hunk (struct change *start)
    It should be 1 if all the lines inserted or deleted in that change
    are ignorable lines.  */
 
+// 機能: 無視可能なハンクに ignore フラグを立てる
 static void
 mark_ignorable (struct change *script)
 {

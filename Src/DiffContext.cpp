@@ -35,6 +35,7 @@ using Poco::FastMutex;
  * @param [in] pszRight Initial right-side path.
  * @param [in] compareMethod Main compare method for this compare.
  */
+// 機能: フォルダ比較の状態をパスと比較方法で初期化する
 CDiffContext::CDiffContext(const PathContext & paths, int compareMethod)
 : m_piFilterGlobal(nullptr)
 , m_piPluginInfos(nullptr)
@@ -79,6 +80,7 @@ CDiffContext::~CDiffContext() = default;
  * @param [in] diffpos DIFFITEM to update.
  * @param [in] nIndex index to update 
  */
+// 機能: 比較項目のファイル情報をディスクから更新する
 void CDiffContext::UpdateStatusFromDisk(DIFFITEM *diffpos, int nIndex)
 {
 	DIFFITEM &di = GetDiffRefAt(diffpos);
@@ -95,6 +97,7 @@ void CDiffContext::UpdateStatusFromDisk(DIFFITEM *diffpos, int nIndex)
  * @param [in] nIndex index to update
  * @return true if file exists
  */
+// 機能: 比較項目の片側のファイル情報をディスクから更新する
 bool CDiffContext::UpdateInfoFromDiskHalf(DIFFITEM &di, int nIndex)
 {
 	String filepath = paths::ConcatPath(paths::ConcatPath(m_paths[nIndex], di.diffFileInfo[nIndex].path), di.diffFileInfo[nIndex].filename);
@@ -114,6 +117,7 @@ bool CDiffContext::UpdateInfoFromDiskHalf(DIFFITEM &di, int nIndex)
  * @param [in] ext Extension to check.
  * @return true if extension has version info, false otherwise.
  */
+// 機能: バージョン情報を持つ種類のファイルかを判定する
 static bool CheckFileForVersion(const String& ext)
 {
 	String lower_ext = strutils::makelower(ext);
@@ -134,6 +138,7 @@ static bool CheckFileForVersion(const String& ext)
  * @param [in,out] di DIFFITEM to update.
  * @param [in] bLeft If true left-side file is updated, right-side otherwise.
  */
+// 機能: ファイルのバージョン情報を読み込む
 void CDiffContext::UpdateVersion(DIFFITEM &di, int nIndex) const
 {
 	DiffFileInfo & dfi = di.diffFileInfo[nIndex];
@@ -163,6 +168,7 @@ void CDiffContext::UpdateVersion(DIFFITEM &di, int nIndex) const
  * @param [in] options Initial set of compare options.
  * @return true if creation succeeds.
  */
+// 機能: 比較方法に応じた比較オプションを作る
 bool CDiffContext::CreateCompareOptions(int compareMethod, const DIFFOPTIONS & options)
 {
 	m_pContentCompareOptions.reset();
@@ -195,6 +201,7 @@ bool CDiffContext::CreateCompareOptions(int compareMethod, const DIFFOPTIONS & o
  * @param [in] compareMethod Compare method used.
  * @return Compare options class.
  */
+// 機能: 比較方法に応じた比較オプションを返す
 CompareOptions * CDiffContext::GetCompareOptions(int compareMethod)
 {
 	FastMutex::ScopedLock lock(m_mutex);
@@ -224,6 +231,7 @@ CompareOptions * CDiffContext::GetCompareOptions(int compareMethod)
 }
 
 /** @brief Forward call to retrieve plugin info (winds up in DirDoc) */
+// 機能: ファイルに適用するプラグイン情報を取得する
 void CDiffContext::FetchPluginInfos(const String& filteredFilenames,
 		PackingInfo ** infoUnpacker, PrediffingInfo ** infoPrediffer)
 {
@@ -236,6 +244,7 @@ void CDiffContext::FetchPluginInfos(const String& filteredFilenames,
  * @brief Check if user has requested aborting the compare.
  * @return true if user has requested abort, false otherwise.
  */
+// 機能: 比較の中断が要求されたかを判定する
 bool CDiffContext::ShouldAbort() const
 {
 	return m_piAbortable!=nullptr && m_piAbortable->ShouldAbort();
@@ -249,6 +258,7 @@ bool CDiffContext::ShouldAbort() const
  * @param [out] right Gets the right compare path.
  * @note If item is unique, same path is returned for both.
  */
+// 機能: 比較項目の各側の完全パスを返す
 void CDiffContext::GetComparePaths(const DIFFITEM &di, PathContext & tFiles) const
 {
 	int nDirs = GetCompareDirs();
@@ -269,6 +279,7 @@ void CDiffContext::GetComparePaths(const DIFFITEM &di, PathContext & tFiles) con
 	}
 }
 
+// 機能: フィルタ対象のファイル名を返す
 String CDiffContext::GetFilteredFilenames(const DIFFITEM& di) const
 {
 	PathContext paths;
@@ -276,6 +287,7 @@ String CDiffContext::GetFilteredFilenames(const DIFFITEM& di) const
 	return GetFilteredFilenames(paths);
 }
 
+// 機能: 重複値の検出用の表を作る
 void CDiffContext::CreateDuplicateValueMap()
 {
 	if (!m_pPropertySystem)

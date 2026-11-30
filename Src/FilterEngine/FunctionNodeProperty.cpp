@@ -8,6 +8,7 @@
 #include "DiffContext.h"
 #include "paths.h"
 
+// 機能: Windows プロパティの値をフィルタ式の値に変換する
 static ValueType ConvertPROPVARIANTToValueType(const PROPVARIANT& propvalue)
 {
 	switch (propvalue.vt)
@@ -58,6 +59,7 @@ static ValueType ConvertPROPVARIANTToValueType(const PROPVARIANT& propvalue)
 	}
 }
 
+// 機能: ファイルの Windows プロパティの値を返す
 static auto prop(int index, const String& name, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -84,6 +86,7 @@ static auto prop(int index, const String& name, const FilterEvalContext& ectxt) 
 	return ConvertPROPVARIANTToValueType((*properties)[propindex]);
 }
 
+// 機能: 全ての側のファイルの Windows プロパティの値を配列で返す
 static auto propary(const String& name, const FilterEvalContext& ectxt) -> ValueType
 {
 	std::shared_ptr<std::vector<ValueType2>> values = std::make_shared<std::vector<ValueType2>>();
@@ -93,6 +96,7 @@ static auto propary(const String& name, const FilterEvalContext& ectxt) -> Value
 	return values;
 }
 
+// 機能: プロパティ参照関数を設定する
 void FunctionNode::SetPropFunc(int side, int prefixlen, bool singlePane)
 {
 	if (!args || args->size() != 1)

@@ -16,6 +16,7 @@
 /////////////////////////////////////////////////////////////////////////////
 // CMergeResultTextBuffer
 
+// 機能: マージ結果バッファを作る
 CMergeResultTextBuffer::CMergeResultTextBuffer(CMergeDoc* pDoc)
 : CDiffTextBuffer(pDoc, 1 /* only used by code paths not taken for the result buffer */)
 , m_pResultOwnerDoc(pDoc)
@@ -28,6 +29,7 @@ CMergeResultTextBuffer::CMergeResultTextBuffer(CMergeDoc* pDoc)
  * set the document flag when the result becomes dirty, but only clear it
  * when no compared buffer is modified either.
  */
+// 機能: 変更状態をドキュメントに反映する
 void CMergeResultTextBuffer::SetModified(bool bModified /*= true*/)
 {
 	CCrystalTextBuffer::SetModified(bModified);
@@ -46,6 +48,7 @@ void CMergeResultTextBuffer::SetModified(bool bModified /*= true*/)
  * buffer operations is ambiguous (e.g. a Choose is delete+insert, whose
  * generic bookkeeping cannot know what the segment state used to be).
  */
+// 機能: Undo 記録を追加する (比較ペインの Undo 対象には登録しない)
 void CMergeResultTextBuffer::AddUndoRecord(bool bInsert, const CEPoint & ptStartPos,
 	const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText,
 	int nActionType /*= CE_ACTION_UNKNOWN*/,
@@ -62,6 +65,7 @@ void CMergeResultTextBuffer::AddUndoRecord(bool bInsert, const CEPoint & ptStart
  * The internal-op guard keeps the generic edit hooks from adjusting the
  * table during the replay; the snapshot restore is exact.
  */
+// 機能: Undo を行い、セグメント表を復元する
 bool CMergeResultTextBuffer::Undo(CCrystalTextView * pSource, CEPoint & ptCursorPos)
 {
 	InternalOpGuard guard(*this);
@@ -73,6 +77,7 @@ bool CMergeResultTextBuffer::Undo(CCrystalTextView * pSource, CEPoint & ptCursor
 	return bResult;
 }
 
+// 機能: Redo を行い、セグメント表を復元する
 bool CMergeResultTextBuffer::Redo(CCrystalTextView * pSource, CEPoint & ptCursorPos)
 {
 	InternalOpGuard guard(*this);
@@ -83,6 +88,7 @@ bool CMergeResultTextBuffer::Redo(CCrystalTextView * pSource, CEPoint & ptCursor
 	return bResult;
 }
 
+// 機能: 行の編集をドキュメントのセグメント表に通知する
 void CMergeResultTextBuffer::OnNotifyLineHasBeenEdited(int nLine)
 {
 	CGhostTextBuffer::OnNotifyLineHasBeenEdited(nLine);
@@ -90,6 +96,7 @@ void CMergeResultTextBuffer::OnNotifyLineHasBeenEdited(int nLine)
 		m_pResultOwnerDoc->OnResultLineEdited(nLine);
 }
 
+// 機能: テキストを挿入し、セグメント表を更新する
 bool CMergeResultTextBuffer::InsertText(CCrystalTextView * pSource, int nLine, int nPos,
 	const tchar_t* pszText, size_t cchText, int &nEndLine, int &nEndChar,
 	int nAction /*= CE_ACTION_UNKNOWN*/, bool bHistory /*= true*/)
@@ -117,6 +124,7 @@ bool CMergeResultTextBuffer::InsertText(CCrystalTextView * pSource, int nLine, i
 	return true;
 }
 
+// 機能: テキストを削除し、セグメント表を更新する
 bool CMergeResultTextBuffer::DeleteText2(CCrystalTextView * pSource, int nStartLine,
 	int nStartPos, int nEndLine, int nEndPos,
 	int nAction /*= CE_ACTION_UNKNOWN*/, bool bHistory /*= true*/)

@@ -18,6 +18,7 @@
  * @brief Set filename and path for the item.
  * @param [in] fullpath Full path to file to set to item.
  */
+// 機能: ファイル名とパスを設定する
 void DirItem::SetFile(const String &fullPath)
 {
 	String ext, filename2, path2;
@@ -32,6 +33,7 @@ void DirItem::SetFile(const String &fullPath)
  * @brief Get the full path of the item.
  * @return fullpath
  */
+// 機能: 完全パスを返す
 String DirItem::GetFile() const
 {
 	return paths::ConcatPath(path.get(), filename.get());
@@ -44,6 +46,7 @@ String DirItem::GetFile() const
  * @param [in] sFilePath Full path to file/directory to update
  * @return true if information was updated (item was found).
  */
+// 機能: ファイルのサイズ、日時、属性をディスクから更新する
 bool DirItem::Update(const String &sFilePath)
 {
 	bool retVal = false;
@@ -86,6 +89,7 @@ bool DirItem::Update(const String &sFilePath)
  * @param [in] sFilePath Full path to file/directory to update
  * @return true if information was updated (item was found).
  */
+// 機能: 大小文字を含めた実際のファイル名に更新する
 bool DirItem::UpdateFileName(const String& sFilePath)
 {
 	bool retVal = false;
@@ -117,6 +121,7 @@ bool DirItem::UpdateFileName(const String& sFilePath)
 /**
  * @brief Clears FileInfo data except path/filename.
  */
+// 機能: パスとファイル名以外の情報を消去する
 void DirItem::ClearPartial()
 {
 	ctime = 0;
@@ -129,6 +134,7 @@ void DirItem::ClearPartial()
  * @brief Return whether the item is a directory.
  * @return true if the item is a directory.
  */
+// 機能: フォルダかを判定する
 bool DirItem::IsDirectory() const
 {
 	return ((flags.attributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY);

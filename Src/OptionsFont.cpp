@@ -16,6 +16,7 @@ namespace Options { namespace Font {
  * @brief Initialize basic default values in a LOGFONT structure. 
  * A helper function for SetDefaults(); it should not be used otherwise.
  */
+// 機能: LOGFONT に基本的な既定値を入れる
 void InitializeLogFont(LOGFONT &logfont, int lfHeight, int lfCharSet, int lfPitchAndFamily, const String& lfFaceName)
 {
 	logfont.lfHeight = lfHeight;
@@ -38,6 +39,7 @@ void InitializeLogFont(LOGFONT &logfont, int lfHeight, int lfCharSet, int lfPitc
  * @brief Initialize the in-memory Options::Font structure (and possibly the related Registry entries)
  * for both File-Contents and Directory-Tree windows.
  */
+// 機能: エディタ / フォルダ比較のフォントの既定値を登録する
 void Init(COptionsMgr *pOptionsMgr)
 {
 	HDC hDC = GetDC(nullptr);
@@ -112,6 +114,7 @@ void Init(COptionsMgr *pOptionsMgr)
 	ReleaseDC(nullptr, hDC);
 }
 
+// 機能: フォントを設定から読み込む
 LOGFONT Load(const COptionsMgr *pOptionsMgr, const String& name)
 {
 	// Build a new LOGFONT with values from the 'actual' values of the in-memory Options::Font table.
@@ -139,6 +142,7 @@ LOGFONT Load(const COptionsMgr *pOptionsMgr, const String& name)
 	return lfnew;
 }
 
+// 機能: フォントを設定に保存する
 void Save(COptionsMgr *pOptionsMgr, const String& name, const LOGFONT* lf, bool bUseCustom)
 {
 	// Store LOGFONT values into both the 'actual' value of the in-memory Options::Font table, and 
@@ -162,6 +166,7 @@ void Save(COptionsMgr *pOptionsMgr, const String& name, const LOGFONT* lf, bool 
 	ReleaseDC(nullptr, hDC);
 }
 
+// 機能: フォントを既定値に戻す
 void Reset(COptionsMgr *pOptionsMgr, const String& name)
 {
 	// Resets the in-memory Options::Font 'actual' values to be original 'default' values.

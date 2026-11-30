@@ -107,6 +107,7 @@ static void shift_boundaries (struct file_data[]);
    the worst this can do is cause suboptimal diff output.
    It cannot cause incorrect diff output.  */
 
+// 機能: Myers 法で 2 つの区間の中間スネーク (最短編集経路の分割点) を求める
 static int
 diag (int xoff, int xlim, int yoff, int ylim, int minimal, struct partition *part)
 {
@@ -345,6 +346,7 @@ diag (int xoff, int xlim, int yoff, int ylim, int minimal, struct partition *par
    If MINIMAL is nonzero, find a minimal difference no matter how
    expensive it is.  */
 
+// 機能: 2 つの行区間を再帰的に分割して比較し、差分のある行に changed フラグを立てる
 static void
 compareseq (int xoff, int xlim, int yoff, int ylim, int minimal)
 {
@@ -411,6 +413,7 @@ compareseq (int xoff, int xlim, int yoff, int ylim, int minimal)
    When we discard a line, we also mark it as a deletion or insertion
    so that it will be printed in the output.  */
 
+// 機能: 相手側に多数出現する紛らわしい行を比較前に除外して比較を高速化する
 static void
 discard_confusing_lines (struct file_data filevec[])
 {
@@ -625,6 +628,7 @@ discard_confusing_lines (struct file_data filevec[])
 
 DECL_TLS int inhibit;
 
+// 機能: 差分ブロックの境界を前後にずらし、見やすい位置 (空行境界など) にそろえる
 static void
 shift_boundaries (struct file_data filevec[])
 {
@@ -733,6 +737,7 @@ shift_boundaries (struct file_data filevec[])
    If DELETED is 0 then LINE0 is the number of the line before
    which the insertion was done; vice versa for INSERTED and LINE1.  */
 
+// 機能: change 構造体 1 件を作成してリストの先頭に追加する
 static struct change *
 add_change (int line0, int line1, int deleted, int inserted, struct change *old)
 {
@@ -752,6 +757,7 @@ add_change (int line0, int line1, int deleted, int inserted, struct change *old)
 /* Scan the tables of which lines are inserted and deleted,
    producing an edit script in reverse order.  */
 
+// 機能: changed フラグから逆順の change リスト (差分スクリプト) を作る
 static struct change *
 build_reverse_script (struct file_data const filevec[])
 {
@@ -789,6 +795,7 @@ build_reverse_script (struct file_data const filevec[])
 /* Scan the tables of which lines are inserted and deleted,
    producing an edit script in forward order.  */
 
+// 機能: changed フラグから正順の change リスト (差分スクリプト) を作る
 static struct change *
 build_script (struct file_data const filevec[])
 {
@@ -821,6 +828,7 @@ build_script (struct file_data const filevec[])
 }
 
 /* If CHANGES, briefly report that two files differed.  */
+// 機能: 2 ファイルが異なる場合に簡易メッセージを出力する
 static void
 briefly_report (int changes, struct file_data const filevec[])
 {
@@ -835,6 +843,7 @@ briefly_report (int changes, struct file_data const filevec[])
 // WinMerge: add bMoved_blocks_flag for detecting moved blocks and
 // bin_file for getting info which file is binary file (can be NULL)
 // Winmerge: assume S_ISREG() files, not pipes, directories or devices
+// 機能: 2 ファイルを読み込み、差分解析を行って change スクリプトを返す (WinMerge の移動ブロック検出にも対応)
 struct change * diff_2_files (struct file_data filevec[], int depth, int * bin_status,
 	int bMoved_blocks_flag, int * bin_file)
 {
@@ -1118,6 +1127,7 @@ struct change * diff_2_files (struct file_data filevec[], int depth, int * bin_s
 	return script;
 }
 
+// 機能: 比較に使ったファイルバッファと行情報を解放する
 void cleanup_file_buffers(struct file_data fd[])
 {
 	int i;

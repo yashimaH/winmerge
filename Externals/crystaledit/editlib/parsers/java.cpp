@@ -84,12 +84,14 @@ static const tchar_t * s_apszJavaKeywordList[] =
     _T ("while"),
   };
 
+// 機能: Java のキーワードかを判定する
 static bool
 IsJavaKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORD (s_apszJavaKeywordList, pszChars, nLength);
 }
 
+// 機能: Java の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineJava (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

@@ -56,8 +56,11 @@ static unsigned GetDirCompareFlags3Way(const DIFFITEM& di);
 class WorkNotification: public Poco::Notification
 {
 public:
+	// 機能: 比較作業の通知を作る
 	WorkNotification(DIFFITEM& di, NotificationQueue& queueResult): m_di(di), m_queueResult(queueResult) {}
+	// 機能: 通知の対象項目を返す
 	DIFFITEM& data() const { return m_di; }
+	// 機能: 結果を返すキューを返す
 	NotificationQueue& queueResult() const { return m_queueResult; }
 private:
 	DIFFITEM& m_di;
@@ -67,7 +70,9 @@ private:
 class WorkCompletedNotification: public Poco::Notification
 {
 public:
+	// 機能: 比較完了の通知を作る
 	explicit WorkCompletedNotification(DIFFITEM& di): m_di(di) {}
+	// 機能: 通知の対象項目を返す
 	DIFFITEM& data() const { return m_di; }
 private:
 	DIFFITEM& m_di;
@@ -76,9 +81,11 @@ private:
 class DiffWorker: public Runnable
 {
 public:
+	// 機能: 比較作業スレッドを作る
 	DiffWorker(NotificationQueue& queue, CDiffContext *pCtxt, int id, std::atomic<bool>& terminate):
 	  m_queue(queue), m_pCtxt(pCtxt), m_id(id), m_terminate(terminate) {}
 
+	// 機能: キューから項目を取り出して比較する
 	void run()
 	{
 		FolderCmp fc(m_pCtxt);
@@ -144,6 +151,7 @@ typedef std::shared_ptr<DiffWorker> DiffWorkerPtr;
  * @param [in] bUniques If true, walk into unique folders.
  * @return 1 normally, -1 if compare was aborted
  */
+// 機能: フォルダを再帰的に走査し、各側のファイル / フォルダを対応付けて項目を作る
 int DirScan_GetItems(const PathContext &paths, const String subdir[],
 		DiffFuncStruct *myStruct,
 		bool casesensitive, int depth, DIFFITEM *parent,
@@ -462,6 +470,7 @@ int DirScan_GetItems(const PathContext &paths, const String subdir[],
  * @param parentdiffpos [in] Position of parent diff item 
  * @return >= 0 number of diff items, -1 if compare was aborted
  */
+// 機能: 全項目を複数スレッドで比較して結果を記録する
 int DirScan_CompareItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
 {
 	const int compareMethod = myStruct->context->GetCompareMethod();
@@ -504,6 +513,7 @@ int DirScan_CompareItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
 	return res;
 }
 
+// 機能: 項目を比較作業キューに積み、結果を集める
 static int CompareItems(NotificationQueue& queue, DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
 {
 	NotificationQueue queueResult;
@@ -611,6 +621,7 @@ static int CompareItems(NotificationQueue& queue, DiffFuncStruct *myStruct, DIFF
  * @param parentdiffpos [in] Position of parent diff item 
  * @return >= 0 number of diff items, -1 if compare was aborted
  */
+// 機能: 再比較が指示された項目を比較する
 static int CompareRequestedItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
 {
 	CDiffContext *pCtxt = myStruct->context;
@@ -711,12 +722,14 @@ static int CompareRequestedItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffp
 	return bCompareIndeterminate ? -2 : (bCompareFailure ? -1 : res);
 }
 
+// 機能: 再比較が指示された項目を比較する入口
 int DirScan_CompareRequestedItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
 {
 	myStruct->context->m_pCompareStats->SetCompareThreadCount(1);
 	return CompareRequestedItems(myStruct, parentdiffpos);
 }
 
+// 機能: 子項目を再比較対象にする
 static int markChildrenForRescan(CDiffContext *pCtxt, DIFFITEM *parentdiffpos)
 {
 	int ncount = 0;
@@ -736,6 +749,7 @@ static int markChildrenForRescan(CDiffContext *pCtxt, DIFFITEM *parentdiffpos)
 	return ncount;
 }
 
+// 機能: 再比較対象の項目のファイル情報を更新する
 int DirScan_UpdateMarkedItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
 {
 	CDiffContext *pCtxt = myStruct->context;
@@ -809,6 +823,7 @@ int DirScan_UpdateMarkedItems(DiffFuncStruct *myStruct, DIFFITEM *parentdiffpos)
  *  - false if items were deleted, so diffitem is not valid
  * @param [in] pCtxt Compare context
  */
+// 機能: 項目の各側が存在するかを調べてファイル情報を更新する
 static void UpdateDiffItem(DIFFITEM &di, bool & bExists, CDiffContext *pCtxt)
 {
 	bExists = false;
@@ -849,6 +864,7 @@ static void UpdateDiffItem(DIFFITEM &di, bool & bExists, CDiffContext *pCtxt)
  * @todo For date compare, maybe we should use creation date if modification
  * date is missing?
  */
+// 機能: 1 項目を比較し、結果コードを設定する
 static void CompareDiffItem(FolderCmp &fc, DIFFITEM &di)
 {
 	CDiffContext *const pCtxt = fc.m_pCtxt;
@@ -879,6 +895,7 @@ static void CompareDiffItem(FolderCmp &fc, DIFFITEM &di)
  * @param [in] pCtxt Compare context.
  * @param [in] parent Parent of item to be added
  */
+// 機能: 比較項目をツリーに追加する
 static DIFFITEM *AddToList(const String& sLeftDir, const String& sRightDir,
 	const DirItem * lent, const DirItem * rent,
 	unsigned code, DiffFuncStruct *myStruct, DIFFITEM *parent)
@@ -889,6 +906,7 @@ static DIFFITEM *AddToList(const String& sLeftDir, const String& sRightDir,
 /**
  * @brief Add one compare item to list.
  */
+// 機能: 比較項目を各側のファイル情報付きでツリーに追加する
 static DIFFITEM* AddToList(const String& sDir1, const String& sDir2, const String& sDir3,
 	const DirItem* ent1, const DirItem* ent2, const DirItem* ent3,
 	unsigned code, DiffFuncStruct* myStruct, DIFFITEM* parent, int nItems /*= 3*/)
@@ -1023,6 +1041,7 @@ static DIFFITEM* AddToList(const String& sDir1, const String& sDir2, const Strin
  * @param [in] di Directory Item to get the 3-way compare flag.
  * @return 3-way compare flag of the specified directory item.
  */
+// 機能: 3 方向比較のフォルダ項目の結果フラグを求める
 static unsigned GetDirCompareFlags3Way(const DIFFITEM& di)
 {
 	assert(di.diffcode.isDirectory());

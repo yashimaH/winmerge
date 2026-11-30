@@ -62,11 +62,13 @@ static UINT RO_PANEL_WIDTH = 30;
 
 IMPLEMENT_DYNCREATE(CDirFrame, CMergeFrameCommon)
 
+// 機能: フォルダ比較ウィンドウのフレームを初期化する
 CDirFrame::CDirFrame()
 : CMergeFrameCommon(IDI_EQUALFOLDER, IDI_NOTEQUALFOLDER)
 {
 }
 
+// 機能: フレームを破棄する
 CDirFrame::~CDirFrame()
 {
 }
@@ -89,6 +91,7 @@ END_MESSAGE_MAP()
 /**
  * @brief Create statusbar
  */
+// 機能: ステータスバーとヘッダーバーを作る
 int CDirFrame::OnCreate(LPCREATESTRUCT lpCreateStruct) 
 {
 	if (__super::OnCreate(lpCreateStruct) == -1)
@@ -135,6 +138,7 @@ int CDirFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
+// 機能: 比較するフォルダをヘッダーバーに表示する
 void CDirFrame::SetCompareDirs(int nDirs)
 {
 	if (m_nCompareDirs == nDirs)
@@ -148,6 +152,7 @@ void CDirFrame::SetCompareDirs(int nDirs)
 /**
  * @brief Set statusbar text
  */
+// 機能: ステータスバーに文字列を表示する
 void CDirFrame::SetStatus(const tchar_t* szStatus)
 {
 	m_wndStatusBar.SetPaneText(0, szStatus);
@@ -157,6 +162,7 @@ void CDirFrame::SetStatus(const tchar_t* szStatus)
  * @brief Set current compare method name to statusbar
  * @param [in] nCompMethod compare method to show
  */
+// 機能: ステータスバーに比較方法を表示する
 void CDirFrame::SetCompareMethodStatusDisplay(int nCompMethod)
 {
 	m_wndStatusBar.SetPaneText(PANE_COMPMETHOD, I18n::LoadString(IDS_COMPMETHOD_FULL_CONTENTS + nCompMethod).c_str());
@@ -166,6 +172,7 @@ void CDirFrame::SetCompareMethodStatusDisplay(int nCompMethod)
  * @brief Set active filter name to statusbar
  * @param [in] szFilter Filtername to show
  */
+// 機能: ステータスバーにフィルタ名を表示する
 void CDirFrame::SetFilterStatusDisplay(const tchar_t* szFilter)
 {
 	m_wndStatusBar.SetPaneText(PANE_FILTER, szFilter);
@@ -174,6 +181,7 @@ void CDirFrame::SetFilterStatusDisplay(const tchar_t* szFilter)
 /**
  * @brief Restore maximized state of directory compare window
  */
+// 機能: 最大化状態を復元してフレームをアクティブにする
 void CDirFrame::ActivateFrame(int nCmdShow) 
 {
 	__super::ActivateFrame(nCmdShow);
@@ -182,10 +190,12 @@ void CDirFrame::ActivateFrame(int nCmdShow)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CDirFrame::UpdateResources()
 {
 }
 
+// 機能: 閉じる前に保存を確認する
 void CDirFrame::OnClose() 
 {	
 	__super::OnClose();
@@ -194,6 +204,7 @@ void CDirFrame::OnClose()
 /**
  * @brief Save maximized state before destroying window
  */
+// 機能: 破棄前に最大化状態を保存する
 BOOL CDirFrame::DestroyWindow() 
 {
 	HideProgressBar();
@@ -206,6 +217,7 @@ BOOL CDirFrame::DestroyWindow()
 	return __super::DestroyWindow();
 }
 
+// 機能: サイズ変更に合わせてヘッダーバーを配置する
 void CDirFrame::OnSize(UINT nType, int cx, int cy) 
 {
 	__super::OnSize(nType, cx, cy);
@@ -213,6 +225,7 @@ void CDirFrame::OnSize(UINT nType, int cx, int cy)
 	m_wndFilePathBar.Resize();
 }
 
+// 機能: 進捗表示を出す
 void CDirFrame::ShowProgressBar()
 {
 	if (m_pCmpProgressBar == nullptr)
@@ -224,6 +237,7 @@ void CDirFrame::ShowProgressBar()
 	ShowControlBar(m_pCmpProgressBar.get(), TRUE, FALSE);
 }
 
+// 機能: 進捗表示を消す
 void CDirFrame::HideProgressBar()
 {
 	if (m_pCmpProgressBar != nullptr && ::IsWindow(m_pCmpProgressBar->GetSafeHwnd()))
@@ -234,6 +248,7 @@ void CDirFrame::HideProgressBar()
 	m_pCmpProgressBar.reset();
 }
 
+// 機能: 絞り込みバーの表示を切り替える
 void CDirFrame::OnViewDisplayFilterBar()
 {
 	if (!m_pFilterBar)
@@ -242,24 +257,28 @@ void CDirFrame::OnViewDisplayFilterBar()
 		HideFilterBar();
 }
 
+// 機能: 「絞り込みバー」メニューの状態を更新する
 void CDirFrame::OnUpdateDisplayViewFilterBar(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(TRUE);
 	pCmdUI->SetCheck(m_pFilterBar != nullptr);
 }
 
+// 機能: 絞り込みバーを閉じる
 void CDirFrame::OnDisplayFilterBarClose()
 {
 	HideFilterBar();
 	GetActiveView()->SetFocus();
 }
 
+// 機能: 絞り込みバーのメニューを表示する
 void CDirFrame::OnDisplayFilterBarMenu()
 {
 	if (m_pFilterBar)
 		m_pFilterBar->ShowFilterMenu();
 }
 
+// 機能: 絞り込みバーを表示する
 void CDirFrame::ShowFilterBar()
 {
 	if (!m_pFilterBar)
@@ -273,6 +292,7 @@ void CDirFrame::ShowFilterBar()
 	ShowControlBar(m_pFilterBar.get(), TRUE, FALSE);
 }
 
+// 機能: 絞り込みバーを隠す
 void CDirFrame::HideFilterBar()
 {
 	if (m_pFilterBar != nullptr && ::IsWindow(m_pFilterBar->GetSafeHwnd()))

@@ -412,6 +412,7 @@ static UINT StatusbarIndicators[] =
 /**
   * @brief Return a const reference to a CMultiDocTemplate's list of documents.
   */
+// 機能: ドキュメントテンプレートから開いているドキュメントの一覧を返す
 static CPtrList &GetDocList(CMultiDocTemplate *pTemplate)
 {
 	struct Template : public CMultiDocTemplate
@@ -429,6 +430,7 @@ static CPtrList &GetDocList(CMultiDocTemplate *pTemplate)
  * @brief MainFrame constructor. Loads settings from registry.
  * @todo Preference for logging?
  */
+// 機能: メインウィンドウを初期化する
 CMainFrame::CMainFrame()
 : m_bFirstTime(true)
 , m_pDropHandler(nullptr)
@@ -442,6 +444,7 @@ CMainFrame::CMainFrame()
 	InitializeCriticalSection(&m_cs);
 }
 
+// 機能: メインウィンドウを破棄する
 CMainFrame::~CMainFrame()
 {
 	if (m_hIconPlugin)
@@ -454,6 +457,7 @@ CMainFrame::~CMainFrame()
  * @brief Change MainFrame window class name
  *        see http://support.microsoft.com/kb/403825/ja
  */
+// 機能: ウィンドウ作成前にクラス名などを設定する
 BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
 	WNDCLASS wndcls;
@@ -477,6 +481,7 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 	return bRes;
 }
 
+// 機能: メニューバー、ツールバー、タブバー、ステータスバーを作る
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
 	if (__super::OnCreate(lpCreateStruct) == -1)
@@ -561,11 +566,13 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
+// 機能: メニューバーの項目の状態を更新する
 void CMainFrame::OnUpdateMenuBarMenuItem(CCmdUI* pCmdUI)
 {
 	m_wndMenuBar.OnUpdateMenuBarMenuItem(pCmdUI);
 }
 
+// 機能: 遅延処理 (ファイル変更の確認など) のタイマーを処理する
 void CMainFrame::OnTimer(UINT_PTR nIDEvent)
 {
 	__super::OnTimer(nIDEvent);
@@ -591,6 +598,7 @@ void CMainFrame::OnTimer(UINT_PTR nIDEvent)
 	}
 }
 
+// 機能: 破棄時に設定を保存する
 void CMainFrame::OnDestroy(void)
 {
 	SavePosition();
@@ -604,6 +612,7 @@ void CMainFrame::OnDestroy(void)
  * @param [in] ID Menu's resource ID.
  * @return Menu for the view.
  */
+// 機能: ウィンドウ種別に応じたメニューを作る
 HMENU CMainFrame::NewMenu(int view, int ID)
 {
 	int menu_view;
@@ -694,6 +703,7 @@ HMENU CMainFrame::NewMenu(int view, int ID)
 /** 
 * @brief Create new default (CMainFrame) menu.
 */
+// 機能: 既定のメニューを作る
 HMENU CMainFrame::NewDefaultMenu(int ID /*=0*/)
 {
 	if (ID == 0)
@@ -704,18 +714,21 @@ HMENU CMainFrame::NewDefaultMenu(int ID /*=0*/)
 /**
  * @brief Create new File compare (CMergeEditView) menu.
  */
+// 機能: テキスト比較用のメニューを作る
 HMENU CMainFrame::NewMergeViewMenu()
 {
 	m_hMenuMergeView = NewMenu(MENU_MERGEVIEW, IDR_MERGEDOCTYPE);
 	return m_hMenuMergeView;
 }
 
+// 機能: 2 方向マージ結果ペイン用のメニューを作る
 HMENU CMainFrame::NewMergeViewResultView2WayMenu()
 {
 	m_hMenuMergeViewResult2Way = NewMenu(MENU_MERGEVIEW_RESULTVIEW_2WAY, IDR_MERGEDOCTYPE);
 	return m_hMenuMergeViewResult2Way;
 }
 
+// 機能: 3 方向マージ結果ペイン用のメニューを作る
 HMENU CMainFrame::NewMergeViewResultView3WayMenu()
 {
 	m_hMenuMergeViewResult3Way = NewMenu(MENU_MERGEVIEW_RESULTVIEW_3WAY, IDR_MERGEDOCTYPE);
@@ -725,6 +738,7 @@ HMENU CMainFrame::NewMergeViewResultView3WayMenu()
 /**
  * @brief Create new Dir compare (CDirView) menu
  */
+// 機能: フォルダ比較用のメニューを作る
 HMENU CMainFrame::NewDirViewMenu()
 {
 	return NewMenu(MENU_DIRVIEW, IDR_DIRDOCTYPE );
@@ -733,6 +747,7 @@ HMENU CMainFrame::NewDirViewMenu()
 /**
  * @brief Create new File compare (CHexMergeView) menu.
  */
+// 機能: バイナリ比較用のメニューを作る
 HMENU CMainFrame::NewHexMergeViewMenu()
 {
 	return NewMenu( MENU_HEXMERGEVIEW, IDR_MERGEDOCTYPE);
@@ -741,6 +756,7 @@ HMENU CMainFrame::NewHexMergeViewMenu()
 /**
  * @brief Create new Image compare (CImgMergeView) menu.
  */
+// 機能: 画像比較用のメニューを作る
 HMENU CMainFrame::NewImgMergeViewMenu()
 {
 	return NewMenu( MENU_IMGMERGEVIEW, IDR_MERGEDOCTYPE);
@@ -749,6 +765,7 @@ HMENU CMainFrame::NewImgMergeViewMenu()
 /**
  * @brief Create new Webpage compare (CWebPageMergeView) menu.
  */
+// 機能: Web ページ比較用のメニューを作る
 HMENU CMainFrame::NewWebPageDiffViewMenu()
 {
 	return NewMenu( MENU_WEBPAGEDIFFVIEW, IDR_MERGEDOCTYPE);
@@ -757,6 +774,7 @@ HMENU CMainFrame::NewWebPageDiffViewMenu()
 /**
  * @brief Create new File compare (COpenView) menu.
  */
+// 機能: 「開く」画面用のメニューを作る
 HMENU CMainFrame::NewOpenViewMenu()
 {
 	return NewMenu( MENU_OPENVIEW, IDR_MAINFRAME);
@@ -765,6 +783,7 @@ HMENU CMainFrame::NewOpenViewMenu()
 /**
  * @brief This handler ensures that the popup menu items are drawn correctly.
  */
+// 機能: オーナードローメニューの大きさを返す
 void CMainFrame::OnMeasureItem(int nIDCtl,
 	LPMEASUREITEMSTRUCT lpMeasureItemStruct)
 {
@@ -791,6 +810,7 @@ void CMainFrame::OnMeasureItem(int nIDCtl,
 /**
  * @brief This handler ensures that keyboard shortcuts work.
  */
+// 機能: メニューのアクセスキーを処理する
 LRESULT CMainFrame::OnMenuChar(UINT nChar, UINT nFlags, 
 	CMenu* pMenu) 
 {
@@ -805,6 +825,7 @@ LRESULT CMainFrame::OnMenuChar(UINT nChar, UINT nFlags,
 /**
  * @brief This handler updates the menus from time to time.
  */
+// 機能: ポップアップメニューの項目状態を更新する
 void CMainFrame::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu) 
 {
 	if (!bSysMenu)
@@ -890,6 +911,7 @@ void CMainFrame::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
 /////////////////////////////////////////////////////////////////////////////
 // CMainFrame message handlers
 
+// 機能: 「開く」画面を表示する
 void CMainFrame::OnFileOpen() 
 {
 	DoFileOrFolderOpen();
@@ -900,12 +922,14 @@ void CMainFrame::OnFileOpen()
  *
  * Unpacks info from FileLocation & delegates all work to codepage_detect module
  */
+// 機能: 各ファイルの文字コードを推定する
 static void
 FileLocationGuessEncodings(FileLocation & fileloc, int iGuessEncoding)
 {
 	fileloc.encoding = codepage_detect::Guess(fileloc.filepath, iGuessEncoding);
 }
 
+// 機能: URL から比較ウィンドウの種類を決める
 static int DetectWindowTypeFromURL(const String& url)
 {
 	const auto ary = strutils::split(url, _T('#'));
@@ -926,6 +950,7 @@ static int DetectWindowTypeFromURL(const String& url)
 		return -1;
 }
 
+// 機能: ファイルの種類に応じて適切な比較ウィンドウを開く
 bool CMainFrame::ShowAutoMergeDoc(UINT nID, IDirDoc * pDirDoc,
 	int nFiles, const FileLocation ifileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
@@ -1000,6 +1025,7 @@ bool CMainFrame::ShowAutoMergeDoc(UINT nID, IDirDoc * pDirDoc,
 		return ShowTextOrTableMergeDoc({}, pDirDoc, nFiles, ifileloc, dwFlags, strDesc, sReportFile, infoUnpacker, infoPrediffer, dynamic_cast<const OpenTextFileParams*>(pOpenParams));
 	}
 }
+// 機能: 大きなファイルを開く前に比較方法を確認する
 bool CMainFrame::CompareFilesIfFilesAreLarge(IDirDoc* pDirDoc, int nFiles, const FileLocation ifileloc[])
 {
 	IDirDoc* pDirDoc2 = pDirDoc ? pDirDoc : static_cast<CDirDoc*>(theApp.GetDirTemplate()->CreateNewDocument());
@@ -1009,6 +1035,7 @@ bool CMainFrame::CompareFilesIfFilesAreLarge(IDirDoc* pDirDoc, int nFiles, const
 	return result;
 }
 
+// 機能: 比較の種類を指定して比較ウィンドウを開く
 bool CMainFrame::ShowMergeDoc(UINT nID, IDirDoc* pDirDoc,
 	int nFiles, const FileLocation ifileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
@@ -1047,6 +1074,7 @@ bool CMainFrame::ShowMergeDoc(UINT nID, IDirDoc* pDirDoc,
 	}
 }
 
+// 機能: 開くときのフラグから読み取り専用の指定を取り出す
 std::array<bool, 3> GetROFromFlags(int nFiles, const fileopenflags_t dwFlags[])
 {
 	std::array<bool, 3> bRO = { false, false, false };
@@ -1058,6 +1086,7 @@ std::array<bool, 3> GetROFromFlags(int nFiles, const fileopenflags_t dwFlags[])
 	return bRO;
 }
 
+// 機能: 開くときのフラグからアクティブにするペインを取り出す
 int GetActivePaneFromFlags(int nFiles, const fileopenflags_t dwFlags[])
 {
 	int nActivePane = -1;
@@ -1069,6 +1098,7 @@ int GetActivePaneFromFlags(int nFiles, const fileopenflags_t dwFlags[])
 	return nActivePane;
 }
 
+// 機能: レポート出力のオプションを設定する
 static void SetReportOptions(CFileCmpReport::Options& options)
 {
 	options.includeAllImagePages = GetOptionsMgr()->GetBool(OPT_REPORTFILES_INCLUDEALLIMAGEPAGES);
@@ -1078,6 +1108,7 @@ static void SetReportOptions(CFileCmpReport::Options& options)
 	options.fontSize = -theApp.m_lfDiff.lfHeight * 72.0 / dc.GetDeviceCaps(LOGPIXELSY);
 }
 
+ // 機能: 開いた比較のレポートを出力する
  void CMainFrame::GenerateDocumentReport(const std::vector<IMergeDoc*>& docs, const String& sReportFile)
 {
 	if (sReportFile.empty())
@@ -1101,6 +1132,7 @@ static void SetReportOptions(CFileCmpReport::Options& options)
  * @param [in] infoUnpacker Plugin info.
  * @return success/failure
  */
+// 機能: テキストまたは表形式の比較ウィンドウを開く
 bool CMainFrame::ShowTextOrTableMergeDoc(std::optional<bool> table, IDirDoc * pDirDoc,
 	int nFiles, const FileLocation ifileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
@@ -1220,6 +1252,7 @@ bool CMainFrame::ShowTextOrTableMergeDoc(std::optional<bool> table, IDirDoc * pD
 	return true;
 }
 
+// 機能: テキスト比較ウィンドウを開く (ファイル指定版)
 bool CMainFrame::ShowTextMergeDoc(IDirDoc* pDirDoc,
 	int nFiles, const FileLocation ifileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
@@ -1229,6 +1262,7 @@ bool CMainFrame::ShowTextMergeDoc(IDirDoc* pDirDoc,
 	return ShowTextOrTableMergeDoc(false, pDirDoc, nFiles, ifileloc, dwFlags, strDesc, sReportFile, infoUnpacker, infoPrediffer, pOpenParams); 
 }
 
+// 機能: 表形式の比較ウィンドウを開く
 bool CMainFrame::ShowTableMergeDoc(IDirDoc* pDirDoc,
 	int nFiles, const FileLocation ifileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
@@ -1238,6 +1272,7 @@ bool CMainFrame::ShowTableMergeDoc(IDirDoc* pDirDoc,
 	return ShowTextOrTableMergeDoc(true, pDirDoc, nFiles, ifileloc, dwFlags, strDesc, sReportFile, infoUnpacker, infoPrediffer, pOpenParams);
 }
 
+// 機能: バイナリ比較ウィンドウを開く
 bool CMainFrame::ShowHexMergeDoc(IDirDoc * pDirDoc, int nFiles, const FileLocation fileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
 	const PackingInfo* infoUnpacker /*= nullptr*/, const PrediffingInfo* infoPrediffer /*= nullptr*/,
@@ -1266,6 +1301,7 @@ bool CMainFrame::ShowHexMergeDoc(IDirDoc * pDirDoc, int nFiles, const FileLocati
 	return true;
 }
 
+// 機能: 画像比較ウィンドウを開く
 bool CMainFrame::ShowImgMergeDoc(IDirDoc * pDirDoc, int nFiles, const FileLocation fileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
 	const PackingInfo* infoUnpacker /*= nullptr*/, const PrediffingInfo* infoPrediffer /*= nullptr*/,
@@ -1302,6 +1338,7 @@ bool CMainFrame::ShowImgMergeDoc(IDirDoc * pDirDoc, int nFiles, const FileLocati
 	return true;
 }
 
+// 機能: Web ページ比較ウィンドウを開く
 bool CMainFrame::ShowWebDiffDoc(IDirDoc * pDirDoc, int nFiles, const FileLocation fileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
 	const PackingInfo* infoUnpacker /*= nullptr*/, const PrediffingInfo* infoPrediffer /*= nullptr*/,
@@ -1333,6 +1370,7 @@ bool CMainFrame::ShowWebDiffDoc(IDirDoc * pDirDoc, int nFiles, const FileLocatio
 	return true;
 }
 
+// 機能: テキスト比較ウィンドウを開く (文字列指定版)
 bool CMainFrame::ShowTextMergeDoc(IDirDoc* pDirDoc, int nBuffers, const String text[],
 		const String strDesc[], const String& strFileExt, const OpenTextFileParams* pOpenParams /*= nullptr*/)
 {
@@ -1355,6 +1393,7 @@ bool CMainFrame::ShowTextMergeDoc(IDirDoc* pDirDoc, int nBuffers, const String t
 	return ShowTextMergeDoc(pDirDoc, nBuffers, fileloc, dwFlags, strDesc, _T(""), nullptr, nullptr, pOpenParams);
 }
 
+// 機能: フォルダ比較ウィンドウを開く
 bool CMainFrame::ShowDirDoc(IDirDoc * pDirDoc, int nFiles, const FileLocation fileloc[],
 	const fileopenflags_t dwFlags[], const String strDesc[], const String& sReportFile /*= _T("")*/,
 	const PackingInfo* infoUnpacker /*= nullptr*/, const PrediffingInfo* infoPrediffer /*= nullptr*/,
@@ -1458,6 +1497,7 @@ bool CMainFrame::ShowDirDoc(IDirDoc * pDirDoc, int nFiles, const FileLocation fi
 /**
  * @brief Show GNU licence information in notepad (local file) or in Web Browser
  */
+// 機能: GPL のライセンス文を表示する
 void CMainFrame::OnHelpGnulicense() 
 {
 	const String spath = paths::ConcatPath(env::GetProgPath(), LicenseFile);
@@ -1467,6 +1507,7 @@ void CMainFrame::OnHelpGnulicense()
 /**
  * @brief Opens Options-dialog and saves changed options
  */
+// 機能: 設定ダイアログを開き、変更を全ウィンドウに反映する
 void CMainFrame::OnOptions() 
 {
 	const DarkMode::DarkModeType dmType =
@@ -1540,6 +1581,7 @@ void CMainFrame::OnOptions()
 	}
 }
 
+// 機能: 比較を再現するコマンドライン引数を組み立てる
 static void AppendComparisonCommandLineParams(
 	String& params,
 	UINT nID,
@@ -1610,6 +1652,7 @@ static void AppendComparisonCommandLineParams(
 	}
 }
 
+// 機能: 比較を最近使った項目に追加する
 static bool AddToRecentDocs(const PathContext& paths,
 	const unsigned flags[], const String desc[],
 	const String& filter,
@@ -1714,6 +1757,7 @@ static bool AddToRecentDocs(const PathContext& paths,
  * @param [in] pOpenParams File/folder open parameters (bRecurse is in OpenFolderParams).
  * @return `true` if opening files and compare succeeded, `false` otherwise.
  */
+// 機能: パスの種類 (ファイル / フォルダ / アーカイブ) を判定して比較を開く (比較の起点)
 bool CMainFrame::DoFileOrFolderOpen(const PathContext * pFiles /*= nullptr*/,
 	const fileopenflags_t dwFlags[] /*= nullptr*/, const String strDesc[] /*= nullptr*/, const String& sReportFile /*= T("")*/,
 	IDirDoc* pDirDoc/*= nullptr*/,
@@ -1878,6 +1922,7 @@ bool CMainFrame::DoFileOrFolderOpen(const PathContext * pFiles /*= nullptr*/,
 	return true;
 }
 
+// 機能: ファイルの比較を開く
 bool CMainFrame::DoFileOpen(UINT nID, const PathContext* pFiles,
 	const fileopenflags_t dwFlags[] /*= nullptr*/, const String strDesc[] /*= nullptr*/,
 	const String& sReportFile /*= _T("")*/,
@@ -1895,6 +1940,7 @@ bool CMainFrame::DoFileOpen(UINT nID, const PathContext* pFiles,
 	return result;
 }
 
+// 機能: 全ウィンドウのフォントを更新する
 void CMainFrame::UpdateFont(FRAMETYPE frame)
 {
 	if (frame == FRAME_FOLDER)
@@ -1937,6 +1983,7 @@ void CMainFrame::UpdateFont(FRAMETYPE frame)
  * is selected for Merge view (for example user may want to change to
  * unicode font before comparing files).
  */
+// 機能: フォント選択ダイアログを開く
 void CMainFrame::OnViewSelectfont() 
 {
 	FRAMETYPE frame = GetFrameType(GetActiveFrame());
@@ -1957,6 +2004,7 @@ void CMainFrame::OnViewSelectfont()
  * Disable user-selected font for active view type (Merge/Dir compare).
  * If there is no open views, then Merge view font is changed.
  */
+// 機能: 既定のフォントに戻す
 void CMainFrame::OnViewUsedefaultfont() 
 {
 	FRAMETYPE frame = GetFrameType(GetActiveFrame());
@@ -1977,6 +2025,7 @@ void CMainFrame::OnViewUsedefaultfont()
 	UpdateFont(frame);
 }
 
+// 機能: タイトルバーとタブバーを更新する
 void CMainFrame::UpdateTitleBarAndTabBar()
 {
 	CWnd* pWnd1 = &m_wndReBar, *pWnd2 = &m_wndTabBar;
@@ -1991,6 +2040,7 @@ void CMainFrame::UpdateTitleBarAndTabBar()
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CMainFrame::UpdateResources()
 {
 	m_wndStatusBar.SetPaneText(0, I18n::LoadString(AFX_IDS_IDLEMESSAGE).c_str());
@@ -2012,6 +2062,7 @@ void CMainFrame::UpdateResources()
  *
  * If local HTMLhelp file is found, open it, otherwise open HTML page from web.
  */
+// 機能: ヘルプを開く
 void CMainFrame::OnHelpContents()
 {
 	CMergeApp::ShowHelp();
@@ -2020,6 +2071,7 @@ void CMainFrame::OnHelpContents()
 /**
  * @brief Handle translation of default messages on the status bar
  */
+// 機能: ステータスバーに表示するコマンドの説明を返す
 void CMainFrame::GetMessageString(UINT nID, CString& rMessage) const
 {
 	// load appropriate string
@@ -2028,6 +2080,7 @@ void CMainFrame::GetMessageString(UINT nID, CString& rMessage) const
 		AfxExtractSubString(rMessage, s.c_str(), 0);
 }
 
+// 機能: ウィンドウ位置を復元してアクティブにする
 void CMainFrame::ActivateFrame(int nCmdShow) 
 {
 	if (!m_bFirstTime)
@@ -2076,6 +2129,7 @@ void CMainFrame::ActivateFrame(int nCmdShow)
  * This function is called when mainframe is to be closed (not for
  * file/compare windows.
  */
+// 機能: 全比較ウィンドウの保存を確認してから閉じる
 void CMainFrame::OnClose()
 {
 	if (theApp.GetActiveOperations())
@@ -2115,6 +2169,7 @@ void CMainFrame::OnClose()
 	__super::OnClose();
 }
 
+// 機能: 比較オプションの変更を開いている比較に反映する
 void CMainFrame::ApplyDiffOptions() 
 {
 	for (auto pMergeDoc : GetAllMergeDocs())
@@ -2132,29 +2187,34 @@ void CMainFrame::ApplyDiffOptions()
 }
 
 /// Get list of OpenDocs (documents underlying edit sessions)
+// 機能: 開いている全ドキュメントを返す
 OpenDocList &CMainFrame::GetAllOpenDocs()
 {
 	return static_cast<OpenDocList &>(GetDocList(theApp.GetOpenTemplate()));
 }
 
 /// Get list of MergeDocs (documents underlying edit sessions)
+// 機能: 開いている全テキスト比較を返す
 MergeDocList &CMainFrame::GetAllMergeDocs()
 {
 	return static_cast<MergeDocList &>(GetDocList(theApp.GetDiffTemplate()));
 }
 
 /// Get list of DirDocs (documents underlying a scan)
+// 機能: 開いている全フォルダ比較を返す
 DirDocList &CMainFrame::GetAllDirDocs()
 {
 	return static_cast<DirDocList &>(GetDocList(theApp.GetDirTemplate()));
 }
 
 /// Get list of HexMergeDocs (documents underlying edit sessions)
+// 機能: 開いている全バイナリ比較を返す
 HexMergeDocList &CMainFrame::GetAllHexMergeDocs()
 {
 	return static_cast<HexMergeDocList &>(GetDocList(theApp.GetHexMergeTemplate()));
 }
 
+// 機能: 開いている全画像比較を返す
 std::vector<CImgMergeFrame *> CMainFrame::GetAllImgMergeFrames()
 {
 	std::vector<CImgMergeFrame *> list;
@@ -2170,6 +2230,7 @@ std::vector<CImgMergeFrame *> CMainFrame::GetAllImgMergeFrames()
 	return list;
 }
 
+// 機能: 開いている全 Web ページ比較を返す
 std::vector<CWebPageDiffFrame *> CMainFrame::GetAllWebPageDiffFrames()
 {
 	std::vector<CWebPageDiffFrame *> list;
@@ -2189,6 +2250,7 @@ std::vector<CWebPageDiffFrame *> CMainFrame::GetAllWebPageDiffFrames()
  * @brief Get all IMergeDoc instances (text, binary, image, webpage comparisons)
  * @return Vector of IMergeDoc pointers from all open comparison windows
  */
+// 機能: 開いている全比較ドキュメントを返す
 std::vector<IMergeDoc*> CMainFrame::GetAllMergeDocuments()
 {
 	std::vector<IMergeDoc*> allDocs;
@@ -2203,6 +2265,7 @@ std::vector<IMergeDoc*> CMainFrame::GetAllMergeDocuments()
 	return allDocs;
 }
 
+// 機能: ドキュメントのフレームを返す
 CFrameWnd* GetFrameWndByDocument(IMergeDoc* pDoc)
 {
 	CDocument* pDocBase = dynamic_cast<CDocument*>(pDoc);
@@ -2222,6 +2285,7 @@ CFrameWnd* GetFrameWndByDocument(IMergeDoc* pDoc)
  * Called from CMergeDoc, CImgMergeFrame, and CWebPageDiffFrame OnToolsGenerateReport().
  * Displays file dialog and decides between single or multi-document report.
  */
+// 機能: レポートを作る
 void CMainFrame::OnToolsGenerateReport()
 {
 	FileCmpReportDlg dlg;
@@ -2290,6 +2354,7 @@ void CMainFrame::OnToolsGenerateReport()
  * @brief Obtain a merge doc to display a difference in files.
  * @return Pointer to CMergeDoc to use. 
  */
+// 機能: 指定した型の比較ドキュメントを返す
 template<class DocClass>
 DocClass * GetMergeDocForDiff(CMultiDocTemplate *pTemplate, IDirDoc *pDirDoc, int nFiles, IMergeDoc::DocumentType documentType, bool bMakeVisible)
 {
@@ -2312,6 +2377,7 @@ DocClass * GetMergeDocForDiff(CMultiDocTemplate *pTemplate, IDirDoc *pDirDoc, in
  * active file compare. Files in file compare must be saved before
  * creating a patch.
  */
+// 機能: パッチ作成ダイアログを開く
 void CMainFrame::OnToolsGeneratePatch()
 {
 	CPatchTool patcher;
@@ -2341,6 +2407,7 @@ void CMainFrame::OnToolsGeneratePatch()
 	patcher.CreatePatch();
 }
 
+// 機能: アーカイブを作る
 void CMainFrame::OnToolsGenerateArchive()
 {
 	ArchiveTool packager;
@@ -2358,6 +2425,7 @@ void CMainFrame::OnToolsGenerateArchive()
 	packager.CreateArchive();
 }
 
+// 機能: ドロップされたファイル / フォルダを比較として開く
 void CMainFrame::OnDropFiles(const std::vector<String>& dropped_files)
 {
 	PathContext tFiles(dropped_files);
@@ -2395,6 +2463,7 @@ void CMainFrame::OnDropFiles(const std::vector<String>& dropped_files)
 	DoFileOrFolderOpen(&tFiles, dwFlags, nullptr, _T(""), nullptr, nullptr, nullptr, 0, &openFolderParams);
 }
 
+// 機能: アンパッカーの自動適用を切り替える
 void CMainFrame::OnPluginUnpackMode(UINT nID )
 {
 	switch (nID)
@@ -2414,6 +2483,7 @@ void CMainFrame::OnPluginUnpackMode(UINT nID )
 	GetOptionsMgr()->SaveOption(OPT_PLUGINS_UNPACKER_MODE, static_cast<int>(FileTransform::AutoUnpacking));
 }
 
+// 機能: アンパッカーのモードメニューの状態を更新する
 void CMainFrame::OnUpdatePluginUnpackMode(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetOptionsMgr()->GetBool(OPT_PLUGINS_ENABLED));
@@ -2424,6 +2494,7 @@ void CMainFrame::OnUpdatePluginUnpackMode(CCmdUI* pCmdUI)
 		pCmdUI->SetRadio(FileTransform::AutoUnpacking);
 }
 
+// 機能: プレディファの自動適用を切り替える
 void CMainFrame::OnPluginPrediffMode(UINT nID )
 {
 	switch (nID)
@@ -2446,6 +2517,7 @@ void CMainFrame::OnPluginPrediffMode(UINT nID )
 	GetOptionsMgr()->SaveOption(OPT_PLUGINS_PREDIFFER_MODE, FileTransform::AutoPrediffing);
 }
 
+// 機能: プレディファのモードメニューの状態を更新する
 void CMainFrame::OnUpdatePluginPrediffMode(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetOptionsMgr()->GetBool(OPT_PLUGINS_ENABLED));
@@ -2458,6 +2530,7 @@ void CMainFrame::OnUpdatePluginPrediffMode(CCmdUI* pCmdUI)
 /**
  * @brief Called when "Reload Plugins" item is updated
  */
+// 機能: プラグイン関係のメニューの状態を更新する
 void CMainFrame::OnUpdatePluginRelatedMenu(CCmdUI* pCmdUI)
 {
 	bool enabled = GetOptionsMgr()->GetBool(OPT_PLUGINS_ENABLED);
@@ -2466,12 +2539,14 @@ void CMainFrame::OnUpdatePluginRelatedMenu(CCmdUI* pCmdUI)
 	pCmdUI->Enable(enabled);
 }
 
+// 機能: プラグインを読み直す
 void CMainFrame::OnReloadPlugins()
 {
 	CAllThreadsScripts::GetActiveSet()->ReloadAllScripts();
 }
 
 /** @brief Return active merge edit view, if can figure it out/is available */
+// 機能: アクティブな差分表示ビューを返す
 CMergeEditView * CMainFrame::GetActiveMergeEditView()
 {
 	// NB: GetActiveDocument does not return the Merge Doc 
@@ -2494,6 +2569,7 @@ CMergeEditView * CMainFrame::GetActiveMergeEditView()
 /**
  * @brief Save WinMerge configuration and info to file
  */
+// 機能: 設定情報をファイルに保存する
 void CMainFrame::OnSaveConfigData()
 {
 	CConfigLog configLog;
@@ -2522,6 +2598,7 @@ void CMainFrame::OnSaveConfigData()
  * @sa CMergeDoc::OpenDocs()
  * @sa CMergeDoc::TrySaveAs()
  */
+// 機能: 空の比較ウィンドウを新規に開く
 bool CMainFrame::DoFileNew(UINT nID, int nPanes,
 	const fileopenflags_t dwFlags[], const String strDesc[],
 	const PrediffingInfo *infoPrediffer /*= nullptr*/,
@@ -2577,6 +2654,7 @@ bool CMainFrame::DoFileNew(UINT nID, int nPanes,
 /**
  * @brief Open Filters dialog
  */
+// 機能: フィルタ設定ダイアログを開く
 void CMainFrame::OnToolsFilters()
 {
 	String title = _("Filters");
@@ -2667,6 +2745,7 @@ void CMainFrame::OnToolsFilters()
 /**
  * @brief Open Filters dialog.
  */
+// 機能: フィルタを選択する
 void CMainFrame::SelectFilter()
 {
 	OnToolsFilters();
@@ -2680,6 +2759,7 @@ void CMainFrame::SelectFilter()
  *    there is no open document windows
  * - '-e' commandline switch is given
  */
+// 機能: ESC で閉じるなどのキー入力を前処理する
 BOOL CMainFrame::PreTranslateMessage(MSG* pMsg)
 {
 	if (m_wndMenuBar.PreTranslateMessage(pMsg))
@@ -2727,6 +2807,7 @@ BOOL CMainFrame::PreTranslateMessage(MSG* pMsg)
 /**
  * @brief Show/hide menubar.
  */
+// 機能: メニューバーの表示を切り替える
 void CMainFrame::OnViewMenuBar()
 {
 	const bool bMenuVisible = !GetOptionsMgr()->GetBool(OPT_SHOW_MENUBAR);
@@ -2739,6 +2820,7 @@ void CMainFrame::OnViewMenuBar()
 /**
  * @brief Updates "Menu Bar" menuitem.
  */
+// 機能: 「メニューバー」メニューの状態を更新する
 void CMainFrame::OnUpdateViewMenuBar(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_SHOW_MENUBAR));
@@ -2747,6 +2829,7 @@ void CMainFrame::OnUpdateViewMenuBar(CCmdUI* pCmdUI)
 /**
  * @brief Show/hide output pane
  */
+// 機能: 出力ペインの表示を切り替える
 void CMainFrame::OnViewOutputBar()
 {
 	const bool visible = m_wndOutputBar.m_hWnd != nullptr && !!m_wndOutputBar.IsVisible();
@@ -2757,6 +2840,7 @@ void CMainFrame::OnViewOutputBar()
 /**
  * @brief Updates "Output pane" menuitem.
  */
+// 機能: 「出力ペイン」メニューの状態を更新する
 void CMainFrame::OnUpdateViewOutputBar(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_wndOutputBar.m_hWnd != nullptr && !!m_wndOutputBar.IsVisible());
@@ -2765,6 +2849,7 @@ void CMainFrame::OnUpdateViewOutputBar(CCmdUI* pCmdUI)
 /**
  * @brief Show/hide statusbar.
  */
+// 機能: ステータスバーの表示を切り替える
 void CMainFrame::OnViewStatusBar()
 {
 	bool bShow = !GetOptionsMgr()->GetBool(OPT_SHOW_STATUSBAR);
@@ -2776,6 +2861,7 @@ void CMainFrame::OnViewStatusBar()
 /**
  * @brief Updates "Show Tabbar" menuitem.
  */
+// 機能: 「タブバー」メニューの状態を更新する
 void CMainFrame::OnUpdateViewTabBar(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_SHOW_TABBAR));
@@ -2784,6 +2870,7 @@ void CMainFrame::OnUpdateViewTabBar(CCmdUI* pCmdUI)
 /**
  * @brief Show/hide tabbar.
  */
+// 機能: タブバーの表示を切り替える
 void CMainFrame::OnViewTabBar()
 {
 	bool bShow = !GetOptionsMgr()->GetBool(OPT_SHOW_TABBAR);
@@ -2797,6 +2884,7 @@ void CMainFrame::OnViewTabBar()
 /**
  * @brief Updates "On Title Bar" menuitem.
  */
+// 機能: 「タイトルバーにタブ」メニューの状態を更新する
 void CMainFrame::OnUpdateViewTabBarOnTitleBar(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(m_bTabsOnTitleBar.has_value());
@@ -2806,6 +2894,7 @@ void CMainFrame::OnUpdateViewTabBarOnTitleBar(CCmdUI* pCmdUI)
 /**
  * @brief Show/hide tabbar.
  */
+// 機能: タブバーをタイトルバーに置くかを切り替える
 void CMainFrame::OnViewTabBarOnTitleBar()
 {
 	bool bOnTitleBar = !GetOptionsMgr()->GetBool(OPT_TABBAR_ON_TITLEBAR);
@@ -2818,6 +2907,7 @@ void CMainFrame::OnViewTabBarOnTitleBar()
 /**
  * @brief Updates "Automatically Resize Panes" menuitem.
  */
+// 機能: 「ペインの自動サイズ調整」メニューの状態を更新する
 void CMainFrame::OnUpdateResizePanes(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_RESIZE_PANES));
@@ -2827,6 +2917,7 @@ void CMainFrame::OnUpdateResizePanes(CCmdUI* pCmdUI)
 /**
  * @brief Enable/disable automatic pane resizing.
  */
+// 機能: ペインの自動サイズ調整を切り替える
 void CMainFrame::OnResizePanes()
 {
 	bool bResize = !GetOptionsMgr()->GetBool(OPT_RESIZE_PANES);
@@ -2850,6 +2941,7 @@ void CMainFrame::OnResizePanes()
 /**
  * @brief Open project-file.
  */
+// 機能: プロジェクトファイルを開く
 void CMainFrame::OnFileOpenProject()
 {
 	String sFilepath;
@@ -2874,6 +2966,7 @@ void CMainFrame::OnFileOpenProject()
  * is allowed. New instance tried to start sends its command line
  * to here so we can open paths it was meant to.
  */
+// 機能: 別プロセスから渡されたコマンドラインを処理する (単一インスタンス用)
 LRESULT CMainFrame::OnCopyData(WPARAM wParam, LPARAM lParam)
 {
 	COPYDATASTRUCT* pCopyData = (COPYDATASTRUCT*)lParam;
@@ -2894,6 +2987,7 @@ LRESULT CMainFrame::OnCopyData(WPARAM wParam, LPARAM lParam)
 	return TRUE;
 }
 
+// 機能: 独自メッセージを処理する
 LRESULT CMainFrame::OnUser1(WPARAM wParam, LPARAM lParam)
 {
 	UNREFERENCED_PARAMETER(wParam);
@@ -2904,6 +2998,7 @@ LRESULT CMainFrame::OnUser1(WPARAM wParam, LPARAM lParam)
 	return 0;
 }
 
+// 機能: 出力ペインへのログを処理する
 void CMainFrame::ProcessLog()
 {
 	static const String pattern = _T("%Y-%m-%dT%H:%M:%S");
@@ -2955,6 +3050,7 @@ void CMainFrame::ProcessLog()
  * 
  * Asks about saving unsaved files and then closes all open windows.
  */
+// 機能: 全比較ウィンドウを閉じる
 void CMainFrame::OnWindowCloseAll()
 {
 	CMDIChildWnd *pChild = MDIGetActive();
@@ -2989,6 +3085,7 @@ void CMainFrame::OnWindowCloseAll()
 /**
  * @brief Enables Window/Close All item if there are open windows.
  */ 
+// 機能: 「全て閉じる」メニューの状態を更新する
 void CMainFrame::OnUpdateWindowCloseAll(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(MDIGetActive() != nullptr);
@@ -2997,6 +3094,7 @@ void CMainFrame::OnUpdateWindowCloseAll(CCmdUI* pCmdUI)
 /**
  * @brief Access to the singleton main frame (where we have some globals)
  */
+// 機能: メインウィンドウを返す
 CMainFrame * GetMainFrame()
 {
 	CWnd * mainwnd = AfxGetMainWnd();
@@ -3011,6 +3109,7 @@ CMainFrame * GetMainFrame()
  * This dialog gets current compare paths and filter (+other properties
  * possible in project files) and initializes the dialog with them.
  */
+// 機能: 現在の比較をプロジェクトファイルに保存する
 void CMainFrame::OnSaveProject()
 {
 	CMultiDocTemplate* pOpenTemplate = theApp.GetOpenTemplate();
@@ -3094,6 +3193,7 @@ void CMainFrame::OnSaveProject()
 /** 
  * @brief Start flashing window if window is inactive.
  */
+// 機能: タスクバーのボタンを点滅させる
 void CMainFrame::StartFlashing()
 {
 	CWnd * activeWindow = GetActiveWindow();
@@ -3101,6 +3201,7 @@ void CMainFrame::StartFlashing()
 		FlashWindowEx(FLASHW_ALL | FLASHW_TIMERNOFG, 3, 0);
 }
 
+// 機能: アプリがアクティブになったときにファイル変更を確認する
 void CMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
 {
 	__super::OnActivateApp(bActive, dwThreadID);
@@ -3114,6 +3215,7 @@ void CMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
 	m_wndTabBar.UpdateActive(bActive);
 }
 
+// 機能: タイトルバーの領域を計算する (タブをタイトルバーに置く場合)
 void CMainFrame::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS FAR* lpncsp)
 {
 	RECT rcWindow = lpncsp->rgrc[0];
@@ -3132,12 +3234,14 @@ void CMainFrame::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS FAR* lpncs
 	}
 }
 
+// 機能: サイズ変更を処理する
 void CMainFrame::OnSize(UINT nType, int cx, int cy)
 {
 	m_wndTabBar.Update(m_bTabsOnTitleBar.value_or(false), (nType == SIZE_MAXIMIZED));
 	__super::OnSize(nType, cx, cy);
 }
 
+// 機能: ツールバーを作る
 BOOL CMainFrame::CreateToolbar()
 {
 	if (!m_wndMenuBar.Create(this))
@@ -3186,6 +3290,7 @@ BOOL CMainFrame::CreateToolbar()
 	return TRUE;
 }
 
+// 機能: ツールバーのボタンサイズを返す
 CSize CMainFrame::GetToolbarButtonSize() const
 {
 	const int toolbarUnit = MulDiv(8, GetSystemMetrics(SM_CXSMICON), 16);
@@ -3196,6 +3301,7 @@ CSize CMainFrame::GetToolbarButtonSize() const
 }
 
 /** @brief Load toolbar images from the resource. */
+// 機能: ツールバーの画像を読み込む
 void CMainFrame::LoadToolbarImages()
 {
 	const int cxSMICON = GetSystemMetrics(SM_CXSMICON);
@@ -3221,6 +3327,7 @@ void CMainFrame::LoadToolbarImages()
 	BarCtrl.SetButtonSize(sizeButton);
 }
 
+// 機能: ツールバーの帯の大きさを更新する
 void CMainFrame::UpdateToolbarBandSize()
 {
 	const CSize sizeButton = GetToolbarButtonSize();
@@ -3230,6 +3337,7 @@ void CMainFrame::UpdateToolbarBandSize()
 	m_wndReBar.GetReBarCtrl().SetBandInfo(1, &rbbi);
 }
 
+// 機能: ツールバーのボタン定義を返す
 std::vector<UINT> CMainFrame::GetToolbarButtons()
 {
 	auto* pFrame = GetActiveFrame();
@@ -3249,6 +3357,7 @@ std::vector<UINT> CMainFrame::GetToolbarButtons()
 	return ToolbarButtons::GetToolbarButtons(frame, nFiles, bHasDirDoc, bHasMergeResultPane);
 }
 
+// 機能: ツールバーを作り直す
 void CMainFrame::UpdateToolbar()
 {
 	auto toolbarIcons = GetToolbarButtons();
@@ -3308,6 +3417,7 @@ void CMainFrame::UpdateToolbar()
 /**
  * @brief Called when the document title is modified.
  */
+// 機能: ウィンドウタイトルを更新する
 void CMainFrame::OnUpdateFrameTitle(BOOL bAddToTitle)
 {
 	CFrameWnd::OnUpdateFrameTitle(bAddToTitle);
@@ -3317,6 +3427,7 @@ void CMainFrame::OnUpdateFrameTitle(BOOL bAddToTitle)
 }
 
 /** @brief Show none/small/big/huge toolbar. */
+// 機能: ツールバーのサイズを変更する
 void CMainFrame::OnToolbarSize(UINT id)
 {
 	if (id == ID_TOOLBAR_NONE)
@@ -3337,6 +3448,7 @@ void CMainFrame::OnToolbarSize(UINT id)
 }
 
 /** @brief Show none/small/big/huge toolbar. */
+// 機能: ツールバーのサイズメニューの状態を更新する
 void CMainFrame::OnUpdateToolbarSize(CCmdUI *pCmdUI)
 {
 	if (!GetOptionsMgr()->GetBool(OPT_SHOW_TOOLBAR))
@@ -3346,6 +3458,7 @@ void CMainFrame::OnUpdateToolbarSize(CCmdUI *pCmdUI)
 }
 
 /** @brief Lang aware version of CFrameWnd::OnToolTipText() */
+// 機能: ツールバーのツールチップ文字列を返す
 BOOL CMainFrame::OnToolTipText(UINT, NMHDR* pNMHDR, LRESULT* pResult)
 {
 	ASSERT(pNMHDR->code == TTN_NEEDTEXTA || pNMHDR->code == TTN_NEEDTEXTW);
@@ -3431,6 +3544,7 @@ BOOL CMainFrame::OnToolTipText(UINT, NMHDR* pNMHDR, LRESULT* pResult)
  * selects (perhaps accidentally) to close WinMerge (application).
  * @return true if user agreeds to close all windows.
  */
+// 機能: 全ウィンドウを閉じる確認をする
 bool CMainFrame::AskCloseConfirmation()
 {
 	const DirDocList &dirdocs = GetAllDirDocs();
@@ -3457,6 +3571,7 @@ bool CMainFrame::AskCloseConfirmation()
  * @brief Shows the release notes for user.
  * This function opens release notes HTML document into browser.
  */
+// 機能: リリースノートを開く
 void CMainFrame::OnHelpReleasenotes()
 {
 	String sPath = paths::ConcatPath(env::GetProgPath(),strutils::format(RelNotes, I18n::GetLangName()));
@@ -3469,6 +3584,7 @@ void CMainFrame::OnHelpReleasenotes()
  * @brief Shows the translations page.
  * This function opens translations page URL into browser.
  */
+// 機能: 翻訳状況のページを開く
 void CMainFrame::OnHelpTranslations()
 {
 	shell::Open(TranslationsUrl);
@@ -3477,6 +3593,7 @@ void CMainFrame::OnHelpTranslations()
 /**
  * @brief Called when user selects File/Open Conflict...
  */
+// 機能: 衝突ファイルを開く
 void CMainFrame::OnFileOpenConflict()
 {
 	String conflictFile;
@@ -3489,11 +3606,13 @@ void CMainFrame::OnFileOpenConflict()
 /**
  * @brief Called when user selects File/Open Clipboard
  */
+// 機能: クリップボードの内容を比較する
 void CMainFrame::OnFileOpenClipboard()
 {
 	DoOpenClipboard();
 }
 
+// 機能: クリップボード履歴の内容を比較として開く
 bool CMainFrame::DoOpenClipboard(UINT nID, int nBuffers /*= 2*/, const fileopenflags_t dwFlags[] /*= nullptr*/,
 	const String strDesc[] /*= nullptr*/, const PackingInfo* infoUnpacker /*= nullptr*/,
 	const PrediffingInfo* infoPrediffer /*= nullptr*/, const OpenParams* pOpenParams /*= nullptr*/)
@@ -3545,6 +3664,7 @@ bool CMainFrame::DoOpenClipboard(UINT nID, int nBuffers /*= 2*/, const fileopenf
  * @param [in] checked If true, do not check if it really is project file.
  * @return `true` if conflict file was opened for resolving.
  */
+// 機能: 衝突ファイルを分解して 2 / 3 方向比較として開く
 bool CMainFrame::DoOpenConflict(const String& conflictFile, const String strDesc[] /*= nullptr*/, bool checked /*= false*/)
 {
 	bool conflictCompared = false;
@@ -3613,6 +3733,7 @@ bool CMainFrame::DoOpenConflict(const String& conflictFile, const String strDesc
 	return conflictCompared;
 }
 
+// 機能: 同じファイルどうしの比較を開く
 bool CMainFrame::DoSelfCompare(UINT nID, const String& file, const String strDesc[] /*= nullptr*/,
 	const PackingInfo *infoUnpacker /*= nullptr*/, const PrediffingInfo *infoPrediffer /*= nullptr*/,
 	const OpenParams *pOpenParams /*= nullptr*/)
@@ -3669,6 +3790,7 @@ bool CMainFrame::DoSelfCompare(UINT nID, const String& file, const String strDes
  * @param [in] pFrame Pointer to frame to check.
  * @return FRAMETYPE of the given frame.
 */
+// 機能: フレームの種類を返す
 CMainFrame::FRAMETYPE CMainFrame::GetFrameType(const CFrameWnd * pFrame)
 {
 	bool bMergeFrame = !!pFrame->IsKindOf(RUNTIME_CLASS(CMergeEditFrame));
@@ -3694,18 +3816,21 @@ CMainFrame::FRAMETYPE CMainFrame::GetFrameType(const CFrameWnd * pFrame)
 /**
  * @brief Show the plugins list dialog.
  */
+// 機能: プラグイン一覧を表示する
 void CMainFrame::OnPluginsList()
 {
 	PluginsListDlg dlg;
 	dlg.DoModal();
 }
 
+// 機能: メニューバーのボタンのドロップダウンを処理する
 void CMainFrame::OnMenubarButtonDropDown(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	m_wndMenuBar.OnMenuBarMenuItem(reinterpret_cast<LPNMTOOLBAR>(pNMHDR)->iItem);
 	*pResult = 0;
 }
 
+// 機能: ツールバーのボタンのドロップダウンを処理する
 void CMainFrame::OnToolbarButtonDropDown(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	LPNMTOOLBAR pToolBar = reinterpret_cast<LPNMTOOLBAR>(pNMHDR);
@@ -3738,114 +3863,133 @@ void CMainFrame::OnToolbarButtonDropDown(NMHDR* pNMHDR, LRESULT* pResult)
 	*pResult = 0;
 }
 
+// 機能: 空白の扱い (比較 / 変更を無視 / 全て無視) を切り替える
 void CMainFrame::OnDiffWhitespace(UINT nID)
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_WHITESPACE, nID - ID_DIFF_OPTIONS_WHITESPACE_COMPARE);
 	ApplyDiffOptions();
 }
 
+// 機能: 空白の扱いメニューの状態を更新する
 void CMainFrame::OnUpdateDiffWhitespace(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetRadio((pCmdUI->m_nID - ID_DIFF_OPTIONS_WHITESPACE_COMPARE) == static_cast<UINT>(GetOptionsMgr()->GetInt(OPT_CMP_IGNORE_WHITESPACE)));
 	pCmdUI->Enable();
 }
 
+// 機能: 空行を無視するかを切り替える
 void CMainFrame::OnDiffIgnoreBlankLines()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_BLANKLINES, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_BLANKLINES));
 	ApplyDiffOptions();
 }
 
+// 機能: 「空行を無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreBlankLines(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_BLANKLINES));
 	pCmdUI->Enable();
 }
 
+// 機能: 大小文字を無視するかを切り替える
 void CMainFrame::OnDiffIgnoreCase()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_CASE, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_CASE));
 	ApplyDiffOptions();
 }
 
+// 機能: 「大小文字を無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreCase(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_CASE));
 	pCmdUI->Enable();
 }
 
+// 機能: 数字を無視するかを切り替える
 void CMainFrame::OnDiffIgnoreNumbers()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_NUMBERS, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_NUMBERS));
 	ApplyDiffOptions();
 }
 
+// 機能: 「数字を無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreNumbers(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_NUMBERS));
 	pCmdUI->Enable();
 }
 
+// 機能: 改行コードの違いを無視するかを切り替える
 void CMainFrame::OnDiffIgnoreEOL()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_EOL, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_EOL));
 	ApplyDiffOptions();
 }
 
+// 機能: 「改行コードを無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreEOL(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_EOL));
 	pCmdUI->Enable();
 }
 
+// 機能: 文字コードの違いを無視するかを切り替える
 void CMainFrame::OnDiffIgnoreCP()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_CODEPAGE, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_CODEPAGE));
 	ApplyDiffOptions();
 }
 
+// 機能: 「文字コードを無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreCP(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_CODEPAGE));
 	pCmdUI->Enable();
 }
 
+// 機能: コメントの違いを無視するかを切り替える
 void CMainFrame::OnDiffIgnoreComments()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_FILTER_COMMENTLINES, !GetOptionsMgr()->GetBool(OPT_CMP_FILTER_COMMENTLINES));
 	ApplyDiffOptions();
 }
 
+// 機能: 「コメントを無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreComments(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_FILTER_COMMENTLINES));
 	pCmdUI->Enable();
 }
 
+// 機能: 末尾の改行の有無を無視するかを切り替える
 void CMainFrame::OnDiffIgnoreMissingTrailingEol()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_MISSING_TRAILING_EOL, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_MISSING_TRAILING_EOL));
 	ApplyDiffOptions();
 }
 
+// 機能: 「末尾の改行を無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreMissingTrailingEol(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_MISSING_TRAILING_EOL));
 	pCmdUI->Enable();
 }
 
+// 機能: 行の折り返し位置の違いを無視するかを切り替える
 void CMainFrame::OnDiffIgnoreLineBreaks()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_IGNORE_LINE_BREAKS, !GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_LINE_BREAKS));
 	ApplyDiffOptions();
 }
 
+// 機能: 「改行位置を無視」メニューの状態を更新する
 void CMainFrame::OnUpdateDiffIgnoreLineBreaks(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_IGNORE_LINE_BREAKS));
 	pCmdUI->Enable();
 }
 
+// 機能: サブフォルダを含むかを切り替える
 void CMainFrame::OnIncludeSubfolders()
 {
 	GetOptionsMgr()->SaveOption(OPT_CMP_INCLUDE_SUBDIRS, !GetOptionsMgr()->GetBool(OPT_CMP_INCLUDE_SUBDIRS));
@@ -3856,12 +4000,14 @@ void CMainFrame::OnIncludeSubfolders()
 		pOpenDoc->RefreshOptions();
 }
 
+// 機能: 「サブフォルダを含む」メニューの状態を更新する
 void CMainFrame::OnUpdateIncludeSubfolders(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(GetOptionsMgr()->GetBool(OPT_CMP_INCLUDE_SUBDIRS));
 	pCmdUI->Enable();
 }
 
+// 機能: フォルダ比較の比較方法を切り替える
 void CMainFrame::OnCompareMethod(UINT nID)
 { 
 	GetOptionsMgr()->SaveOption(OPT_CMP_METHOD, nID - ID_DIFF_OPTIONS_COMPMETHOD_FULL_CONTENTS);
@@ -3869,12 +4015,14 @@ void CMainFrame::OnCompareMethod(UINT nID)
 		pOpenDoc->RefreshOptions();
 }
 
+// 機能: 比較方法メニューの状態を更新する
 void CMainFrame::OnUpdateCompareMethod(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetRadio((pCmdUI->m_nID - ID_DIFF_OPTIONS_COMPMETHOD_FULL_CONTENTS) == static_cast<UINT>(GetOptionsMgr()->GetInt(OPT_CMP_METHOD)));
 	pCmdUI->Enable();
 }
 
+// 機能: タイトルバーのボタンの右クリックメニューを表示する
 LRESULT CMainFrame::OnMDIButtonContextMenu(WPARAM wParam, LPARAM lParam)
 {
 	CPoint pt(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
@@ -3913,6 +4061,7 @@ LRESULT CMainFrame::OnMDIButtonContextMenu(WPARAM wParam, LPARAM lParam)
 	return 0;
 }
 
+// 機能: 最近使った比較を開く
 void CMainFrame::OnMRUs(UINT nID)
 {
 	std::vector<MruHelper::RecentCompare> mrus = MruHelper::GetRecentCompares(GetOptionsMgr()->GetInt(OPT_MRU_MAX));
@@ -3925,6 +4074,7 @@ void CMainFrame::OnMRUs(UINT nID)
  * @brief Open a comparison of the recent comparison list (MruHelper::GetRecentCompares)
  * @param [in] params Command line parameters of the entry (without the program name)
  */
+// 機能: 最近使った比較のコマンドラインで比較を開く
 void CMainFrame::OpenRecentCompare(const String& params)
 {
 	// The first token is the program name, which MergeCmdLineInfo skips
@@ -3932,6 +4082,7 @@ void CMainFrame::OpenRecentCompare(const String& params)
 	theApp.ParseArgsAndDoOpen(cmdInfo, this);
 }
 
+// 機能: 最近使った比較のメニューを作る
 void CMainFrame::OnUpdateNoMRUs(CCmdUI* pCmdUI)
 {
 	// append the MRU submenu
@@ -3974,6 +4125,7 @@ void CMainFrame::OnUpdateNoMRUs(CCmdUI* pCmdUI)
  * @brief Switch Merging/Editing mode and update
  * buffer read-only states accordingly
  */
+// 機能: マージモードを切り替える
 void CMainFrame::OnMergingMode()
 {
 	bool bMergingMode = theApp.GetMergingMode();
@@ -3986,6 +4138,7 @@ void CMainFrame::OnMergingMode()
 /**
  * @brief Update Menuitem for Merging Mode
  */
+// 機能: 「マージモード」メニューの状態を更新する
 void CMainFrame::OnUpdateMergingMode(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
@@ -3995,6 +4148,7 @@ void CMainFrame::OnUpdateMergingMode(CCmdUI* pCmdUI)
 /**
  * @brief Update MergingMode UI in statusbar
  */
+// 機能: ステータスバーのマージモード表示を更新する
 void CMainFrame::OnUpdateMergingStatus(CCmdUI *pCmdUI)
 {
 	String text = theApp.GetMergingMode() ? _T("\u2191\u2193") : _T("Alt");
@@ -4006,6 +4160,7 @@ void CMainFrame::OnUpdateMergingStatus(CCmdUI *pCmdUI)
  * @brief Update plugin name
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: ステータスバーのプラグイン名表示を更新する
 void CMainFrame::OnUpdatePluginName(CCmdUI* pCmdUI)
 {
 	std::vector<SubPaneButton> buttons;
@@ -4051,6 +4206,7 @@ void CMainFrame::OnUpdatePluginName(CCmdUI* pCmdUI)
 /**
  * @brief Called to update the item count in the status bar
  */
+// 機能: ステータスバーの数値表示を更新する
 void CMainFrame::OnUpdateStatusNum(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetText(_T(""));
@@ -4059,6 +4215,7 @@ void CMainFrame::OnUpdateStatusNum(CCmdUI* pCmdUI)
 /**
  * @brief Called when user clicks on the status bar
  */
+// 機能: ステータスバーのクリックを処理する
 void CMainFrame::OnStatusBarClick(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	*pResult = 0;
@@ -4099,6 +4256,7 @@ void CMainFrame::OnStatusBarClick(NMHDR* pNMHDR, LRESULT* pResult)
 /**
  * @brief Move to next file
  */
+// 機能: 次のファイルの比較を開く
 void CMainFrame::OnNextFile()
 {
 	if (IMergeDoc* pMergeDoc = GetActiveIMergeDoc())
@@ -4109,6 +4267,7 @@ void CMainFrame::OnNextFile()
 /**
  * @brief Called when Move to next file is updated
  */
+// 機能: 「次のファイル」メニューの状態を更新する
 void CMainFrame::OnUpdateNextFile(CCmdUI* pCmdUI)
 {
 	bool enabled = false;
@@ -4121,6 +4280,7 @@ void CMainFrame::OnUpdateNextFile(CCmdUI* pCmdUI)
 /**
  * @brief Move to previous file
  */
+// 機能: 前のファイルの比較を開く
 void CMainFrame::OnPrevFile()
 {
 	if (IMergeDoc* pMergeDoc = GetActiveIMergeDoc())
@@ -4131,6 +4291,7 @@ void CMainFrame::OnPrevFile()
 /**
  * @brief Called when Move to previous file is updated
  */
+// 機能: 「前のファイル」メニューの状態を更新する
 void CMainFrame::OnUpdatePrevFile(CCmdUI* pCmdUI)
 {
 	bool enabled = false;
@@ -4143,6 +4304,7 @@ void CMainFrame::OnUpdatePrevFile(CCmdUI* pCmdUI)
 /**
  * @brief Move to first file
  */
+// 機能: 最初のファイルの比較を開く
 void CMainFrame::OnFirstFile()
 {
 	if (IMergeDoc* pMergeDoc = GetActiveIMergeDoc())
@@ -4153,6 +4315,7 @@ void CMainFrame::OnFirstFile()
 /**
  * @brief Called when Move to first file is updated
  */
+// 機能: 「最初のファイル」メニューの状態を更新する
 void CMainFrame::OnUpdateFirstFile(CCmdUI* pCmdUI)
 {
 	bool enabled = false;
@@ -4165,6 +4328,7 @@ void CMainFrame::OnUpdateFirstFile(CCmdUI* pCmdUI)
 /**
  * @brief Move to last file
  */
+// 機能: 最後のファイルの比較を開く
 void CMainFrame::OnLastFile()
 {
 	if (IMergeDoc* pMergeDoc = GetActiveIMergeDoc())
@@ -4175,6 +4339,7 @@ void CMainFrame::OnLastFile()
 /**
  * @brief Called when Move to last file item is updated
  */
+// 機能: 「最後のファイル」メニューの状態を更新する
 void CMainFrame::OnUpdateLastFile(CCmdUI* pCmdUI)
 {
 	bool enabled = false;
@@ -4184,6 +4349,7 @@ void CMainFrame::OnUpdateLastFile(CCmdUI* pCmdUI)
 	pCmdUI->Enable(enabled);
 }
 
+// 機能: メニューを作り直す
 void CMainFrame::ReloadMenu()
 {
 	// set the menu of the main frame window
@@ -4283,6 +4449,7 @@ void CMainFrame::ReloadMenu()
 /**
  * @brief Update only the shared menu for a text comparison frame.
  */
+// 機能: テキスト比較用メニューを更新する
 void CMainFrame::UpdateMergeViewMenu(CMergeEditFrame* pFrame)
 {
 	if (pFrame == nullptr)
@@ -4327,6 +4494,7 @@ void CMainFrame::UpdateMergeViewMenu(CMergeEditFrame* pFrame)
 	}
 }
 
+// 機能: アクティブな比較ドキュメントのインターフェースを返す
 IMergeDoc* CMainFrame::GetActiveIMergeDoc()
 {
 	CFrameWnd* pFrame = GetActiveFrame();
@@ -4338,6 +4506,7 @@ IMergeDoc* CMainFrame::GetActiveIMergeDoc()
 	return pMergeDoc;
 }
 
+// 機能: 比較中のファイルの変更監視を始める
 void CMainFrame::WatchDocuments(IMergeDoc* pMergeDoc)
 {
 	const int reloadType = GetOptionsMgr()->GetInt(OPT_AUTO_RELOAD_MODIFIED_FILES);
@@ -4365,6 +4534,7 @@ void CMainFrame::WatchDocuments(IMergeDoc* pMergeDoc)
 	}
 }
 
+// 機能: 比較中のファイルの変更監視を止める
 void CMainFrame::UnwatchDocuments(IMergeDoc* pMergeDoc)
 {
 	const int nFiles = pMergeDoc->GetFileCount();
@@ -4372,6 +4542,7 @@ void CMainFrame::UnwatchDocuments(IMergeDoc* pMergeDoc)
 		m_pDirWatcher->Remove(reinterpret_cast<uintptr_t>(pMergeDoc) + pane);
 }
 
+// 機能: 処理の完了を待ちながらメッセージを処理する
 void CMainFrame::WaitAndDoMessageLoop(bool& completed, int ms)
 {
 	long lIdleCount = 0;
@@ -4389,6 +4560,7 @@ void CMainFrame::WaitAndDoMessageLoop(bool& completed, int ms)
 	}
 }
 
+// 機能: 出力ペインにログを出す
 void CMainFrame::OutputLog(Logger::LogLevel level, const std::chrono::system_clock::time_point& tp, const String& msg, bool show)
 {
 	LogMessage* p = new LogMessage(level, tp, msg);
@@ -4408,6 +4580,7 @@ void CMainFrame::OutputLog(Logger::LogLevel level, const std::chrono::system_clo
 	LeaveCriticalSection(&m_cs);
 }
 
+// 機能: ドキュメントのタイトルを更新する
 void CMainFrame::UpdateDocTitle()
 {
 	CDocManager* pDocManager = AfxGetApp()->m_pDocManager;
@@ -4428,6 +4601,7 @@ void CMainFrame::UpdateDocTitle()
 	}
 }
 
+// 機能: 終了のショートカットキーを処理する
 void CMainFrame::OnAccelQuit()
 {
 	// TODO: Add your command handler code here
@@ -4435,6 +4609,7 @@ void CMainFrame::OnAccelQuit()
 	SendMessage(WM_CLOSE);
 }
 
+// 機能: システムメニューを更新する
 void CMainFrame::UpdateSystemMenu()
 {
 	CMenu* pSysMenu = GetSystemMenu(FALSE);
@@ -4454,6 +4629,7 @@ void CMainFrame::UpdateSystemMenu()
 	pSysMenu->CheckMenuItem(ID_VIEW_MENU_BAR, MF_BYCOMMAND | (bChecked ? MF_CHECKED : MF_UNCHECKED));
 }
 
+// 機能: 出力ペインを表示する
 void CMainFrame::ShowOutputPane(bool bShow)
 {
 	if (m_wndOutputBar.m_hWnd == nullptr)
@@ -4502,6 +4678,7 @@ void CMainFrame::ShowOutputPane(bool bShow)
  * @note Do not save the maximized/restored state here. We are interested
  * in the state of the active frame, and maybe this frame is not active
  */
+// 機能: ウィンドウ位置を保存する
 void CMainFrame::SavePosition()
 {
 	if (m_wndOutputBar.m_hWnd != nullptr)
@@ -4518,6 +4695,7 @@ void CMainFrame::SavePosition()
 	}	
 }
 
+// 機能: システムコマンドを処理する
 void CMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
 {
 	if (nID == ID_VIEW_MENU_BAR)
@@ -4531,6 +4709,7 @@ void CMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
 /**
  * @brief Called when the system settings change.
  */
+// 機能: システム設定の変更を反映する
 void CMainFrame::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 {
 	if (WinMergeDarkMode::IsImmersiveColorSet(lpszSection))

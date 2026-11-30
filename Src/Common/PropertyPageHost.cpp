@@ -24,10 +24,12 @@
 /////////////////////////////////////////////////////////////////////////////
 // CPropertyPageHost
 
+// 機能: プロパティページの入れ物を初期化する
 CPropertyPageHost::CPropertyPageHost() : m_nSelIndex(-1)
 {
 }
 
+// 機能: 入れ物を破棄する
 CPropertyPageHost::~CPropertyPageHost()
 {
 }
@@ -46,6 +48,7 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CPropertyPageHost message handlers
 
+// 機能: 入れ物ウィンドウを矩形指定で作る
 BOOL CPropertyPageHost::Create(UINT nRefCtrlID, CWnd* pParent, UINT uCtrlID)
 {
 	ASSERT_VALID(pParent);
@@ -74,6 +77,7 @@ BOOL CPropertyPageHost::Create(UINT nRefCtrlID, CWnd* pParent, UINT uCtrlID)
 	return FALSE;
 }
 
+// 機能: 入れ物ウィンドウを領域のコントロールに合わせて作る
 BOOL CPropertyPageHost::Create(LPRECT lpRect, CWnd* pParent, UINT uCtrlID)
 {
 	ASSERT_VALID(pParent);
@@ -91,11 +95,13 @@ BOOL CPropertyPageHost::Create(LPRECT lpRect, CWnd* pParent, UINT uCtrlID)
 	return SetActivePage(0);
 }
 
+// 機能: 表示中のページの番号を返す
 int CPropertyPageHost::GetActiveIndex()
 {
 	return m_nSelIndex;
 }
 
+// 機能: 表示中のページを返す
 CPropertyPage* CPropertyPageHost::GetActivePage()
 {
 	if (m_nSelIndex < 0)
@@ -109,6 +115,7 @@ CPropertyPage* CPropertyPageHost::GetActivePage()
 	return pPage;
 }
 
+// 機能: 表示中のページのウィンドウを返す
 LRESULT CPropertyPageHost::OnGetCurrentPageHwnd(WPARAM wParam, LPARAM lParam)
 {
 	CWnd* pActive = GetActivePage();
@@ -116,6 +123,7 @@ LRESULT CPropertyPageHost::OnGetCurrentPageHwnd(WPARAM wParam, LPARAM lParam)
 	return pActive ? (LRESULT)pActive->GetSafeHwnd() : NULL;
 }
 
+// 機能: 番号でページを切り替える
 bool CPropertyPageHost::SetActivePage(int nIndex, bool bAndFocus /*= true*/)
 {
 	if (nIndex < 0 || nIndex >= m_aPages.GetSize())
@@ -181,11 +189,13 @@ bool CPropertyPageHost::SetActivePage(int nIndex, bool bAndFocus /*= true*/)
 	return true;
 }
 
+// 機能: ページを指定して切り替える
 bool CPropertyPageHost::SetActivePage(CPropertyPage* pPage, bool bAndFocus /*= true*/)
 {
 	return SetActivePage(FindPage(pPage));
 }
 
+// 機能: ページを追加する
 bool CPropertyPageHost::AddPage(CPropertyPage* pPage, const tchar_t* szTitle /*= nullptr*/, DWORD dwItemData /*= 0*/)
 {
 	if (pPage == nullptr || !pPage->IsKindOf(RUNTIME_CLASS(CPropertyPage)))
@@ -206,6 +216,7 @@ bool CPropertyPageHost::AddPage(CPropertyPage* pPage, const tchar_t* szTitle /*=
 	return true;
 }
 
+// 機能: ページの番号を返す
 int CPropertyPageHost::FindPage(CPropertyPage* pPage)
 {
 	int nPage = (int) m_aPages.GetSize();
@@ -219,6 +230,7 @@ int CPropertyPageHost::FindPage(CPropertyPage* pPage)
 	return nPage;
 }
 
+// 機能: ページのキー入力を処理する
 BOOL CPropertyPageHost::PreTranslateMessage(MSG* pMsg) 
 {
 	CWnd* pActive = GetActivePage();
@@ -238,6 +250,7 @@ BOOL CPropertyPageHost::PreTranslateMessage(MSG* pMsg)
 // unfortunately there is a bug in MFC that can cause an infinite loop
 // when the property page is hosting an OLE control so we fix
 // it by providing a replacement to the buggy code
+// 機能: MFC の無限ループ不具合を避けてダイアログメッセージを処理する
 BOOL COccManager::IsDialogMessage(CWnd* pWndDlg, LPMSG lpMsg)
 {
 	UINT uMsg = lpMsg->message;
@@ -279,6 +292,7 @@ BOOL COccManager::IsDialogMessage(CWnd* pWndDlg, LPMSG lpMsg)
 	return ::IsDialogMessage(pWndDlg->GetSafeHwnd(), lpMsg);
 }
 
+// 機能: サイズ変更に合わせてページを配置する
 void CPropertyPageHost::OnSize(UINT nType, int cx, int cy) 
 {
 	CWnd::OnSize(nType, cx, cy);
@@ -294,11 +308,13 @@ void CPropertyPageHost::OnSize(UINT nType, int cx, int cy)
 	}
 }
 
+// 機能: 背景消去を抑止する
 BOOL CPropertyPageHost::OnEraseBkgnd(CDC* pDC) 
 {
 	return TRUE;
 }
 
+// 機能: 全ページの OK 処理を行う
 void CPropertyPageHost::OnOK()
 {
 	int nPage = (int) m_aPages.GetSize();
@@ -318,6 +334,7 @@ void CPropertyPageHost::OnOK()
 /**
  * @brief Update all PropertyPages.
  */
+// 機能: 全ページの画面項目とデータを同期する
 void CPropertyPageHost::UpdatePagesData()
 {
 	int nPage = (int) m_aPages.GetSize();
@@ -333,6 +350,7 @@ void CPropertyPageHost::UpdatePagesData()
 	}
 }
 
+// 機能: 入れ物の作成時の処理を行う
 int CPropertyPageHost::OnCreate(LPCREATESTRUCT lpCreateStruct) 
 {
 	if (CWnd::OnCreate(lpCreateStruct) == -1)
@@ -349,6 +367,7 @@ int CPropertyPageHost::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
+// 機能: ページのタイトルを返す
 CString CPropertyPageHost::GetPageTitle(int nIndex)
 {
 	if (nIndex < 0 || nIndex > m_aPages.GetSize())
@@ -357,6 +376,7 @@ CString CPropertyPageHost::GetPageTitle(int nIndex)
 	return m_aPages[nIndex].sTitle;
 }
 
+// 機能: ページに付けたデータを返す
 DWORD CPropertyPageHost::GetPageItemData(int nIndex)
 {
 	if (nIndex < 0 || nIndex > m_aPages.GetSize())
@@ -365,6 +385,7 @@ DWORD CPropertyPageHost::GetPageItemData(int nIndex)
 	return m_aPages[nIndex].dwItemData;
 }
 
+// 機能: 番号からページを返す
 CPropertyPage* CPropertyPageHost::GetPage(int nIndex)
 {
 	if (nIndex < 0 || nIndex > m_aPages.GetSize())
@@ -373,6 +394,7 @@ CPropertyPage* CPropertyPageHost::GetPage(int nIndex)
 	return m_aPages[nIndex].pPage;
 }
 
+// 機能: データからページの番号を返す
 CPropertyPage* CPropertyPageHost::FindPage(DWORD dwItemData)
 {
 	int nPage = (int) m_aPages.GetSize();

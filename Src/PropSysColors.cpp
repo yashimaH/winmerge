@@ -22,6 +22,7 @@
 /** 
  * @brief Default constructor.
  */
+// 機能: システム色の設定ページを初期化する
 PropSysColors::PropSysColors(COptionsMgr *optionsMgr)
  : OptionsPanel(optionsMgr, PropSysColors::IDD)
  , m_bEnableSysColorHook(false)
@@ -29,6 +30,7 @@ PropSysColors::PropSysColors(COptionsMgr *optionsMgr)
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropSysColors::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -54,6 +56,7 @@ END_MESSAGE_MAP()
  * @brief Reads options values from storage to UI.
  * (Property sheet calls this before displaying all property pages)
  */
+// 機能: 設定から画面項目へシステム色の上書き設定を読み込む
 void PropSysColors::ReadOptions()
 {
 	m_bEnableSysColorHook = GetOptionsMgr()->GetBool(OPT_SYSCOLOR_HOOK_ENABLED) ? true : false;
@@ -67,6 +70,7 @@ void PropSysColors::ReadOptions()
  * @brief Writes options values from UI to storage.
  * (Property sheet calls this after displaying all property pages)
  */
+// 機能: 画面項目のシステム色の上書き設定を書き込む
 void PropSysColors::WriteOptions()
 {
 	for (int i = 0; i < static_cast<int>(m_cSysColors.size()); i++)
@@ -79,6 +83,7 @@ void PropSysColors::WriteOptions()
 /** 
  * @brief Let user browse common color dialog, and select a color
  */
+// 機能: 色選択ダイアログで色を選ばせる
 void PropSysColors::BrowseColor(CColorButton & colorButton)
 {
 	CMyColorDialog dialog(colorButton.GetColor());
@@ -93,6 +98,7 @@ void PropSysColors::BrowseColor(CColorButton & colorButton)
 /** 
  * @brief Called Updates controls enabled/disables state.
  */
+// 機能: 項目の有効状態を更新する
 void PropSysColors::UpdateControls()
 {
 	const bool enabled = IsDlgButtonChecked(IDC_SYSCOLOR_HOOK_ENABLED);
@@ -106,6 +112,7 @@ void PropSysColors::UpdateControls()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: システム色の一覧を用意する
 BOOL PropSysColors::OnInitDialog()
 {
 	OptionsPanel::OnInitDialog();
@@ -150,11 +157,13 @@ BOOL PropSysColors::OnInitDialog()
 	return TRUE;  // return TRUE unless you set the focus to a control
 }
 
+// 機能: システム色の上書きの有効 / 無効を切り替える
 void PropSysColors::OnBnClickedSysColorHookEnabled()
 {
 	UpdateControls();
 }
 
+// 機能: 選択したシステム色を表示する
 void PropSysColors::OnCbnSelchangeSysColorName()
 {
 	UpdateControls();
@@ -163,11 +172,13 @@ void PropSysColors::OnCbnSelchangeSysColorName()
 /** 
  * @brief User wants to change equal color
  */
+// 機能: 選択したシステム色を変更する
 void PropSysColors::OnBnClickedSysColor()
 {
 	BrowseColor(m_btnSysColor);
 }
 
+// 機能: システム色の上書きを既定値に戻す
 void PropSysColors::OnDefaults()
 {
 	for (int i = 0; i < static_cast<int>(m_cSysColors.size()); i++)

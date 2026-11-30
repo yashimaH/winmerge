@@ -36,10 +36,12 @@ END_MESSAGE_MAP ()
 ////////////////////////////////////////////////////////////////////////////////
 // Methods
 
+// 機能: 履歴付きコンボボックスを初期化する
 CMemComboBox::CMemComboBox () : m_bFirstFocus (true)
 {
 }
 
+// 機能: 履歴付きコンボボックスを破棄する
 CMemComboBox::~CMemComboBox ()
 {
 }
@@ -49,6 +51,7 @@ CMemComboBox::~CMemComboBox ()
 
 CMap < CString, const tchar_t*, CString, const tchar_t* > CMemComboBox::groups;
 
+// 機能: コンボボックスのドロップダウンの高さを設定する
 void SetComboBoxHeight(CComboBox &Control)
 {
   int      nHeight = Control.GetCount(), nMax = ::GetSystemMetrics(SM_CYSCREEN) - 48;
@@ -62,6 +65,7 @@ void SetComboBoxHeight(CComboBox &Control)
   Control.SetWindowPos(nullptr, 0, 0, rc.Width(), nHeight, SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE|SWP_NOREDRAW);
 }
 
+// 機能: ドロップダウンの幅を項目に合わせる
 void SetComboBoxWidth(CComboBox &Control, const tchar_t* lpszText = nullptr)
 {
   int          cnt = Control.GetCount();
@@ -98,6 +102,7 @@ void SetComboBoxWidth(CComboBox &Control, const tchar_t* lpszText = nullptr)
   dc.SelectObject(oldFont);
 }
 
+// 機能: 現在の内容を履歴に追加する
 void CMemComboBox::FillCurrent ()
 {
   CString strText;
@@ -105,6 +110,7 @@ void CMemComboBox::FillCurrent ()
   Fill (strText);
 }
 
+// 機能: 文字列を履歴の先頭に追加する
 void CMemComboBox::
 Fill (const tchar_t* text)
 {
@@ -135,6 +141,7 @@ Fill (const tchar_t* text)
     } 
 }
 
+// 機能: 履歴を設定から読み込む
 void CMemComboBox::
 LoadSettings ()
 {
@@ -148,6 +155,7 @@ LoadSettings ()
     }
 }
 
+// 機能: 履歴を設定に保存する
 void CMemComboBox::
 SaveSettings ()
 {
@@ -162,6 +170,7 @@ SaveSettings ()
   
 }
 
+// 機能: フォーカス取得時に履歴を表示する
 void CMemComboBox::
 OnSetfocus ()
 {

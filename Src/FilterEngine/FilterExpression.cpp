@@ -17,6 +17,7 @@ extern void Parse(void* yyp, int yymajor, YYSTYPE yyminor, FilterExpression* pCt
 extern void* ParseAlloc(void* (*mallocProc)(size_t));
 extern void ParseFree(void* yyp, void (*freeProc)(void*));
 
+// 機能: 構文解析器の値を解放する
 void YYSTYPEDestructor(YYSTYPE& yystype)
 {
 	if (yystype.nodeList)
@@ -30,10 +31,12 @@ void YYSTYPEDestructor(YYSTYPE& yystype)
 	yystype.nodeList = nullptr;
 }
 
+// 機能: 空のフィルタ式を作る
 FilterExpression::FilterExpression()
 {
 }
 
+// 機能: 式の文字列を解析してフィルタ式を作る
 FilterExpression::FilterExpression(const FilterExpression& other)
 	: optimize(other.optimize)
 	, caseSensitive(other.caseSensitive)
@@ -47,16 +50,19 @@ FilterExpression::FilterExpression(const FilterExpression& other)
 	Parse(expression);
 }
 
+// 機能: フィルタ式をコピーして作る
 FilterExpression::FilterExpression(const std::string& expression)
 {
 	Parse(expression);
 }
 
+// 機能: フィルタ式を破棄する
 FilterExpression::~FilterExpression()
 {
 	Clear();
 }
 
+// 機能: 解析結果を消去する
 void FilterExpression::Clear()
 {
 	now.reset();
@@ -66,6 +72,7 @@ void FilterExpression::Clear()
 	errorPosition = -1;
 }
 
+// 機能: 式の木を巡回する
 template <typename Func>
 void traverseExprTree(const ExprNode* node, Func&& func)
 {
@@ -103,6 +110,7 @@ void traverseExprTree(const ExprNode* node, Func&& func)
 	}
 }
 
+// 機能: 式で使うプロパティ名を集める
 static void collectPropertyNames(const ExprNode* root, std::vector<std::string>& names)
 {
 	traverseExprTree(root, [&](const ExprNode* node)
@@ -125,6 +133,7 @@ static void collectPropertyNames(const ExprNode* root, std::vector<std::string>&
 		});
 }
 
+// 機能: 式で使うプロパティ名の一覧を返す
 std::vector<std::string> FilterExpression::GetPropertyNames() const
 {
 	std::vector<std::string> names;
@@ -133,6 +142,7 @@ std::vector<std::string> FilterExpression::GetPropertyNames() const
 	return names;
 }
 
+// 機能: 現在時刻 (Today などの基準) を更新する
 void FilterExpression::UpdateTimestamp()
 {
 	now.reset(new Poco::Timestamp());
@@ -141,6 +151,7 @@ void FilterExpression::UpdateTimestamp()
 	today.reset(new Poco::Timestamp(midnight.utc().timestamp()));
 }
 
+// 機能: 構文エラーの位置を求める
 static int getErrorPosition(const FilterExpression* pCtx, const FilterLexer& lexer)
 {
 	if (pCtx->errorCode == FILTER_ERROR_UNDEFINED_IDENTIFIER)
@@ -150,6 +161,7 @@ static int getErrorPosition(const FilterExpression* pCtx, const FilterLexer& lex
 	return static_cast<int>(lexer.yycursor - pCtx->expression.c_str());
 }
 
+// 機能: 式の文字列を解析して式の木を作る
 bool FilterExpression::Parse()
 {
 	Clear();
@@ -193,6 +205,7 @@ bool FilterExpression::Parse()
 	return (errorCode == 0 && rootNode != nullptr);
 }
 
+// 機能: 指示子 (大小文字の扱いなど) を 1 つ解析する
 bool FilterExpression::ParseDirective(const std::string& directive)
 {
 	// Remove '@' prefix
@@ -259,6 +272,7 @@ bool FilterExpression::ParseDirective(const std::string& directive)
 	return false; // Unknown directive
 }
 
+// 機能: 先頭の指示子を全て解析する
 bool FilterExpression::ParseAllDirectives(const std::string& expressionStr, std::string& actualExpression)
 {
 	actualExpression = expressionStr;
@@ -319,6 +333,7 @@ bool FilterExpression::ParseAllDirectives(const std::string& expressionStr, std:
 	return true;
 }
 
+// 機能: 保持している式を解析する
 bool FilterExpression::Parse(const std::string& expressionStr)
 {
 	expression = expressionStr;
@@ -333,6 +348,7 @@ bool FilterExpression::Parse(const std::string& expressionStr)
 	return Parse();
 }
 
+// 機能: 値に真が含まれるかを判定する
 static bool ContainsTrue(const ValueType& value)
 {
 	if (const auto boolVal = std::get_if<bool>(&value))
@@ -349,6 +365,7 @@ static bool ContainsTrue(const ValueType& value)
 	return false;
 }
 
+// 機能: 比較項目に対して式を評価する
 bool FilterExpression::Evaluate(const FilterEvalContext& ectxt)
 {
 	try
@@ -376,6 +393,7 @@ bool FilterExpression::Evaluate(const FilterEvalContext& ectxt)
 	}
 }
 
+// 機能: 値を文字列の配列に変換する
 static std::vector<String> ConvertStringArray(const ValueType& value)
 {
 	std::vector<String> result;
@@ -391,6 +409,7 @@ static std::vector<String> ConvertStringArray(const ValueType& value)
 	return result;
 }
 
+// 機能: 名前変更 / 移動検出用のキーを評価する
 std::vector<String> FilterExpression::EvaluateKeys(const DIFFITEM& di)
 {
 	try
@@ -419,6 +438,7 @@ std::vector<String> FilterExpression::EvaluateKeys(const DIFFITEM& di)
 	}
 }
 
+// 機能: 値を文字列に変換する
 static std::string ConvertString(const ValueType& value)
 {
 	if (const auto strVal = std::get_if<std::string>(&value))
@@ -426,6 +446,7 @@ static std::string ConvertString(const ValueType& value)
 	return ToStringValue(value);
 }
 
+// 機能: 式で行を変換する
 std::string FilterExpression::TransformLine(const FilterEvalContext& ectxt)
 {
 	try
@@ -453,6 +474,7 @@ std::string FilterExpression::TransformLine(const FilterEvalContext& ectxt)
 	}
 }
 
+// 機能: 大小文字を区別する指示子があるかを判定する
 bool FilterExpression::HasCaseSensitiveDirective(const String& expression)
 {
 	String directives = ExtractDirectives(expression);
@@ -465,6 +487,7 @@ bool FilterExpression::HasCaseSensitiveDirective(const String& expression)
 			directives.find(_T("@casesensitive")) != String::npos);
 }
 
+// 機能: 大小文字を区別する指示子を追加する
 String FilterExpression::AddCaseSensitiveDirective(const String& expression)
 {
 	if (HasCaseSensitiveDirective(expression))
@@ -481,6 +504,7 @@ String FilterExpression::AddCaseSensitiveDirective(const String& expression)
 		return directives + _T(" @cs ") + body;
 }
 
+// 機能: 大小文字を区別する指示子を取り除く
 String FilterExpression::RemoveCaseSensitiveDirective(const String& expression)
 {
 	auto [directives, body] = SplitDirectivesAndExpr(expression);
@@ -513,6 +537,7 @@ String FilterExpression::RemoveCaseSensitiveDirective(const String& expression)
 		return directives + _T(" ") + body;
 }
 
+// 機能: 指示子の部分を分割する
 static std::vector<String> SplitDirectives(const String& expression)
 {
 	std::vector<String> directives;
@@ -556,6 +581,7 @@ static std::vector<String> SplitDirectives(const String& expression)
 	return directives;
 }
 
+// 機能: 指示子の終わりの位置を探す
 static size_t FindDirectivesEnd(const String& expression)
 {
 	String expr = strutils::trim_ws(expression);
@@ -595,6 +621,7 @@ static size_t FindDirectivesEnd(const String& expression)
 	return pos;
 }
 
+// 機能: 式から指示子を取り出す
 String FilterExpression::ExtractDirectives(const String& expression)
 {
 	String expr = strutils::trim_ws(expression);
@@ -606,6 +633,7 @@ String FilterExpression::ExtractDirectives(const String& expression)
 	return strutils::trim_ws(expr.substr(0, endPos));
 }
 
+// 機能: 式から指示子を全て取り除く
 String FilterExpression::RemoveAllDirectives(const String& expression)
 {
 	String expr = strutils::trim_ws(expression);
@@ -619,6 +647,7 @@ String FilterExpression::RemoveAllDirectives(const String& expression)
 	return pos < expr.size() ? expr.substr(pos) : _T("");
 }
 
+// 機能: 式を指示子と本体に分ける
 FilterExpression::DirectivesAndExpr FilterExpression::SplitDirectivesAndExpr(const String& expression)
 {
 	DirectivesAndExpr result;
@@ -627,6 +656,7 @@ FilterExpression::DirectivesAndExpr FilterExpression::SplitDirectivesAndExpr(con
 	return result;
 }
 
+// 機能: 指示子と本体を結合する
 String FilterExpression::MergeDirectives(const String& directives1, const String& directives2)
 {
 	String d1 = strutils::trim_ws(directives1);

@@ -58,6 +58,7 @@ END_MESSAGE_MAP()
  * - out: formatted string
  * @return Number of lines path is splitted to.
  */
+// 機能: パスを表示幅に収まるよう省略する
 static int FormatFilePathForDisplayWidth(CDC * pDC, int maxWidth, String & sFilepath)
 {
 	size_t iBegin = 0;
@@ -108,6 +109,7 @@ static int FormatFilePathForDisplayWidth(CDC * pDC, int maxWidth, String & sFile
  * @brief Constructor.
  * Set text color to black and background white by default.
  */
+// 機能: パス表示欄を初期化する
 CFilepathEdit::CFilepathEdit()
  : m_crBackGnd(RGB(255, 255, 255))
  , m_crText(RGB(0,0,0))
@@ -125,6 +127,7 @@ CFilepathEdit::CFilepathEdit()
  * @param [in] pParent Parent control of the control to subclass.
  * @return `true` if succeeded, `false` otherwise.
  */
+// 機能: エディットコントロールをサブクラス化する
 bool CFilepathEdit::SubClassEdit(UINT nID, CWnd* pParent)
 {
 	m_bActive = false;
@@ -136,6 +139,7 @@ bool CFilepathEdit::SubClassEdit(UINT nID, CWnd* pParent)
  * This function sets the text (original text) to show in the control.
  * The control may modify the text for displaying in the GUI.
  */
+// 機能: 表示する元の文字列を設定する
 void CFilepathEdit::SetOriginalText(const String& sString)
 {
 	if (m_sOriginalText.compare(sString) == 0)
@@ -146,11 +150,13 @@ void CFilepathEdit::SetOriginalText(const String& sString)
 	RefreshDisplayText();
 }
 
+// 機能: パスを返す
 String CFilepathEdit::GetPath() const
 {
 	return m_sFilepath;
 }
 
+// 機能: パスを設定する
 void CFilepathEdit::SetPath(const String& sString)
 {
 	if (m_sFilepath.compare(sString) == 0)
@@ -163,6 +169,7 @@ void CFilepathEdit::SetPath(const String& sString)
  * @brief Re-format the displayed text and update GUI.
  * This method formats the visible text from original text.
  */
+// 機能: 幅に合わせて表示文字列を作り直す
 void CFilepathEdit::RefreshDisplayText()
 {
 	String line = m_sOriginalText;
@@ -215,6 +222,7 @@ void CFilepathEdit::RefreshDisplayText()
 /**
  * @brief Updates and returns the tooltip for this edit box
  */
+// 機能: ツールチップ文字列を更新して返す
 const String& CFilepathEdit::GetUpdatedTipText(CDC * pDC, int maxWidth)
 {
 	GetOriginalText(m_sToolTipString);
@@ -227,6 +235,7 @@ const String& CFilepathEdit::GetUpdatedTipText(CDC * pDC, int maxWidth)
  *
  * @note The standard Copy function works with the (compacted) windowText 
  */
+// 機能: 元の文字列をクリップボードへコピーする
 void CFilepathEdit::CustomCopy(size_t iBegin, size_t iEnd /*=-1*/)
 {
 	if (iEnd == String::npos)
@@ -238,6 +247,7 @@ void CFilepathEdit::CustomCopy(size_t iBegin, size_t iEnd /*=-1*/)
 /**
  * @brief Format the context menu.
  */
+// 機能: 右クリックメニュー (パスのコピーなど) を表示する
 void CFilepathEdit::OnContextMenu(CWnd* pWnd, CPoint point)
 {
 	if (m_bInEditing)
@@ -296,6 +306,7 @@ void CFilepathEdit::OnContextMenu(CWnd* pWnd, CPoint point)
 	}
 }
 
+// 機能: アクティブ状態に応じた背景色を作る
 static COLORREF MakeBackColor(bool bActive, bool bInEditing)
 {
 	if (bActive)
@@ -304,6 +315,7 @@ static COLORREF MakeBackColor(bool bActive, bool bInEditing)
 		return CEColor::GetIntermediateColor(::GetSysColor(bInEditing ? COLOR_WINDOW : COLOR_INACTIVECAPTION), ::GetSysColor(COLOR_3DFACE), 0.5f);
 }
 
+// 機能: 枠を描画する
 void CFilepathEdit::OnNcPaint()
 {
 	CWindowDC dc(this);
@@ -318,12 +330,14 @@ void CFilepathEdit::OnNcPaint()
 	dc.FillSolidRect(CRect(rect.left + margin, rect.bottom - margin, rect.right, rect.bottom), m_crBackGnd);
 }
 
+// 機能: ポイント値を画面のピクセル数に変換する
 static float PointToPixel(CDC& dc, float pt)
 {
 	const int lpx = dc.GetDeviceCaps(LOGPIXELSX);
 	return pt * lpx / 72.0f;
 }
 
+// 機能: パス欄とメニューボタンを描画する
 void CFilepathEdit::OnPaint()
 {
 	__super::OnPaint();
@@ -364,6 +378,7 @@ void CFilepathEdit::OnPaint()
 	}
 }
 
+// 機能: フォーカス喪失時に表示を元に戻す
 void CFilepathEdit::OnKillFocus(CWnd* pNewWnd)
 {
 	__super::OnKillFocus(pNewWnd);
@@ -378,6 +393,7 @@ void CFilepathEdit::OnKillFocus(CWnd* pNewWnd)
 	}
 }
 
+// 機能: メニューボタンの領域を返す
 CRect CFilepathEdit::GetMenuCharRect(CDC* pDC)
 {
 	CRect rc;
@@ -387,6 +403,7 @@ CRect CFilepathEdit::GetMenuCharRect(CDC* pDC)
 	return rc;
 }
 
+// 機能: メニューボタンのクリックでメニューを表示する
 void CFilepathEdit::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	CClientDC dc(this);
@@ -402,6 +419,7 @@ void CFilepathEdit::OnLButtonDown(UINT nFlags, CPoint point)
 	}
 }
 
+// 機能: メニューボタン上のカーソル形状を設定する
 BOOL CFilepathEdit::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {
 	CPoint pt;
@@ -417,6 +435,7 @@ BOOL CFilepathEdit::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	return __super::OnSetCursor(pWnd, nHitTest, message);
 }
 
+// 機能: 選択文字列をコピーする
 void CFilepathEdit::OnEditCopy()
 {
 	int nStartChar, nEndChar;
@@ -428,26 +447,31 @@ void CFilepathEdit::OnEditCopy()
 		SetSel(nStartChar, nEndChar);
 }
 
+// 機能: 貼り付ける
 void CFilepathEdit::OnEditPaste()
 {
 	Paste();
 }
 
+// 機能: 切り取る
 void CFilepathEdit::OnEditCut()
 {
 	Cut();
 }
 
+// 機能: 編集を元に戻す
 void CFilepathEdit::OnEditUndo()
 {
 	Undo();
 }
 
+// 機能: 全選択する
 void CFilepathEdit::OnEditSelectAll()
 {
 	SetSel(0, -1);
 }
 
+// 機能: 右クリックメニューの選択を処理する
 void CFilepathEdit::OnContextMenuSelected(UINT nID)
 {
 	// Forward Recent/Clipboard commands to parent via notification
@@ -553,6 +577,7 @@ void CFilepathEdit::OnContextMenuSelected(UINT nID)
 	CustomCopy(iBegin);
 }
 
+// 機能: Enter / ESC などのキー入力を前処理する
 BOOL CFilepathEdit::PreTranslateMessage(MSG *pMsg)
 {
 	if (pMsg->message >= WM_KEYFIRST && pMsg->message <= WM_KEYLAST)
@@ -642,6 +667,7 @@ BOOL CFilepathEdit::PreTranslateMessage(MSG *pMsg)
  * for user this active look informs which editor pane is active.
  * @param [in] bActive If `true` set control look like active control.
  */
+// 機能: アクティブ / 非アクティブの見た目に切り替える
 void CFilepathEdit::SetActive(bool bActive)
 {
 	const bool bOldActive = m_bActive;
@@ -669,6 +695,7 @@ void CFilepathEdit::SetActive(bool bActive)
  * is called by framework.
  * @return Brush for background.
  */
+// 機能: 文字色と背景色を設定する
 HBRUSH CFilepathEdit::CtlColor(CDC* pDC, UINT nCtlColor) 
 {
 	UNUSED_ALWAYS(nCtlColor);
@@ -689,6 +716,7 @@ HBRUSH CFilepathEdit::CtlColor(CDC* pDC, UINT nCtlColor)
  * @brief Set control's bacground color.
  * @param [in] rgb Color to set as background color.
  */
+// 機能: 背景色を設定する
 void CFilepathEdit::SetBackColor(COLORREF rgb)
 {
 	if (m_crBackGnd == rgb)
@@ -714,6 +742,7 @@ void CFilepathEdit::SetBackColor(COLORREF rgb)
  * @brief Set control's text color.
  * @param [in] Color to set as text color.
  */
+// 機能: 文字色を設定する
 void CFilepathEdit::SetTextColor(COLORREF rgb)
 {
 	if (m_crText == rgb)
@@ -729,6 +758,7 @@ void CFilepathEdit::SetTextColor(COLORREF rgb)
 /**
  * @brief Recreate the edit control.
  */
+// 機能: エディットコントロールを作り直す
 void CFilepathEdit::RecreateEdit()
 {
 	BOOL hadFocus = (GetFocus() == this);
@@ -752,6 +782,7 @@ void CFilepathEdit::RecreateEdit()
 		SetFocus();
 }
 
+// 機能: システム色の変更を反映する
 void CFilepathEdit::OnSysColorChange()
 {
 	SetActive(GetActive());

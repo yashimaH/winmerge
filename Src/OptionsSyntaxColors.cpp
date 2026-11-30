@@ -19,6 +19,7 @@ static const tchar_t DefColorsPath[] =_T("DefaultSyntaxColors");
 
 namespace Options { namespace SyntaxColors {
 
+// 機能: 構文ハイライト色と太字設定の既定値を登録する
 void Init(COptionsMgr *pOptionsMgr, ::SyntaxColors *pSyntaxColors)
 {
 	String valuename(DefColorsPath);
@@ -62,6 +63,7 @@ void Init(COptionsMgr *pOptionsMgr, ::SyntaxColors *pSyntaxColors)
  * @brief Load color values from storage
  * @param [out] pSyntaxColors pointer to SyntaxColors
  */
+// 機能: 構文ハイライト色を設定から読み込む
 void Load(COptionsMgr *pOptionsMgr, ::SyntaxColors *pSyntaxColors)
 {
 	for (unsigned i = COLORINDEX_NONE; i < COLORINDEX_LAST; i++)
@@ -80,6 +82,7 @@ void Load(COptionsMgr *pOptionsMgr, ::SyntaxColors *pSyntaxColors)
  * @brief Save color values to storage
  * @param [in] pSyntaxColors pointer to SyntaxColors
  */
+// 機能: 構文ハイライト色を設定に保存する
 void Save(COptionsMgr *pOptionsMgr, const ::SyntaxColors *pSyntaxColors)
 {
 	String valuename(DefColorsPath);

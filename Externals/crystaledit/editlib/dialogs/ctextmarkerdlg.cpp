@@ -21,6 +21,7 @@
 // CTextMarkerDlg dialog
 
 
+// 機能: マーカーダイアログを初期化する
 CTextMarkerDlg::CTextMarkerDlg (CCrystalTextMarkers & markers, const CString& sText, findtext_flags_t dwFlags)
 : CDialog (CTextMarkerDlg::IDD, nullptr)
 , m_markers(markers)
@@ -39,6 +40,7 @@ CTextMarkerDlg::CTextMarkerDlg (CCrystalTextMarkers & markers, const CString& sT
 	}
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CTextMarkerDlg::
 DoDataExchange (CDataExchange * pDX)
 {
@@ -77,6 +79,7 @@ END_MESSAGE_MAP ()
 /////////////////////////////////////////////////////////////////////////////
 // CTextMarkerDlg message handlers
 
+// 機能: ダイアログを初期化し、マーカー一覧を表示する
 BOOL CTextMarkerDlg::OnInitDialog ()
 {
 	LangTranslateDialog(m_hWnd);
@@ -120,6 +123,7 @@ BOOL CTextMarkerDlg::OnInitDialog ()
 	return true;
 }
 
+// 機能: 選択中のマーカーの番号を返す
 int CTextMarkerDlg::GetSelectedItemIndex() const
 {
 	for (int i = 0; i < m_listMarkers.GetItemCount(); ++i)
@@ -130,6 +134,7 @@ int CTextMarkerDlg::GetSelectedItemIndex() const
 	return -1;
 }
 
+// 機能: マーカー一覧の表示を更新する
 void CTextMarkerDlg::UpdateDataListView(bool bSaveAndValidate)
 {
 	if (!bSaveAndValidate)
@@ -168,6 +173,7 @@ void CTextMarkerDlg::UpdateDataListView(bool bSaveAndValidate)
 	}
 }
 
+// 機能: 前回の検索フラグを返す
 findtext_flags_t CTextMarkerDlg::GetLastSearchFlags() const
 {
 	return
@@ -176,11 +182,13 @@ findtext_flags_t CTextMarkerDlg::GetLastSearchFlags() const
 		(m_bRegExp ? FIND_REGEXP : 0);
 }
 
+// 機能: 正規表現の指定を切り替える
 void CTextMarkerDlg::OnBnclickedEditRegExp()
 {
 	UpdateData();
 }
 
+// 機能: マーカーを追加する
 void CTextMarkerDlg::OnBnClickedEditMarkerNew()
 {
 	CString name = m_tempMarkers.MakeNewId();
@@ -196,6 +204,7 @@ void CTextMarkerDlg::OnBnClickedEditMarkerNew()
 	m_listMarkers.SetCheck(m_listMarkers.GetItemCount() - 1, 1);
 }
 
+// 機能: マーカーを削除する
 void CTextMarkerDlg::OnBnClickedEditMarkerDelete()
 {
 	int i = GetSelectedItemIndex();
@@ -210,6 +219,7 @@ void CTextMarkerDlg::OnBnClickedEditMarkerDelete()
 		m_listMarkers.SetItemState(i, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
 }
 
+// 機能: マーカーを適用する
 void CTextMarkerDlg::OnBnClickedApplyNow()
 {
 	UpdateData(TRUE);
@@ -223,12 +233,14 @@ void CTextMarkerDlg::OnBnClickedApplyNow()
 	m_markers.UpdateViews();
 }
 
+// 機能: マーカーを適用して閉じる
 void CTextMarkerDlg::OnOK()
 {
 	OnBnClickedApplyNow();
 	CDialog::OnOK();
 }
 
+// 機能: 検索文字列の変更を処理する
 void CTextMarkerDlg::OnEditchangeEditFindtext()
 {
 	int i = GetSelectedItemIndex();
@@ -239,12 +251,14 @@ void CTextMarkerDlg::OnEditchangeEditFindtext()
 	m_listMarkers.SetItemText(i, 0, sFindWhat);
 }
 
+// 機能: 一覧の選択変更前の処理を行う
 void CTextMarkerDlg::OnItemchangingEditMarkerList(NMHDR *, LRESULT *pResult)
 {
 	UpdateData(TRUE);
 	*pResult = 0;
 }
 
+// 機能: 一覧の選択変更後に項目を表示する
 void CTextMarkerDlg::OnItemchangedEditMarkerList(NMHDR *, LRESULT *pResult)
 {
 	UpdateData(FALSE);

@@ -10,6 +10,7 @@
 /**
  * @brief clear the lists of moved blocks.
  */
+// 機能: 移動ブロックの対応表を空にする
 void MovedLines::Clear()
 {
 	m_moved0.clear();
@@ -22,6 +23,7 @@ void MovedLines::Clear()
  * @param [in] line1 Linenumber in side first side.
  * @param [in] line2 Linenumber in second side.
  */
+// 機能: 移動した行の対応を追加する
 void MovedLines::Add(SIDE side1, unsigned line1,	unsigned line2)
 {
 	MovedLinesMap *list;
@@ -38,6 +40,7 @@ void MovedLines::Add(SIDE side1, unsigned line1,	unsigned line2)
  * @param [in] line Linenumber to check.
  * @param [in] side Side of the linenumber.
  */
+// 機能: 行が移動ブロックに含まれる場合、相手側の行番号を返す
 int MovedLines::LineInBlock(unsigned line, SIDE side) const
 {
 	if (side == SIDE::LEFT)
@@ -49,6 +52,7 @@ int MovedLines::LineInBlock(unsigned line, SIDE side) const
 /**
  * @brief Get right->left info for a moved line (real line number)
  */
+// 機能: 2 番目の側の行に対応する 1 番目の側の行番号を返す
 int MovedLines::FirstSideInMovedBlock(unsigned secondSideLine) const
 {
 	MovedLinesMap::const_iterator iter;
@@ -62,6 +66,7 @@ int MovedLines::FirstSideInMovedBlock(unsigned secondSideLine) const
 /**
  * @brief Get left->right info for a moved line (real line number)
  */
+// 機能: 1 番目の側の行に対応する 2 番目の側の行番号を返す
 int MovedLines::SecondSideInMovedBlock(unsigned firstSideLine) const
 {
 	MovedLinesMap::const_iterator iter;

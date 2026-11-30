@@ -511,48 +511,56 @@ static const tchar_t * s_apszCobolDirectiveList[] =
     _T ("XFD"),
   };
 
+// 機能: COBOL のキーワードかを判定する
 static bool
 IsCobolKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszCobolKeywordList, pszChars, nLength);
 }
 
+// 機能: COBOL の記憶域キーワードかを判定する
 static bool
 IsCobolStorageKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszCobolStorageKeywordList, pszChars, nLength);
 }
 
+// 機能: COBOL の定数かを判定する
 static bool
 IsCobolConstant (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszCobolConstantList, pszChars, nLength);
 }
 
+// 機能: COBOL の演算子かを判定する
 static bool
 IsCobolOperator (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszCobolOperatorList, pszChars, nLength);
 }
 
+// 機能: COBOL のディレクティブかを判定する
 static bool
 IsCobolDirective (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszCobolDirectiveList, pszChars, nLength);
 }
 
+// 機能: COBOL の語に使える文字かを判定する
 static inline bool
 IsCobolWordChar (tchar_t c)
 {
   return xisalnum (c) || c == '_';
 }
 
+// 機能: COBOL の引用符かを判定する
 static inline bool
 IsCobolQuote (tchar_t c)
 {
   return c == '"' || c == '\'';
 }
 
+// 機能: 語の区切りかを判定する
 static inline bool
 IsWord (const tchar_t *pszChars, int nLength, const tchar_t *pszWord)
 {
@@ -562,6 +570,7 @@ IsWord (const tchar_t *pszChars, int nLength, const tchar_t *pszWord)
 /**
  * @brief Prefixes of hexadecimal and boolean literals: X"..", H"..", B"..", NX"..", BX".."
  */
+// 機能: COBOL の数値リテラルの接頭辞かを判定する
 static bool
 IsCobolNumericLiteralPrefix (const tchar_t *pszChars, int nLength)
 {
@@ -573,6 +582,7 @@ IsCobolNumericLiteralPrefix (const tchar_t *pszChars, int nLength)
 /**
  * @brief Prefixes of alphanumeric literals: Z"..", N"..", G".."
  */
+// 機能: COBOL の文字列リテラルの接頭辞かを判定する
 static bool
 IsCobolStringLiteralPrefix (const tchar_t *pszChars, int nLength)
 {
@@ -584,6 +594,7 @@ IsCobolStringLiteralPrefix (const tchar_t *pszChars, int nLength)
  * @brief Return the position just after the end of a COBOL word starting at I.
  * Hyphens are part of the word only when followed by another word character (WS-NAME, END-IF).
  */
+// 機能: COBOL の語を読み飛ばす
 static int
 SkipCobolWord (const tchar_t *pszChars, int nLength, int I)
 {
@@ -612,6 +623,7 @@ SkipCobolWord (const tchar_t *pszChars, int nLength, int I)
  * A doubled quote ("" or '') inside the literal is an escaped quote.
  * An unterminated literal extends to the end of the line.
  */
+// 機能: COBOL の文字列を読み飛ばす
 static int
 SkipCobolString (const tchar_t *pszChars, int nLength, int I)
 {
@@ -629,6 +641,7 @@ SkipCobolString (const tchar_t *pszChars, int nLength, int I)
   return nLength;
 }
 
+// 機能: 空白を読み飛ばす
 static int
 SkipBlanks (const tchar_t *pszChars, int nLength, int I)
 {
@@ -637,6 +650,7 @@ SkipBlanks (const tchar_t *pszChars, int nLength, int I)
   return I;
 }
 
+// 機能: COBOL の数値リテラルかを判定する
 static bool
 IsCobolNumber (const tchar_t *pszChars, int nLength)
 {
@@ -651,6 +665,7 @@ IsCobolNumber (const tchar_t *pszChars, int nLength)
 /**
  * @brief Return true if the word starting at I (after blanks) is pszWord.
  */
+// 機能: 次の語が指定の語かを判定する
 static bool
 IsNextWord (const tchar_t *pszChars, int nLength, int I, const tchar_t *pszWord)
 {
@@ -661,6 +676,7 @@ IsNextWord (const tchar_t *pszChars, int nLength, int I, const tchar_t *pszWord)
 /**
  * @brief Return true if only blanks or a "*>" comment remain from position I.
  */
+// 機能: 行の残りが空かを判定する
 static bool
 IsRestOfLineEmpty (const tchar_t *pszChars, int nLength, int I)
 {
@@ -668,6 +684,7 @@ IsRestOfLineEmpty (const tchar_t *pszChars, int nLength, int I)
   return I >= nLength || pszChars[I] == 0 || (pszChars[I] == '*' && I + 1 < nLength && pszChars[I + 1] == '>');
 }
 
+// 機能: COBOL の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineCobol (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

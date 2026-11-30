@@ -24,6 +24,7 @@
 #define new DEBUG_NEW
 #endif
 
+// 機能: 文字コード設定ページを初期化する
 PropCodepage::PropCodepage(COptionsMgr *optionsMgr)
  : OptionsPanel(optionsMgr, PropCodepage::IDD)
 , m_nCodepageSystem(-1)
@@ -34,6 +35,7 @@ PropCodepage::PropCodepage(COptionsMgr *optionsMgr)
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropCodepage::DoDataExchange(CDataExchange* pDX)
 {
 	CPropertyPage::DoDataExchange(pDX);
@@ -62,6 +64,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Reads options values from storage to UI.
  */
+// 機能: 設定から既定の文字コードと自動判定設定を読み込む
 void PropCodepage::ReadOptions()
 {
 	m_nCodepageSystem = GetOptionsMgr()->GetInt(OPT_CP_DEFAULT_MODE);
@@ -77,6 +80,7 @@ void PropCodepage::ReadOptions()
 /** 
  * @brief Writes options values from UI to storage.
  */
+// 機能: 画面項目を設定に書き込む
 void PropCodepage::WriteOptions()
 {
 	GetOptionsMgr()->SaveOption(OPT_CP_DEFAULT_MODE, (int)m_nCodepageSystem);
@@ -85,6 +89,7 @@ void PropCodepage::WriteOptions()
 	GetOptionsMgr()->SaveOption(OPT_CP_DETECT, (m_bDetectCodepage ? 1 : 0) | (m_bDetectCodepage2 << 1) | (m_nAutodetectType << 16));
 }
 
+// 機能: 文字コードの一覧を用意する
 BOOL PropCodepage::OnInitDialog() 
 {
 	OptionsPanel::OnInitDialog();
@@ -146,6 +151,7 @@ BOOL PropCodepage::OnInitDialog()
 /**
  * @brief Sets options to defaults.
  */
+// 機能: 既定値に戻す
 void PropCodepage::OnDefaults()
 {
 	m_nCodepageSystem = GetOptionsMgr()->GetDefault<unsigned>(OPT_CP_DEFAULT_MODE);
@@ -166,31 +172,37 @@ void PropCodepage::OnDefaults()
 	UpdateData(TRUE);
 }
 
+// 機能: システムの文字コードを選ぶ
 void PropCodepage::OnCpSystem() 
 {
 	EnableDlgItem(IDC_CUSTOM_CP_NUMBER, false);
 }
 
+// 機能: 任意の文字コードを選ぶ
 void PropCodepage::OnCpCustom() 
 {
 	EnableDlgItem(IDC_CUSTOM_CP_NUMBER, true);
 }
 
+// 機能: 自動判定の有効 / 無効を切り替える
 void PropCodepage::OnDetectCodepage2() 
 {
 	EnableDlgItem(IDC_DETECT_AUTODETECTTYPE, IsDlgButtonChecked(IDC_DETECT_CODEPAGE2) == 1);
 }
 
+// 機能: 自動判定の種類の選択を処理する
 void PropCodepage::OnDetectAutodetecttype()
 {
 	m_nAutodetectType = static_cast<int>(m_comboAutodetectType.GetItemData(m_comboAutodetectType.GetCurSel()));	
 }
 
+// 機能: UI 言語の文字コードを選ぶ
 void PropCodepage::OnCpUi() 
 {
 	EnableDlgItem(IDC_CUSTOM_CP_NUMBER, false);	
 }
 
+// 機能: 文字コード名の文字列からコードページを返す
 void PropCodepage::GetEncodingCodePageFromNameString()
 {
 	int nCustomCodepageValue = tc::ttol(m_cCustomCodepageValue.c_str());
@@ -204,6 +216,7 @@ void PropCodepage::GetEncodingCodePageFromNameString()
 /**
  * @brief Called Updates controls enabled/disables state.
  */
+// 機能: 項目の有効状態を更新する
 void PropCodepage::UpdateControls()
 {
 	EnableDlgItem(IDC_CUSTOM_CP_NUMBER, IsDlgButtonChecked(IDC_CP_CUSTOM) == 1);
@@ -214,6 +227,7 @@ void PropCodepage::UpdateControls()
  * @brief Select the item specified by the codepage in the "Custom codepage" combo box.
  * @param [in] codepage The codepage of the selected item.
  */
+// 機能: 任意の文字コード一覧で指定コードページを選択する
 void PropCodepage::SetCursorSelectForCustomCodepage(int codepage)
 {
 	int itemCount = m_comboCustomCodepageValue.GetCount();
@@ -231,6 +245,7 @@ void PropCodepage::SetCursorSelectForCustomCodepage(int codepage)
  * @brief Select the item specified by the codepage in the "Auto Detect Type" combo box.
  * @param [in] codepage The codepage of the selected item.
  */
+// 機能: 自動判定の種類の一覧で指定項目を選択する
 void PropCodepage::SetCursorSelectForAutoDetectType(int codepage)
 {
 	int itemCount = m_comboAutodetectType.GetCount();

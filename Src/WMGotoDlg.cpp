@@ -65,6 +65,7 @@ private:
 /**
  * @brief Constructor.
  */
+// 機能: 移動ダイアログの実装部を初期化する
 WMGotoDlg::Impl::Impl(WMGotoDlg *p, CWnd* pParent /*= nullptr*/)
 	: CTrDialog(WMGotoDlg::Impl::IDD, pParent), m_p(p)
 {
@@ -74,6 +75,7 @@ WMGotoDlg::Impl::Impl(WMGotoDlg *p, CWnd* pParent /*= nullptr*/)
  * @brief Initialize the dialog.
  * @return Always TRUE.
  */
+// 機能: ダイアログを初期化する
 BOOL WMGotoDlg::Impl::OnInitDialog()
 {
 	__super::OnInitDialog();
@@ -89,6 +91,7 @@ BOOL WMGotoDlg::Impl::OnInitDialog()
 	return TRUE;
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void WMGotoDlg::Impl::DoDataExchange(CDataExchange* pDX)
 {
 	CTrDialog::DoDataExchange(pDX);
@@ -113,6 +116,7 @@ END_MESSAGE_MAP()
 /**
  * @brief Called when the edit string changes.
  */
+// 機能: 入力値の変更を処理する
 void WMGotoDlg::Impl::OnChangeParam()
 {
 	UpdateData(TRUE);
@@ -123,6 +127,7 @@ void WMGotoDlg::Impl::OnChangeParam()
  * @brief Called when user selects "File" or "Go to what" radio button.
  * @param [in] nID Button ID of the selected item
  */
+// 機能: 対象ファイルと移動種別 (行 / 差分) の選択を処理する
 void WMGotoDlg::Impl::OnBnClicked(UINT nID)
 {
 	bool bIsValidId = (nID >= IDC_WMGOTO_FILELEFT && nID <= IDC_WMGOTO_FILERIGHT) || (nID >= IDC_WMGOTO_TOLINE && nID <= IDC_WMGOTO_TODIFF);
@@ -140,6 +145,7 @@ void WMGotoDlg::Impl::OnBnClicked(UINT nID)
  * @brief Get upper bound of acceptable range for selected "File" and "Go to what".
  * @return Upper bound of acceptable range for selected "File" and "Go to what".
  */
+// 機能: 入力できる値の上限を返す
 int WMGotoDlg::Impl::GetRangeMax()
 {
 	bool bIsValidState = ((m_p->m_nGotoWhat >= 0 && m_p->m_nGotoWhat <= 1) && (m_p->m_nFile >= 0 && m_p->m_nFile <= 2));
@@ -153,6 +159,7 @@ int WMGotoDlg::Impl::GetRangeMax()
 /**
  * @brief Update the acceptable range.
  */
+// 機能: 入力できる範囲の表示を更新する
 void WMGotoDlg::Impl::UpdateRange()
 {
 	int nRangeMax = GetRangeMax();
@@ -162,6 +169,7 @@ void WMGotoDlg::Impl::UpdateRange()
 /**
  * @brief Update the enabled state of the "Go to" button.
  */
+// 機能: 「移動」ボタンの有効状態を更新する
 void WMGotoDlg::Impl::UpdateGoToButton()
 {
 	int nNum = 0;
@@ -183,8 +191,10 @@ void WMGotoDlg::Impl::UpdateGoToButton()
 
 
 
+// 機能: 移動ダイアログを作る
 WMGotoDlg::WMGotoDlg()
 	: m_pimpl(new WMGotoDlg::Impl(this)), m_nFile(-1), m_nGotoWhat(-1), m_nFiles(-1), m_nLastLine{-1, -1, -1}, m_nLastDiff(-1) {}
 WMGotoDlg::~WMGotoDlg() = default;
+// 機能: 移動ダイアログを表示する
 int WMGotoDlg::DoModal() { return static_cast<int>(m_pimpl->DoModal()); }
 

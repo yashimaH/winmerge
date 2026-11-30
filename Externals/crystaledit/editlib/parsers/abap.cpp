@@ -1020,6 +1020,7 @@ static const tchar_t* s_apszAbapKeywordList[] =
 	_T("ZONE")
 };
 
+// 機能: ABAP のキーワードかを判定する
 static bool
 IsAbapKeyword(const tchar_t* pszChars, int nLength)
 {
@@ -1028,6 +1029,7 @@ IsAbapKeyword(const tchar_t* pszChars, int nLength)
 
 static const tchar_t* specialAbapSymbol = _T("+*/=()|@:<>&#{}~");
 
+// 機能: ABAP の単一文字の演算子かを判定する
 static bool
 IsAbapSingleOperator(tchar_t symbol)
 {
@@ -1035,12 +1037,14 @@ IsAbapSingleOperator(tchar_t symbol)
 }
 
 static const tchar_t* whiteSpaces = _T(" \f\n\r\t\v");
+// 機能: ASCII の空白文字かを判定する
 static bool
 IsAsciiWhiteSpace(tchar_t ch)
 {
    return tc::tcschr(whiteSpaces, ch) != nullptr;
 }
 
+// 機能: 数値リテラルかを判定する
 static bool IsNumber(const tchar_t* pszChars, int nLength)
 {
 	bool result = true;
@@ -1051,6 +1055,7 @@ static bool IsNumber(const tchar_t* pszChars, int nLength)
 	return result;
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I)
 {
@@ -1064,6 +1069,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
 	}
 }
 
+// 機能: ABAP の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineAbap(unsigned dwCookie, const tchar_t* pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

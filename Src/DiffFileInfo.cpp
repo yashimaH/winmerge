@@ -12,6 +12,7 @@
 /**
  * @brief Clears FileInfo data.
  */
+// 機能: ファイル情報を消去する
 void DiffFileInfo::ClearPartial()
 {
 	DirItem::ClearPartial();

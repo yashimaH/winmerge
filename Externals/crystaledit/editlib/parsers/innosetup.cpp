@@ -263,18 +263,21 @@ static const tchar_t * s_apszUser1KeywordList[] =
     _T ("waituntilidle"),
   };
 
+// 機能: Inno Setup のキーワードかを判定する
 static bool
 IsInnoSetupKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszInnoSetupKeywordList, pszChars, nLength);
 }
 
+// 機能: Inno Setup のユーザー定義キーワード 1 (組み込み関数など) かを判定する
 static bool
 IsUser1Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszUser1KeywordList, pszChars, nLength);
 }
 
+// 機能: 行がセクション見出しかを判定する
 static bool
 IsLineSection(const tchar_t *pszChars, int nLength, bool& bCodeSection)
 {
@@ -297,6 +300,7 @@ IsLineSection(const tchar_t *pszChars, int nLength, bool& bCodeSection)
   return true;
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I)
 {
@@ -334,6 +338,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: Inno Setup の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineInnoSetup (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

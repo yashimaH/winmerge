@@ -18,12 +18,14 @@ IMPLEMENT_DYNAMIC(CLocationBar, TViewBarBase);
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
+// 機能: ロケーションペインのドッキングバーを初期化する
 CLocationBar::CLocationBar()
 : m_hwndFrame(nullptr)
 {
 }
 
 
+// 機能: ドッキングバーを破棄する
 CLocationBar::~CLocationBar()
 {
 }
@@ -47,6 +49,7 @@ END_MESSAGE_MAP()
 * @note The control are created in the parent frame CMergeEditFrame
 *
 */
+// 機能: ドッキングバーを作る
 BOOL CLocationBar::Create(
 	CWnd* pParentWnd,
 	LPCTSTR lpszWindowName,
@@ -62,6 +65,7 @@ BOOL CLocationBar::Create(
 
 
 ///	Create the frame window associated with the view bar.
+// 機能: ロケーションビューを作る
 int CLocationBar::OnCreate(LPCREATESTRUCT lpCreateStruct) 
 {
 	if (TViewBarBase::OnCreate(lpCreateStruct) == -1)
@@ -76,6 +80,7 @@ int CLocationBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
 * there are too much troubles if we get reparented to some minidockbar 
 *
 */
+// 機能: バーが浮動しないようにドラッグを制限する
 void CLocationBar::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	TViewBarBase::OnLButtonDown(nFlags, point);
@@ -86,6 +91,7 @@ void CLocationBar::OnLButtonDown(UINT nFlags, CPoint point)
 	}
 }
 
+// 機能: サイズ変更に合わせてビューを広げる
 void CLocationBar::OnSize(UINT nType, int cx, int cy) 
 {
 	TViewBarBase::OnSize(nType, cx, cy);
@@ -96,6 +102,7 @@ void CLocationBar::OnSize(UINT nType, int cx, int cy)
  *
  * After bar is closed parent frame saves bar states.
  */
+// 機能: バーが閉じられたことをフレームに通知する
 void CLocationBar::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 {
 	TViewBarBase::OnWindowPosChanged(lpwndpos);
@@ -111,6 +118,7 @@ void CLocationBar::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 /** 
  * @brief Stores HWND of frame window (CMergeEditFrame).
  */
+// 機能: 親フレームのウィンドウハンドルを保持する
 void CLocationBar::SetFrameHwnd(HWND hwndFrame)
 {
 	m_hwndFrame = hwndFrame;
@@ -118,6 +126,7 @@ void CLocationBar::SetFrameHwnd(HWND hwndFrame)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CLocationBar::UpdateResources()
 {
 	String sCaption = _("Location Pane");

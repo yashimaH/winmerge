@@ -18,6 +18,7 @@
 
 using std::vector;
 
+// 機能: デバッグ用に行対応表が全て設定済みかを検査する
 static void
 ValidateDiffMap(const DiffMap& diffmap)
 {
@@ -25,6 +26,7 @@ ValidateDiffMap(const DiffMap& diffmap)
 		assert(line != DiffMap::BAD_MAP_ENTRY);
 }
 
+// 機能: デバッグ用に仮想行と実行の対応表を検査する
 template <int npanes>
 static void
 ValidateVirtualLineToRealLineMap(
@@ -47,6 +49,7 @@ ValidateVirtualLineToRealLineMap(
 		assert(line[pane] == nlines[pane]);
 }
 
+// 機能: デバッグ用に仮想行と実行の対応表を出力する
 template <int npanes>
 static void 
 PrintVirtualLineToRealLineMap(
@@ -67,6 +70,7 @@ PrintVirtualLineToRealLineMap(
 }
 
 #ifdef _DEBUG
+// 機能: デバッグ用に行内差分リストを出力する
 static void
 PrintWordDiffList(int nPanes, const std::vector<WordDiff>& worddiffs)
 {
@@ -88,6 +92,7 @@ PrintWordDiffList(int nPanes, const std::vector<WordDiff>& worddiffs)
 /**
  * @brief Create map from virtual line to real line.
  */
+// 機能: 2 方向の行対応表から仮想行 (表示行) と実行の対応表を作る
 static std::vector<std::array<int, 2>>
 CreateVirtualLineToRealLineMap(
 	const DiffMap& diffmap, int nlines0, int nlines1)
@@ -121,6 +126,7 @@ CreateVirtualLineToRealLineMap(
 /**
  * @brief Create map from virtual line to real line. (3-way)
  */
+// 機能: 3 方向の行対応表から仮想行 (表示行) と実行の対応表を作る
 static std::vector<std::array<int, 3>>
 CreateVirtualLineToRealLineMap3way(
 	const DiffMap& diffmap01, const DiffMap& diffmap12, const DiffMap& diffmap20,
@@ -240,6 +246,7 @@ CreateVirtualLineToRealLineMap3way(
 	return vlines;
 }
 
+// 機能: 3 方向比較で分割した差分ブロックの種別 (どの側が異なるか) を求める
 OP_TYPE CMergeDoc::ComputeOpType3way(
 	const std::vector<std::array<int, 3>>& vlines, size_t index,
 	const DIFFRANGE& diffrange, const DIFFOPTIONS& diffOptions)
@@ -330,6 +337,7 @@ OP_TYPE CMergeDoc::ComputeOpType3way(
 /**
  * @brief Divide diff blocks to align similar lines in diff blocks.
  */
+// 機能: 差分ブロック内の似た行どうしを対応付けてブロックを分割する
 void CMergeDoc::AdjustDiffBlocks()
 {
 	int nDiff;
@@ -443,6 +451,7 @@ void CMergeDoc::AdjustDiffBlocks()
 /**
  * @brief Divide diff blocks to align similar lines in diff blocks. (3-way)
  */
+// 機能: 3 方向比較で差分ブロック内の似た行どうしを対応付けてブロックを分割する
 void CMergeDoc::AdjustDiffBlocks3way()
 {
 	int nDiff;
@@ -685,6 +694,7 @@ void CMergeDoc::AdjustDiffBlocks3way()
  * The cost of making them equal is the measure of their dissimilarity
  * which is their Levenshtein distance.
  */
+// 機能: 2 行の非類似度 (レーベンシュタイン距離ベース) を求める
 int CMergeDoc::GetMatchCost(const DIFFRANGE& dr, int i0, int i1, int line0, int line1, const std::vector<WordDiff>& worddiffs)
 {
 	int matchlen = 0;
@@ -738,6 +748,7 @@ int CMergeDoc::GetMatchCost(const DIFFRANGE& dr, int i0, int i1, int line0, int 
  * Find best match, and use that to split problem into two parts (above & below match)
  * and call ourselves recursively to solve each smaller problem
  */
+// 機能: 差分ブロック内で左右の行を動的計画法で最適に対応付ける
 void CMergeDoc::AdjustDiffBlock(DiffMap & diffMap, const DIFFRANGE & diffrange, const std::vector<WordDiff>& worddiffs, int i0, int i1, int lo0, int hi0, int lo1, int hi1)
 {
 	// Map & lo & hi numbers are all relative to this block

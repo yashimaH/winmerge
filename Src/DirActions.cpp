@@ -32,6 +32,7 @@ static void ThrowConfirmationNeededException(const CDiffContext& ctxt, const Str
 		int origin, int destination, size_t count,
 		const String& src, const String& dest, bool destIsSide);
 
+// 機能: フォルダ内容が変わったことを示す例外を作る
 ContentsChangedException::ContentsChangedException(const String& failpath)
 	: m_msg(strutils::format_string1(
 	        _("Operation aborted!\n\nFolder contents changed, path\n%1\nnot found.\n\nRefresh the compare."),
@@ -39,6 +40,7 @@ ContentsChangedException::ContentsChangedException(const String& failpath)
 {
 }
 
+// 機能: ファイル操作の失敗を示す例外を作る
 FileOperationException::FileOperationException(const String& msg)
 	: m_msg(msg)
 {
@@ -57,6 +59,7 @@ FileOperationException::FileOperationException(const String& msg)
  * @param [in] destIsSide Is destination path either of compare sides?
  * @return true if copy should proceed, false if aborted.
  */
+// 機能: コピーの確認が必要なことを例外で通知する
 static void ThrowConfirmCopy(const CDiffContext& ctxt, int origin, int destination, size_t count,
 		const String& src, const String& dest, bool destIsSide)
 {
@@ -81,6 +84,7 @@ static void ThrowConfirmCopy(const CDiffContext& ctxt, int origin, int destinati
  * @param [in] destIsSide Is destination path either of compare sides?
  * @return true if copy should proceed, false if aborted.
  */
+// 機能: 移動の確認が必要なことを例外で通知する
 static void ThrowConfirmMove(const CDiffContext& ctxt, int origin, int destination, size_t count,
 		const String& src, const String& dest, bool destIsSide)
 {
@@ -104,6 +108,7 @@ static void ThrowConfirmMove(const CDiffContext& ctxt, int origin, int destinati
  * @param [in] destIsSide Is destination path either of compare sides?
  * @return true if copy should proceed, false if aborted.
  */
+// 機能: コピー / 移動の確認ダイアログ用の例外を投げる
 static void ThrowConfirmationNeededException(const CDiffContext& ctxt, const String &caption, const String &question,
 		int origin, int destination, size_t count,
 		const String& src, const String& dest, bool destIsSide)
@@ -156,6 +161,7 @@ static void ThrowConfirmationNeededException(const CDiffContext& ctxt, const Str
 /**
  * @brief Add a DIFFITEM to the list of items to be compressed.
  */
+// 機能: 項目を圧縮対象の一覧に追加する
 void AddZipItem(const CDiffContext& ctxt, const DIFFITEM& di, int index, bool bDiffsOnly, std::vector<CompressibleItem>& items)
 {
 	if (di.diffcode.diffcode == 0)
@@ -204,6 +210,7 @@ void AddZipItem(const CDiffContext& ctxt, const DIFFITEM& di, int index, bool bD
 /**
  * @brief Add a DIFFITEM to the list of items to be included in a patch.
  */
+// 機能: 項目をパッチ作成対象の一覧に追加する
 void AddPatchItem(const CDiffContext& ctxt, const DIFFITEM& di, bool bDiffsOnly, std::vector<PatchItem>& items)
 {
 	if (di.diffcode.diffcode == 0)
@@ -251,6 +258,7 @@ void AddPatchItem(const CDiffContext& ctxt, const DIFFITEM& di, bool bDiffsOnly,
  * @brief Confirm actions with user as appropriate
  * (type, whether single or multiple).
  */
+// 機能: 操作内容 (コピー / 移動 / 削除) をユーザーに確認する
 void ConfirmActionList(const CDiffContext& ctxt, const FileActionScript & actionList)
 {
 	// TODO: We need better confirmation for file actions.
@@ -337,6 +345,7 @@ void ConfirmActionList(const CDiffContext& ctxt, const FileActionScript & action
  * @param [in] ctxt Compare context: contains difflist, encoding info etc.
  * @param [in,out] di Item to update the results.
  */
+// 機能: ファイル操作後に比較項目の状態を更新する
 UPDATEITEM_TYPE UpdateDiffAfterOperation(const FileActionItem & act, CDiffContext& ctxt, DIFFITEM &di)
 {
 	bool bUpdateSrc  = false;
@@ -395,6 +404,7 @@ UPDATEITEM_TYPE UpdateDiffAfterOperation(const FileActionItem & act, CDiffContex
  * @note Filenames must be same, if they differ `nullptr` is returned.
  * @note This version uses hierarchical search for better performance.
  */
+// 機能: 各側のパスから比較項目を探す
 DIFFITEM* FindItemFromPaths(const CDiffContext& ctxt, const PathContext& paths)
 {
 	const int nDirs = paths.GetSize();
@@ -518,6 +528,7 @@ DIFFITEM* FindItemFromPaths(const CDiffContext& ctxt, const PathContext& paths)
 	return nullptr;
 }
 
+// 機能: 項目を指定側へコピーできるかを判定する
 bool IsItemCopyable(const DIFFITEM &di, int index, bool copyOnlyDiffItems)
 {
 	if (copyOnlyDiffItems)
@@ -536,6 +547,7 @@ bool IsItemCopyable(const DIFFITEM &di, int index, bool copyOnlyDiffItems)
 }
 
 /// is it possible to move item to left ?
+// 機能: 項目を指定側へ移動できるかを判定する
 bool IsItemMovable(const DIFFITEM &di, int index)
 {
 	// don't let them mess with error items
@@ -547,6 +559,7 @@ bool IsItemMovable(const DIFFITEM &di, int index)
 }
 
 /// is it possible to delete item ?
+// 機能: 項目を指定側で削除できるかを判定する
 bool IsItemDeletable(const DIFFITEM &di, int index)
 {
 	// don't let them mess with error items
@@ -558,6 +571,7 @@ bool IsItemDeletable(const DIFFITEM &di, int index)
 }
 
 /// is it possible to delete both items ?
+// 機能: 項目を全ての側で削除できるかを判定する
 bool IsItemDeletableOnBoth(const CDiffContext& ctxt, const DIFFITEM &di)
 {
 	// don't let them mess with error items
@@ -571,6 +585,7 @@ bool IsItemDeletableOnBoth(const CDiffContext& ctxt, const DIFFITEM &di)
 }
 
 /// is it possible to compare these two items?
+// 機能: 2 項目を比較として開けるかを判定する
 bool AreItemsOpenable(const CDiffContext& ctxt, SELECTIONTYPE selectionType, const DIFFITEM &di1, const DIFFITEM &di2, bool openableForDir /*= true*/)
 {
 	String sLeftBasePath = ctxt.GetPath(0);
@@ -622,6 +637,7 @@ bool AreItemsOpenable(const CDiffContext& ctxt, SELECTIONTYPE selectionType, con
 	return false;
 }
 /// is it possible to compare these three items?
+// 機能: 3 項目を比較として開けるかを判定する
 bool AreItemsOpenable(const CDiffContext& ctxt, const DIFFITEM &di1, const DIFFITEM &di2, const DIFFITEM &di3, bool openableForDir /*= true*/)
 {
 	if (ctxt.GetCompareDirs() < 3)
@@ -660,6 +676,7 @@ bool AreItemsOpenable(const CDiffContext& ctxt, const DIFFITEM &di1, const DIFFI
 }
 
 /// is it possible to open item ?
+// 機能: 項目を指定側で開けるかを判定する
 bool IsItemOpenableOn(const DIFFITEM &di, int index)
 {
 	if (di.diffcode.diffcode == 0) return false;
@@ -672,6 +689,7 @@ bool IsItemOpenableOn(const DIFFITEM &di, int index)
 }
 
 /// is it possible to open left ... item ?
+// 機能: 項目をアプリを選んで開けるかを判定する
 bool IsItemOpenableOnWith(const DIFFITEM &di, int index)
 {
 	return (di.diffcode.diffcode != 0 && !di.diffcode.isDirectory() && IsItemOpenableOn(di, index));
@@ -683,12 +701,14 @@ bool IsItemOpenableOnWith(const DIFFITEM &di, int index)
  * @param [in] index Index of the item whose parent folder to be opened.
  * @return True if it is possible to open the parent folder.
  */
+// 機能: 親フォルダを開けるかを判定する
 bool IsParentFolderOpenable(const DIFFITEM& di, int index)
 {
 	return (di.diffcode.diffcode != 0 && di.diffcode.exists(index));
 }
 
 /// is it possible to copy to... left item?
+// 機能: 項目を任意の場所へコピーできるかを判定する
 bool IsItemCopyableToOn(const DIFFITEM &di, int index)
 {
 	// impossible if only on right
@@ -699,6 +719,7 @@ bool IsItemCopyableToOn(const DIFFITEM &di, int index)
 }
 
 // When navigating differences, do we stop at this one ?
+// 機能: 差分の移動で止まる項目かを判定する
 bool IsItemNavigableDiff(const CDiffContext& ctxt, const DIFFITEM &di)
 {
 	// Not a valid diffitem, one of special items (e.g "..")
@@ -711,6 +732,7 @@ bool IsItemNavigableDiff(const CDiffContext& ctxt, const DIFFITEM &di)
 	return true;
 }
 
+// 機能: 項目が全ての側に存在するかを判定する
 bool IsItemExistAll(const CDiffContext& ctxt, const DIFFITEM &di)
 {
 	// Not a valid diffitem, one of special items (e.g "..")
@@ -732,6 +754,7 @@ bool IsItemExistAll(const CDiffContext& ctxt, const DIFFITEM &di)
  * @return true if item should be shown, false if not.
  * @sa CDirDoc::Redisplay()
  */
+// 機能: 表示設定 (同一 / 差分 / 片側のみなど) に従って項目を表示するかを判定する
 bool IsShowable(const CDiffContext& ctxt, const DIFFITEM &di, const DirViewFilterSettings& filter)
 {
 	if (di.customFlags & ViewCustomFlags::HIDDEN)
@@ -961,6 +984,7 @@ bool IsShowable(const CDiffContext& ctxt, const DIFFITEM &di, const DirViewFilte
  * @param [in] openableForDir Are items openable if the items are directories?
  * return false if there was error or item was completely processed.
  */
+// 機能: 選択した 1 項目から開く対象のパスを決める
 bool GetOpenOneItem(const CDiffContext& ctxt, DIFFITEM *pos1, const DIFFITEM *pdi[3],
 		PathContext & paths, int & sel1, bool & isdir, int nPane[3], FileTextEncoding encoding[3], String& errmsg, bool openableForDir /*= true*/)
 {
@@ -1014,6 +1038,7 @@ bool GetOpenOneItem(const CDiffContext& ctxt, DIFFITEM *pos1, const DIFFITEM *pd
  * @param [in] openableForDir Are items openable if the items are directories?
  * return false if there was error or item was completely processed.
  */
+// 機能: 選択した 2 項目から開く対象のパスを決める
 bool GetOpenTwoItems(const CDiffContext& ctxt, SELECTIONTYPE selectionType, DIFFITEM *pos1, DIFFITEM *pos2, const DIFFITEM *pdi[3],
 		PathContext & paths, int & sel1, int & sel2, bool & isDir, int nPane[3], FileTextEncoding encoding[3], String& errmsg, bool openableForDir /*= true*/)
 {
@@ -1091,6 +1116,7 @@ bool GetOpenTwoItems(const CDiffContext& ctxt, SELECTIONTYPE selectionType, DIFF
  * @param [in] openableForDir Are items openable if the items are directories?
  * return false if there was error or item was completely processed.
  */
+// 機能: 選択した 3 項目から開く対象のパスを決める
 bool GetOpenThreeItems(const CDiffContext& ctxt, DIFFITEM *pos1, DIFFITEM *pos2, DIFFITEM *pos3, const DIFFITEM *pdi[3],
 	PathContext & paths, int & sel1, int & sel2, int & sel3, bool & isDir, int nPane[3], FileTextEncoding encoding[3], String& errmsg, bool openableForDir /*= true*/)
 {
@@ -1185,6 +1211,7 @@ bool GetOpenThreeItems(const CDiffContext& ctxt, DIFFITEM *pos1, DIFFITEM *pos2,
  * @brief Get the file names on both sides for specified item.
  * @note Return empty strings if item is special item.
  */
+// 機能: 項目の各側のファイル名を返す
 void GetItemFileNames(const CDiffContext& ctxt, const DIFFITEM &di, String& strLeft, String& strRight)
 {
 	const String leftrelpath = paths::ConcatPath(di.diffFileInfo[0].path, di.diffFileInfo[0].filename);
@@ -1195,11 +1222,13 @@ void GetItemFileNames(const CDiffContext& ctxt, const DIFFITEM &di, String& strL
 	strRight = paths::ConcatPath(rightpath, rightrelpath);
 }
 
+// 機能: 項目の指定側のファイル名を返す
 String GetItemFileName(const CDiffContext& ctxt, const DIFFITEM &di, int index)
 {
 	return paths::ConcatPath(ctxt.GetPath(index), paths::ConcatPath(di.diffFileInfo[index].path, di.diffFileInfo[index].filename));
 }
 
+// 機能: 項目の全ての側のファイル名を返す
 PathContext GetItemFileNames(const CDiffContext& ctxt, const DIFFITEM &di)
 {
 	PathContext paths;
@@ -1215,6 +1244,7 @@ PathContext GetItemFileNames(const CDiffContext& ctxt, const DIFFITEM &di)
 /**
  * @brief Return image index appropriate for this row
  */
+// 機能: 項目の比較結果に対応するアイコン番号を返す
 int GetColImage(const DIFFITEM &di)
 {
 	// Must return an image index into image list created above in OnInitDialog
@@ -1282,6 +1312,7 @@ int GetColImage(const DIFFITEM &di)
  * @note This does not update UI - ReloadItemStatus() does
  * @sa CDirDoc::ReloadItemStatus()
  */
+// 機能: 項目のある側の状態とプロパティを別の側へ写す
 void CopyDiffSideAndProperties(CDiffContext& ctxt, DIFFITEM& di, int src, int dst, int action)
 {
 	if (IsItemCopyable(di, src, action == FileActionItem::UI_COPY_DIFFITEMS))
@@ -1307,6 +1338,7 @@ void CopyDiffSideAndProperties(CDiffContext& ctxt, DIFFITEM& di, int src, int ds
  * @note This does not update UI - ReloadItemStatus() does
  * @sa CDirDoc::ReloadItemStatus()
  */
+// 機能: 項目の指定側を存在しない状態にする
 void UnsetDiffSide(const CDiffContext& ctxt, DIFFITEM& di, int index)
 {
 	di.diffcode.diffcode &= ~(DIFFCODE::FIRST << index);
@@ -1334,6 +1366,7 @@ void UnsetDiffSide(const CDiffContext& ctxt, DIFFITEM& di, int index)
  * @note This does not update UI - ReloadItemStatus() does
  * @sa CDirDoc::ReloadItemStatus()
  */
+// 機能: 項目の比較結果を設定する
 void SetDiffCompare(DIFFITEM& di, unsigned diffcode)
 {
 	SetDiffStatus(di, diffcode, DIFFCODE::COMPAREFLAGS);
@@ -1345,6 +1378,7 @@ void SetDiffCompare(DIFFITEM& di, unsigned diffcode)
  * @param mask Defines allowed set of flags to change
  * @param idx Item's index to list in UI
  */
+// 機能: 項目の状態を設定する
 void SetDiffStatus(DIFFITEM& di, unsigned  diffcode, unsigned mask)
 {
 	// TODO: Why is the update broken into these pieces ?
@@ -1363,6 +1397,7 @@ void SetDiffStatus(DIFFITEM& di, unsigned  diffcode, unsigned mask)
 	// update DIFFITEM time (and other disk info), and tell views
 }
 
+// 機能: 項目の状態をディスクから更新する
 void UpdateStatusFromDisk(CDiffContext& ctxt, DIFFITEM& di, int index)
 {
 	ctxt.UpdateStatusFromDisk(&di, index);
@@ -1379,6 +1414,7 @@ void UpdateStatusFromDisk(CDiffContext& ctxt, DIFFITEM& di, int index)
  * @param [in] bRecursive `true` if tree mode is on
  * @return number of diff items
  */
+// 機能: 同期後に比較結果を再帰的に更新する
 int UpdateCompareFlagsAfterSync(DIFFITEM& di, bool bRecursive)
 {
 	// Do not update compare flags for filtered items.
@@ -1432,6 +1468,7 @@ int UpdateCompareFlagsAfterSync(DIFFITEM& di, bool bRecursive)
  * @param[in] nDirs Number of directories to compare.
  * @param[in,out] di Item to update the path.
  */
+// 機能: 比較項目のパスを再帰的に更新する
 void UpdatePaths(int nDirs, DIFFITEM& di)
 {
 	assert(nDirs == 2 || nDirs == 3);
@@ -1447,6 +1484,7 @@ void UpdatePaths(int nDirs, DIFFITEM& di)
 	}
 }
 
+// 機能: 項目の差分数を設定する
 void SetDiffCounts(DIFFITEM& di, unsigned diffs, unsigned ignored)
 {
 	di.nidiffs = ignored; // see StoreDiffResult() in DirScan.cpp
@@ -1459,6 +1497,7 @@ void SetDiffCounts(DIFFITEM& di, unsigned diffs, unsigned ignored)
  * @param [in] flag Flag value to set.
  * @param [in] mask Mask for possible flag values.
  */
+// 機能: 項目の表示フラグを設定する
 void SetItemViewFlag(DIFFITEM& di, unsigned flag, unsigned mask)
 {
 	unsigned curFlags = di.customFlags;
@@ -1472,6 +1511,7 @@ void SetItemViewFlag(DIFFITEM& di, unsigned flag, unsigned mask)
  * @param [in] flag Flag value to set.
  * @param [in] mask Mask for possible flag values.
  */
+// 機能: 全項目の表示フラグを設定する
 void SetItemViewFlag(CDiffContext& ctxt, unsigned flag, unsigned mask)
 {
 	DIFFITEM *pos = ctxt.GetFirstDiffPosition();
@@ -1490,6 +1530,7 @@ void SetItemViewFlag(CDiffContext& ctxt, unsigned flag, unsigned mask)
  * @brief Mark selected items as needing for rescan.
  * @return Count of items to rescan.
  */
+// 機能: 選択項目を再比較対象にする
 void MarkForRescan(DIFFITEM &di)
 {
 	SetDiffStatus(di, 0, DIFFCODE::TEXTFLAGS | DIFFCODE::SIDEFLAGS | DIFFCODE::COMPAREFLAGS);
@@ -1499,6 +1540,7 @@ void MarkForRescan(DIFFITEM &di)
 /**
  * @brief Return string such as "15 of 30 Files Affected" or "30 Files Affected"
  */
+// 機能: 「30 個中 15 個のファイル」のような文字列を作る
 String FormatFilesAffectedString(int nFilesAffected, int nFilesTotal)
 {
 	if (nFilesAffected == nFilesTotal)
@@ -1507,6 +1549,7 @@ String FormatFilesAffectedString(int nFilesAffected, int nFilesTotal)
 		return strutils::format_string2(_("(%1 of %2 Files Affected)"), NumToStr(nFilesAffected), NumToStr(nFilesTotal));
 }
 
+// 機能: メニュー項目に対象数を付けた文字列を作る
 String FormatMenuItemString(const String& fmt1, const String& fmt2, int count, int total)
 {
 	if (count == total)
@@ -1515,6 +1558,7 @@ String FormatMenuItemString(const String& fmt1, const String& fmt2, int count, i
 		return strutils::format_string2(fmt2, NumToStr(count), NumToStr(total));
 }
 
+// 機能: 操作種別に応じたメニュー項目の文字列を作る
 String FormatMenuItemString(SIDE_TYPE src, SIDE_TYPE dst, int count, int total)
 {
 	String fmt1, fmt2;
@@ -1551,6 +1595,7 @@ String FormatMenuItemString(SIDE_TYPE src, SIDE_TYPE dst, int count, int total)
 	return FormatMenuItemString(fmt1, fmt2, count, total);
 }
 
+// 機能: 側を指定したメニュー項目の文字列を作る
 String FormatMenuItemString(SIDE_TYPE src, int count, int total)
 {
 	String fmt1, fmt2;
@@ -1572,6 +1617,7 @@ String FormatMenuItemString(SIDE_TYPE src, int count, int total)
 	return FormatMenuItemString(fmt1, fmt2, count, total);
 }
 
+// 機能: 全ての側を対象にするメニュー項目の文字列を作る
 String FormatMenuItemStringAll(int nDirs, int count, int total)
 {
 	if (nDirs < 3)
@@ -1580,6 +1626,7 @@ String FormatMenuItemStringAll(int nDirs, int count, int total)
 		return FormatMenuItemString(_("All (%1)"), _("All (%1 of %2)"), count, total);
 }
 
+// 機能: コピー先を指定するメニュー項目の文字列を作る
 String FormatMenuItemStringTo(SIDE_TYPE src, int count, int total)
 {
 	String fmt1, fmt2;
@@ -1601,6 +1648,7 @@ String FormatMenuItemStringTo(SIDE_TYPE src, int count, int total)
 	return FormatMenuItemString(fmt1, fmt2, count, total);
 }
 
+// 機能: 全ての側からコピーするメニュー項目の文字列を作る
 String FormatMenuItemStringAllTo(int nDirs, int count, int total)
 {
 	if (nDirs < 3)
@@ -1609,6 +1657,7 @@ String FormatMenuItemStringAllTo(int nDirs, int count, int total)
 		return FormatMenuItemString(_("All to... (%1)"), _("All to... (%1 of %2)"), count, total);
 }
 
+// 機能: 差分のある項目をコピーするメニュー項目の文字列を作る
 String FormatMenuItemStringDifferencesTo(int count, int total)
 {
 	return FormatMenuItemString(_("Differences to... (%1)"), _("Differences to... (%1 of %2)"), count, total);
@@ -1622,6 +1671,7 @@ String FormatMenuItemStringDifferencesTo(int count, int total)
  *
  * @return true if file was renamed successfully.
  */
+// 機能: 同じフォルダ内でファイル名を変更する
 bool RenameOnSameDir(const String& szOldFileName, const String& szNewFileName)
 {
 	bool bSuccess = false;
@@ -1653,11 +1703,13 @@ bool RenameOnSameDir(const String& szOldFileName, const String& szNewFileName)
  * Converts number to string, with commas between digits in
  * locale-appropriate manner.
 */
+// 機能: 数値を桁区切り付き文字列にする
 String NumToStr(int n)
 {
 	return locality::NumToLocaleStr(n);
 }
 
+// 機能: サブフォルダを展開する
 void ExpandSubdirs(CDiffContext& ctxt, DIFFITEM& dip)
 {
 	dip.customFlags |= ViewCustomFlags::EXPANDED;
@@ -1672,6 +1724,7 @@ void ExpandSubdirs(CDiffContext& ctxt, DIFFITEM& dip)
 	}
 }
 
+// 機能: 全サブフォルダを展開する
 void ExpandAllSubdirs(CDiffContext& ctxt)
 {
 	DIFFITEM *diffpos = ctxt.GetFirstDiffPosition();
@@ -1683,6 +1736,7 @@ void ExpandAllSubdirs(CDiffContext& ctxt)
 	}
 }
 
+// 機能: 差分のあるサブフォルダを展開する
 void ExpandDifferentSubdirs(CDiffContext& ctxt)
 {
 	DIFFITEM *diffpos = ctxt.GetFirstDiffPosition();
@@ -1694,6 +1748,7 @@ void ExpandDifferentSubdirs(CDiffContext& ctxt)
 	}
 }
 
+// 機能: 同一のサブフォルダを展開する
 void ExpandIdenticalSubdirs(CDiffContext& ctxt)
 {
 	DIFFITEM *diffpos = ctxt.GetFirstDiffPosition();
@@ -1705,6 +1760,7 @@ void ExpandIdenticalSubdirs(CDiffContext& ctxt)
 	}
 }
 
+// 機能: 全サブフォルダを折りたたむ
 void CollapseAllSubdirs(CDiffContext& ctxt)
 {
 	DIFFITEM *diffpos = ctxt.GetFirstDiffPosition();
@@ -1715,6 +1771,7 @@ void CollapseAllSubdirs(CDiffContext& ctxt)
 	}
 }
 
+// 機能: ツリーの展開状態を保存する
 DirViewTreeState *SaveTreeState(const CDiffContext& ctxt)
 {
 	DirViewTreeState *pTreeState = new DirViewTreeState();
@@ -1731,6 +1788,7 @@ DirViewTreeState *SaveTreeState(const CDiffContext& ctxt)
 	return pTreeState;
 }
 
+// 機能: ツリーの展開状態を復元する
 void RestoreTreeState(CDiffContext& ctxt, DirViewTreeState *pTreeState)
 {
 	DIFFITEM *diffpos = ctxt.GetFirstDiffPosition();
@@ -1765,6 +1823,7 @@ void RestoreTreeState(CDiffContext& ctxt, DirViewTreeState *pTreeState)
  * - ParentIsRegularPath : upward ENABLED
  * - ParentIsTempPath : upward ENABLED
  */
+// 機能: 親フォルダ ("..") へ移動できるかを判定する
 AllowUpwardDirectory::ReturnCode
 CheckAllowUpwardDirectory(const CDiffContext& ctxt, const CTempPathContext *pTempPathContext, PathContext &pathsParent)
 {

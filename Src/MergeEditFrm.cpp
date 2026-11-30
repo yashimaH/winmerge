@@ -73,6 +73,7 @@ constexpr UINT_PTR IDT_PREVIEWMODE = 3;
 /**
  * @brief Constructor.
  */
+// 機能: テキスト比較ウィンドウのフレームを初期化する
 CMergeEditFrame::CMergeEditFrame()
 : CMergeFrameCommon(IDI_EQUALTEXTFILE, IDI_NOTEQUALTEXTFILE)
 , m_pwndDetailMergeEditSplitterView(nullptr)
@@ -85,10 +86,12 @@ CMergeEditFrame::CMergeEditFrame()
 /**
  * Destructor.
  */
+// 機能: フレームを破棄する
 CMergeEditFrame::~CMergeEditFrame()
 {
 }
 
+// 機能: 2 / 3 ペインの分割ウィンドウと差分表示ビューを作る
 BOOL CMergeEditFrame::OnCreateClient( LPCREATESTRUCT /*lpcs*/,
 	CCreateContext* pContext)
 {
@@ -215,6 +218,7 @@ BOOL CMergeEditFrame::OnCreateClient( LPCREATESTRUCT /*lpcs*/,
 *  <li>		-----------
 * </ul>
 */
+// 機能: フレーム、ファイルパスバー、ステータスバー、ロケーションバー、差分詳細バーを作る
 int CMergeEditFrame::OnCreate(LPCREATESTRUCT lpCreateStruct) 
 {
 	if (__super::OnCreate(lpCreateStruct) == -1)
@@ -289,6 +293,7 @@ int CMergeEditFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
+// 機能: ドッキングバーの表示切り替えを処理する
 BOOL CMergeEditFrame::OnBarCheck(UINT nID)
 {
 	BOOL result = __super::OnBarCheck(nID);
@@ -310,6 +315,7 @@ BOOL CMergeEditFrame::OnBarCheck(UINT nID)
  * @brief Make the merge result pane visible (used when the document was
  * opened with an output path, e.g. as a merge tool or for conflict files).
  */
+// 機能: マージ結果ペインを表示する
 void CMergeEditFrame::ShowMergeResultPane(bool bVisible)
 {
 	if (m_wndResultBar.m_hWnd != nullptr && bVisible != !!m_wndResultBar.IsWindowVisible())
@@ -322,6 +328,7 @@ void CMergeEditFrame::ShowMergeResultPane(bool bVisible)
 /**
  * @brief Enable the Merge Result Pane menu item when a merge session is active.
  */
+// 機能: 「マージ結果ペイン」メニューの状態を更新する
 void CMergeEditFrame::OnUpdateViewMergeResultBar(CCmdUI* pCmdUI)
 {
 	if (m_wndResultBar.m_hWnd == nullptr)
@@ -335,11 +342,13 @@ void CMergeEditFrame::OnUpdateViewMergeResultBar(CCmdUI* pCmdUI)
 	OnUpdateControlBarMenu(pCmdUI);
 }
 
+// 機能: フレームをアクティブにし、保存したウィンドウ状態を適用する
 void CMergeEditFrame::ActivateFrame(int nCmdShow) 
 {
 	CMergeFrameCommon::ActivateFrame(nCmdShow);
 }
 
+// 機能: 閉じる前にウィンドウ位置と分割位置を保存する
 BOOL CMergeEditFrame::DestroyWindow() 
 {
 	SavePosition();
@@ -358,6 +367,7 @@ BOOL CMergeEditFrame::DestroyWindow()
  * @note Do not save the maximized/restored state here. We are interested
  * in the state of the active frame, and maybe this frame is not active
  */
+// 機能: フレーム、分割バー、ドッキングバーの位置を設定に保存する
 void CMergeEditFrame::SavePosition()
 {
 	// save the bars layout
@@ -375,6 +385,7 @@ void CMergeEditFrame::SavePosition()
 	SaveOptions();
 }
 
+// 機能: アクティブなペインを記録する
 void CMergeEditFrame::SaveActivePane()
 {
 	for (int iRowParent = 0; iRowParent < m_wndSplitter.GetRowCount(); ++iRowParent)
@@ -387,12 +398,14 @@ void CMergeEditFrame::SaveActivePane()
 	}
 }
 
+// 機能: 閉じる前に保存を確認する
 void CMergeEditFrame::OnClose() 
 {
 	// clean up pointers.
 	CMergeFrameCommon::OnClose();
 }
 
+// 機能: 印刷プレビューの開始 / 終了時にバーの表示を切り替える
 void CMergeEditFrame::OnSetPreviewMode(BOOL bPreview, CPrintPreviewState* pState)
 {
 	KillTimer(IDT_PREVIEWMODE);
@@ -401,6 +414,7 @@ void CMergeEditFrame::OnSetPreviewMode(BOOL bPreview, CPrintPreviewState* pState
 }
 
 /// update splitting position for panels 1/2 and headerbar and statusbar 
+// 機能: ペインの幅に合わせてファイルパスバーとステータスバーの区切りをそろえる
 void CMergeEditFrame::UpdateHeaderSizes()
 {
 	if(!::IsWindow(m_wndFilePathBar.m_hWnd) || !::IsWindow(m_wndSplitter.m_hWnd))
@@ -443,17 +457,20 @@ void CMergeEditFrame::UpdateHeaderSizes()
 	}
 }
 
+// 機能: ファイルパスバーのインターフェースを返す
 IHeaderBar * CMergeEditFrame::GetHeaderInterface()
 {
 	return &m_wndFilePathBar;
 }
 
+// 機能: ペインの自動均等サイズ設定を更新する
 void CMergeEditFrame::UpdateAutoPaneResize()
 {
 	auto& wndSplitter = GetMergeEditSplitterWnd(0);
 	wndSplitter.AutoResizePanes(GetOptionsMgr()->GetBool(OPT_RESIZE_PANES));
 }
 
+// 機能: 分割ウィンドウのレイアウトを更新する
 void CMergeEditFrame::UpdateSplitter()
 {
 	for (int iRow = 0; iRow < m_wndSplitter.GetRowCount(); ++iRow)
@@ -462,6 +479,7 @@ void CMergeEditFrame::UpdateSplitter()
 	m_pwndDetailMergeEditSplitterView->m_wndSplitter.RecalcLayout();
 }
 
+// 機能: バーの表示などのフレーム設定を読み込む
 void CMergeEditFrame::LoadOptions()
 {
 	const String& optname = m_pMergeDoc->GetDocumentType() == IMergeDoc::DocumentType::Table ? OPT_CMP_TBL_SPLITTER_RATIOS : OPT_CMP_TEXT_SPLITTER_RATIOS;
@@ -477,6 +495,7 @@ void CMergeEditFrame::LoadOptions()
 		PostMessage(WM_COMMAND, ID_WINDOW_SPLIT);
 }
 
+// 機能: バーの表示などのフレーム設定を保存する
 void CMergeEditFrame::SaveOptions()
 {
 	const String& optname = m_pMergeDoc->GetDocumentType() == IMergeDoc::DocumentType::Table ? OPT_CMP_TBL_SPLITTER_RATIOS : OPT_CMP_TEXT_SPLITTER_RATIOS;
@@ -501,6 +520,7 @@ void CMergeEditFrame::SaveOptions()
 /**
  * @brief Synchronize control with splitter position,
  */
+// 機能: アイドル時に分割位置とヘッダーの幅を同期する
 void CMergeEditFrame::OnIdleUpdateCmdUI()
 {
 	UpdateHeaderSizes();
@@ -522,6 +542,7 @@ void CMergeEditFrame::OnIdleUpdateCmdUI()
 	CMergeFrameCommon::OnIdleUpdateCmdUI();
 }
 
+// 機能: 印刷プレビューのページ数ボタンのメッセージを処理する
 LRESULT CMergeEditFrame::CPreviewNumPageButton::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message)
@@ -545,6 +566,7 @@ LRESULT CMergeEditFrame::CPreviewNumPageButton::WindowProc(UINT message, WPARAM 
 	return __super::WindowProc(message, wParam, lParam);
 }
 
+// 機能: 遅延処理用のタイマーを処理する
 void CMergeEditFrame::OnTimer(UINT_PTR nIDEvent) 
 {
 	if (nIDEvent == IDT_SAVEPOSITION)
@@ -573,6 +595,7 @@ void CMergeEditFrame::OnTimer(UINT_PTR nIDEvent)
 	CMergeFrameCommon::OnTimer(nIDEvent);
 }
 
+// 機能: ウィンドウ切り替え時にメニューとステータスを更新する
 void CMergeEditFrame::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pDeactivateWnd)
 {
 	CMergeFrameCommon::OnMDIActivate(bActivate, pActivateWnd, pDeactivateWnd);
@@ -586,6 +609,7 @@ void CMergeEditFrame::OnMDIActivate(BOOL bActivate, CWnd* pActivateWnd, CWnd* pD
 /**
  * @brief Split panes vertically
  */
+// 機能: ペインの並び (左右 / 上下) を切り替える
 void CMergeEditFrame::OnViewSplitVertically() 
 {
 	auto& wndSplitter = GetMergeEditSplitterWnd(0);
@@ -600,6 +624,7 @@ void CMergeEditFrame::OnViewSplitVertically()
 /**
  * @brief Update "Split Vertically" UI items
  */
+// 機能: 「縦に分割」メニューの状態を更新する
 void CMergeEditFrame::OnUpdateViewSplitVertically(CCmdUI* pCmdUI) 
 {
 	auto& wndSplitter = GetMergeEditSplitterWnd(0);
@@ -610,6 +635,7 @@ void CMergeEditFrame::OnUpdateViewSplitVertically(CCmdUI* pCmdUI)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CMergeEditFrame::UpdateResources()
 {
 	m_wndStatusBar.UpdateResources();
@@ -622,6 +648,7 @@ void CMergeEditFrame::UpdateResources()
 /**
  * @brief Save pane sizes and positions when one of panes requests it.
  */
+// 機能: ペインのサイズを保存する
 LRESULT CMergeEditFrame::OnStorePaneSizes(WPARAM wParam, LPARAM lParam)
 {
 	KillTimer(IDT_SAVEPOSITION);
@@ -629,6 +656,7 @@ LRESULT CMergeEditFrame::OnStorePaneSizes(WPARAM wParam, LPARAM lParam)
 	return 0;
 }
 
+// 機能: サイズ変更時にヘッダーの幅を更新する
 void CMergeEditFrame::OnSize(UINT nType, int cx, int cy) 
 {
 	__super::OnSize(nType, cx, cy);
@@ -636,6 +664,7 @@ void CMergeEditFrame::OnSize(UINT nType, int cx, int cy)
 	UpdateHeaderSizes();
 }
 
+// 機能: 表示フィルタバーの表示を切り替える
 void CMergeEditFrame::OnViewDisplayFilterBar()
 {
 	if (!m_pFilterBar)
@@ -644,24 +673,28 @@ void CMergeEditFrame::OnViewDisplayFilterBar()
 		HideFilterBar();
 }
 
+// 機能: 「表示フィルタバー」メニューの状態を更新する
 void CMergeEditFrame::OnUpdateDisplayViewFilterBar(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(TRUE);
 	pCmdUI->SetCheck(m_pFilterBar != nullptr);
 }
 
+// 機能: 表示フィルタバーを閉じる
 void CMergeEditFrame::OnDisplayFilterBarClose()
 {
 	HideFilterBar();
 	GetActiveView()->SetFocus();
 }
 
+// 機能: 表示フィルタバーのメニューを表示する
 void CMergeEditFrame::OnDisplayFilterBarMenu()
 {
 	if (m_pFilterBar)
 		m_pFilterBar->ShowFilterMenu();
 }
 
+// 機能: 表示フィルタバーを表示する
 void CMergeEditFrame::ShowFilterBar()
 {
 	if (!m_pFilterBar)
@@ -675,6 +708,7 @@ void CMergeEditFrame::ShowFilterBar()
 	ShowControlBar(m_pFilterBar.get(), TRUE, FALSE);
 }
 
+// 機能: 表示フィルタバーを隠す
 void CMergeEditFrame::HideFilterBar()
 {
 	if (m_pFilterBar != nullptr && ::IsWindow(m_pFilterBar->GetSafeHwnd()))
@@ -688,6 +722,7 @@ void CMergeEditFrame::HideFilterBar()
 /**
  * @brief Remember/restore splitter position
  */
+// 機能: 分割位置を保持するかを切り替える
 void CMergeEditFrame::OnWindowPreserveSplitterPosition()
 {
 	const String& optname = m_pMergeDoc->GetDocumentType() == IMergeDoc::DocumentType::Table ? OPT_CMP_TBL_SPLITTER_RATIOS : OPT_CMP_TEXT_SPLITTER_RATIOS;
@@ -710,6 +745,7 @@ void CMergeEditFrame::OnWindowPreserveSplitterPosition()
 	}
 }
 
+// 機能: 「分割位置を保持」メニューの状態を更新する
 void CMergeEditFrame::OnUpdateWindowPreserveSplitterPosition(CCmdUI* pCmdUI)
 {
 	const String& optname = m_pMergeDoc->GetDocumentType() == IMergeDoc::DocumentType::Table ? OPT_CMP_TBL_SPLITTER_RATIOS : OPT_CMP_TEXT_SPLITTER_RATIOS;

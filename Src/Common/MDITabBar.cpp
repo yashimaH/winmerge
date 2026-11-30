@@ -58,11 +58,13 @@ BEGIN_MESSAGE_MAP(CMDITabBar, CControlBar)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
+// 機能: 画面の DPI からアイコンの大きさを決める
 static int determineIconSize()
 {
 	return GetSystemMetrics(SM_CXSMICON);
 }
 
+// 機能: タブコントロールを作る
 BOOL CMyTabCtrl::Create(CMDIFrameWnd* pMainFrame, CWnd* pParent)
 {
 	if (!CTabCtrl::Create(WS_CHILD | WS_VISIBLE | TCS_OWNERDRAWFIXED, CRect(0, 0, 0, 0), pParent, 0))
@@ -85,6 +87,7 @@ BOOL CMyTabCtrl::Create(CMDIFrameWnd* pMainFrame, CWnd* pParent)
  * Passes a mouse message to the ToolTip control for processing.
  * @param [in] pMsg Points to an MSG structure that contains the message to be chcecked
  */
+// 機能: ツールチップのためにマウスメッセージを転送する
 BOOL CMyTabCtrl::PreTranslateMessage(MSG* pMsg)
 {
 	if (pMsg->message == WM_MOUSEMOVE)
@@ -94,6 +97,7 @@ BOOL CMyTabCtrl::PreTranslateMessage(MSG* pMsg)
 	return __super::PreTranslateMessage(pMsg);
 }
 
+// 機能: アクティブ状態を設定する
 void CMyTabCtrl::SetActive(bool bActive)
 {
 	CTitleBarHelper::ReloadAccentColor();
@@ -104,6 +108,7 @@ void CMyTabCtrl::SetActive(bool bActive)
  * @brief Activate the specific tab by index.
  * @param nTabIndex [in] Tab index to activate
  */
+// 機能: タブに対応するウィンドウをアクティブにする
 void CMyTabCtrl::ActivateTab(int nTabIndex)
 {
 	if (nTabIndex < 0 || nTabIndex >= GetItemCount())
@@ -119,11 +124,13 @@ void CMyTabCtrl::ActivateTab(int nTabIndex)
 	GetParent()->SendMessage(WM_NOTIFY, nmhdr.idFrom, reinterpret_cast<LPARAM>(&nmhdr));
 }
 
+// 機能: タブの文字色を返す
 static inline COLORREF getTextColor()
 {
 	return GetSysColor(COLOR_WINDOWTEXT);
 }
 
+// 機能: タブの背景色を返す
 COLORREF CMyTabCtrl::GetBackColor() const
 {
 	if (!m_bOnTitleBar)
@@ -131,6 +138,7 @@ COLORREF CMyTabCtrl::GetBackColor() const
 	return CTitleBarHelper::GetBackColor(m_bActive);
 }
 
+// 機能: ハイコントラストモードかを判定する
 static inline bool IsHighContrastEnabled()
 {
 	HIGHCONTRAST hc = { sizeof(HIGHCONTRAST) };
@@ -138,6 +146,7 @@ static inline bool IsHighContrastEnabled()
 	return (hc.dwFlags & HCF_HIGHCONTRASTON) != 0;
 }
 
+// 機能: タブを描画する
 void CMyTabCtrl::OnPaint() 
 {
 	CPaintDC dc(this);
@@ -172,6 +181,7 @@ void CMyTabCtrl::OnPaint()
 	}
 }
 
+// 機能: 背景消去を抑止する
 BOOL CMyTabCtrl::OnEraseBkgnd(CDC* pDC)
 {
 	CRect rClient;
@@ -183,6 +193,7 @@ BOOL CMyTabCtrl::OnEraseBkgnd(CDC* pDC)
 /** 
  * @brief Called when tab selection is changed.
  */
+// 機能: タブの選択でウィンドウを切り替える
 BOOL CMyTabCtrl::OnSelchange(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	TC_ITEM tci;
@@ -198,6 +209,7 @@ BOOL CMyTabCtrl::OnSelchange(NMHDR* pNMHDR, LRESULT* pResult)
 /**
  * @brief Show context menu and handle user selection.
  */
+// 機能: タブの右クリックメニューを表示する
 void CMyTabCtrl::OnContextMenu(CWnd *pWnd, CPoint point)
 {
 	CPoint ptClient = point;
@@ -265,6 +277,7 @@ void CMyTabCtrl::OnContextMenu(CWnd *pWnd, CPoint point)
 /**
  * @brief synchronize the tabs with all mdi client windows.
  */
+// 機能: 開いているウィンドウに合わせてタブを作り直す
 void CMyTabCtrl::UpdateTabs()
 {
 	Invalidate();
@@ -369,6 +382,7 @@ void CMyTabCtrl::UpdateTabs()
  * @brief Called when middle mouse button is pressed.
  * This function closes the tab when the middle mouse button is pressed.
  */
+// 機能: 中クリックでタブを閉じる
 void CMyTabCtrl::OnMButtonDown(UINT nFlags, CPoint point)
 {
 	int index = GetItemIndexFromPoint(point);
@@ -382,6 +396,7 @@ void CMyTabCtrl::OnMButtonDown(UINT nFlags, CPoint point)
 	pMDIChild->SendMessage(WM_SYSCOMMAND, SC_CLOSE);
 }
 
+// 機能: タブ 1 つ (アイコン、タイトル、閉じるボタン) を描画する
 void CMyTabCtrl::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
 	TCHAR            szBuf[256];
@@ -451,6 +466,7 @@ void CMyTabCtrl::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	}
 }
 
+// 機能: 閉じるボタンの強調とタブのドラッグを処理する
 void CMyTabCtrl::OnMouseMove(UINT nFlags, CPoint point)
 {
 	int nTabItemIndex = GetItemIndexFromPoint(point);
@@ -488,6 +504,7 @@ void CMyTabCtrl::OnMouseMove(UINT nFlags, CPoint point)
 		UpdateToolTips(nTabItemIndex);
 }
 
+// 機能: 閉じるボタンの強調を消す
 void CMyTabCtrl::OnMouseLeave()
 {
 	TRACKMOUSEEVENT tme = { sizeof(TRACKMOUSEEVENT) };
@@ -500,6 +517,7 @@ void CMyTabCtrl::OnMouseLeave()
 	m_bCloseButtonDown = false;
 }
 
+// 機能: タブのドラッグを開始する
 void CMyTabCtrl::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	m_bCloseButtonDown = !!m_rcCurrentCloseButtom.PtInRect(point);
@@ -515,6 +533,7 @@ void CMyTabCtrl::OnLButtonDown(UINT nFlags, CPoint point)
 	}
 }
 
+// 機能: 閉じるボタンのクリックやドラッグの終了を処理する
 void CMyTabCtrl::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	if (m_nDraggingTabItemIndex >= 0)
@@ -532,6 +551,7 @@ void CMyTabCtrl::OnLButtonUp(UINT nFlags, CPoint point)
 	CWnd::OnLButtonUp(nFlags, point);
 }
 
+// 機能: ホイールでタブを切り替える
 BOOL CMyTabCtrl::OnMouseWheel(UINT nFlags, short zDelta, CPoint point)
 {
 	// Rotating the mouse wheel while dragging: No action performed
@@ -592,6 +612,7 @@ BOOL CMyTabCtrl::OnMouseWheel(UINT nFlags, short zDelta, CPoint point)
 	return TRUE;
 }
 
+// 機能: 閉じるボタンの領域を返す
 CRect CMyTabCtrl::GetCloseButtonRect(int nItem)
 {
 	CClientDC dc(this);
@@ -611,6 +632,7 @@ CRect CMyTabCtrl::GetCloseButtonRect(int nItem)
 	return rc;
 }
 
+// 機能: 座標にあるタブの番号を返す
 int CMyTabCtrl::GetItemIndexFromPoint(CPoint point) const
 {
 	TCHITTESTINFO hit;
@@ -618,6 +640,7 @@ int CMyTabCtrl::GetItemIndexFromPoint(CPoint point) const
 	return HitTest(&hit);
 }
 
+// 機能: 2 つのタブの位置を入れ替える
 void CMyTabCtrl::SwapTabs(int nIndexA, int nIndexB)
 {
 	TC_ITEM tciA = {0}, tciB = {0};
@@ -647,6 +670,7 @@ void CMyTabCtrl::SwapTabs(int nIndexA, int nIndexB)
 /**
  * @brief Get the maximum length of the title.
  */
+// 機能: タブのタイトルの最大長を返す
 int CMyTabCtrl::GetMaxTitleLength() const
 {
 	int nMaxTitleLength = m_bAutoMaxWidth ? static_cast<int>(MDITABBAR_MAXTITLELENGTH - (GetItemCount() - 1) * 6) : MDITABBAR_MAXTITLELENGTH;
@@ -660,6 +684,7 @@ int CMyTabCtrl::GetMaxTitleLength() const
  * @brief Update tooltip text.
  * @param [in] nTabItemIndex Index of the tab displaying tooltip.
  */
+// 機能: ツールチップを更新する
 void CMyTabCtrl::UpdateToolTips(int nTabItemIndex)
 {
 	TC_ITEM tci;
@@ -713,6 +738,7 @@ void CMyTabCtrl::UpdateToolTips(int nTabItemIndex)
 	}
 }
 
+// 機能: タブを更新する
 BOOL CMDITabBar::Update(bool bOnTitleBar, bool bMaximized)
 {
 	m_bOnTitleBar = bOnTitleBar;
@@ -721,6 +747,7 @@ BOOL CMDITabBar::Update(bool bOnTitleBar, bool bMaximized)
 	return true;
 }
 
+// 機能: アクティブ状態を更新する
 void CMDITabBar::UpdateActive(bool bActive)
 {
 	if (m_tabCtrl.GetActive() != bActive)
@@ -734,6 +761,7 @@ void CMDITabBar::UpdateActive(bool bActive)
  * @brief Create tab bar.
  * @param pParentWnd [in] main frame window pointer
  */
+// 機能: タブバーを作る
 BOOL CMDITabBar::Create(CMDIFrameWnd* pMainFrame)
 {
 	m_dwStyle = CBRS_TOP;
@@ -763,6 +791,7 @@ BOOL CMDITabBar::Create(CMDIFrameWnd* pMainFrame)
 /**
  * @brief Get tab item index from point
  */
+// 機能: 座標にあるタブの番号を返す
 int CMDITabBar::GetItemIndexFromPoint(CPoint point, bool bRelatively) const
 {
 	if (bRelatively)
@@ -782,6 +811,7 @@ int CMDITabBar::GetItemIndexFromPoint(CPoint point, bool bRelatively) const
 /**
  * @brief Forward mouse events to the tab control if needed.
  */
+// 機能: タイトルバー上のマウス操作をタブへ転送する
 bool CMDITabBar::ForwardMouseEventToTabCtrlIfNeeded(CPoint& point, UINT message)
 {
 	if (!(m_bOnTitleBar && m_titleBar.GetMaximized()))
@@ -819,6 +849,7 @@ bool CMDITabBar::ForwardMouseEventToTabCtrlIfNeeded(CPoint& point, UINT message)
 /** 
  * @brief This method calculates the horizontal size of a control bar.
  */
+// 機能: タブバーの大きさを計算する
 CSize CMDITabBar::CalcFixedLayout(BOOL bStretch, BOOL bHorz)
 {
 	if (!m_bOnTitleBar && m_tabCtrl.GetItemCount() == 0)
@@ -839,6 +870,7 @@ CSize CMDITabBar::CalcFixedLayout(BOOL bStretch, BOOL bHorz)
 	return size;
 }
 
+// 機能: タイトルバー上での当たり判定を返す
 LRESULT CMDITabBar::OnNcHitTest(CPoint point)
 {
 	if (!m_bOnTitleBar)
@@ -846,21 +878,25 @@ LRESULT CMDITabBar::OnNcHitTest(CPoint point)
 	return m_titleBar.OnNcHitTest(point);
 }
 
+// 機能: タイトルバー上のマウス移動を処理する
 void CMDITabBar::OnNcMouseMove(UINT nHitTest, CPoint point)
 {
 	m_titleBar.OnNcMouseMove(nHitTest, point);
 }
 
+// 機能: タイトルバーからマウスが出たときの処理を行う
 void CMDITabBar::OnNcMouseLeave()
 {
 	m_titleBar.OnNcMouseLeave();
 }
 
+// 機能: タイトルバーのダブルクリックを処理する
 void CMDITabBar::OnNcLButtonDblClk(UINT nHitTest, CPoint point)
 {
 	m_titleBar.OnNcLButtonDblClk(nHitTest, point);
 }
 
+// 機能: タイトルバーの左クリックを処理する
 void CMDITabBar::OnNcLButtonDown(UINT nHitTest, CPoint point)
 {
 	if (ForwardMouseEventToTabCtrlIfNeeded(point, WM_LBUTTONDOWN))
@@ -868,6 +904,7 @@ void CMDITabBar::OnNcLButtonDown(UINT nHitTest, CPoint point)
 	m_titleBar.OnNcLButtonDown(nHitTest, point);
 }
 
+// 機能: タイトルバーの左ボタンを離したときの処理を行う
 void CMDITabBar::OnNcLButtonUp(UINT nHitTest, CPoint point)
 {
 	if (ForwardMouseEventToTabCtrlIfNeeded(point, WM_LBUTTONUP))
@@ -875,11 +912,13 @@ void CMDITabBar::OnNcLButtonUp(UINT nHitTest, CPoint point)
 	m_titleBar.OnNcLButtonUp(nHitTest, point);
 }
 
+// 機能: タイトルバーの右クリックを処理する
 void CMDITabBar::OnNcRButtonDown(UINT nHitTest, CPoint point)
 {
 	m_titleBar.OnNcRButtonDown(nHitTest, point);
 }
 
+// 機能: タイトルバーの右ボタンを離したときの処理を行う
 void CMDITabBar::OnNcRButtonUp(UINT nHitTest, CPoint point)
 {
 	if (ForwardMouseEventToTabCtrlIfNeeded(point, WM_CONTEXTMENU))
@@ -887,6 +926,7 @@ void CMDITabBar::OnNcRButtonUp(UINT nHitTest, CPoint point)
 	m_titleBar.OnNcRButtonUp(nHitTest, point);
 }
 
+// 機能: サイズ変更に合わせてタブを配置する
 void CMDITabBar::OnSize(UINT nType, int cx, int cy)
 {
 	__super::OnSize(nType, cx, cy);
@@ -903,6 +943,7 @@ void CMDITabBar::OnSize(UINT nType, int cx, int cy)
 	}
 }
 
+// 機能: 背景を描画する
 BOOL CMDITabBar::OnEraseBkgnd(CDC* pDC)
 {
 	CRect rClient;
@@ -911,6 +952,7 @@ BOOL CMDITabBar::OnEraseBkgnd(CDC* pDC)
 	return TRUE;
 }
 
+// 機能: タブバーを描画する
 void CMDITabBar::OnPaint()
 {
 	if (!m_bOnTitleBar)

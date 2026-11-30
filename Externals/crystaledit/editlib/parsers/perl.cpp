@@ -250,12 +250,14 @@ static const tchar_t * s_apszPerlKeywordList[] =
     _T ("y"),
   };
 
+// 機能: Perl のキーワードかを判定する
 static bool
 IsPerlKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszPerlKeywordList, pszChars, nLength);
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I)
 {
@@ -289,6 +291,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: Perl の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLinePerl (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

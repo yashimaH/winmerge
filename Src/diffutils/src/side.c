@@ -32,6 +32,7 @@ static DECL_TLS int next0, next1;
 
 /* Print the edit-script SCRIPT as a sdiff style output.  */
 
+// 機能: change スクリプトを左右並列 (side-by-side) 形式で出力する
 void
 print_sdiff_script (struct change *script)
 {
@@ -45,6 +46,7 @@ print_sdiff_script (struct change *script)
 
 /* Tab from column FROM to column TO, where FROM <= TO.  Yield TO.  */
 
+// 機能: 指定桁まで空白 / タブで埋める
 static unsigned
 tab_from_to (unsigned from, unsigned to)
 {
@@ -67,6 +69,7 @@ tab_from_to (unsigned from, unsigned to)
  * observing tabs, and trim a trailing newline.  Returns the last column
  * written (not the number of chars).
  */
+// 機能: 左右並列表示の片側分の行を桁幅に合わせて出力する
 static unsigned
 print_half_line (char const * const *line, unsigned indent, unsigned out_bound)
 {
@@ -160,6 +163,7 @@ print_half_line (char const * const *line, unsigned indent, unsigned out_bound)
  * Blank lines that can easily be caught are reduced to a single newline.
  */
 
+// 機能: 左右並列表示の 1 行を出力する
 static void
 print_1sdiff_line (char const HUGE * const *left, int sep, char const HUGE * const *right)
 {
@@ -199,6 +203,7 @@ print_1sdiff_line (char const HUGE * const *left, int sep, char const HUGE * con
 }
 
 /* Print lines common to both files in side-by-side format.  */
+// 機能: 左右並列表示で共通行を出力する
 static void
 print_sdiff_common_lines (int limit0, int limit1)
 {
@@ -228,6 +233,7 @@ print_sdiff_common_lines (int limit0, int limit1)
    This is a contiguous portion of a complete edit script,
    describing changes in consecutive lines.  */
 
+// 機能: ハンク 1 件を左右並列形式で出力する
 static void
 print_sdiff_hunk (struct change *hunk)
 {

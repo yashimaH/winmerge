@@ -14,6 +14,7 @@ using Poco::Timestamp;
 namespace CompareEngines
 {
 
+// 機能: 存在比較器を初期化する
 ExistenceCompare::ExistenceCompare(CDiffContext& ctxt)
 	: m_nfiles(ctxt.GetCompareDirs())
 {
@@ -25,6 +26,7 @@ ExistenceCompare::~ExistenceCompare() = default;
  * @brief Compare specified files by their existence
  * @param [in,out] di Diffitem info. Results are written to di.diffcode.
  */
+// 機能: 各側にファイルが存在するかだけで比較する
 void ExistenceCompare::CompareFiles(DIFFITEM& di) const
 {
 	unsigned code = DIFFCODE::SAME;

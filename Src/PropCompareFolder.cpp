@@ -43,6 +43,7 @@ class CPropCompareFolderMenu : public CMenu
 {
 private:
 	// Transform expression while preserving directives at the beginning
+	// 機能: 先頭の指示子を残したまま式を変換する
 	static String TransformExpressionPreservingDirectives(const String& expr, std::function<String(const String&)> transform)
 	{
 		String baseExpr = expr.empty() ? _T("Name") : expr;
@@ -56,6 +57,7 @@ private:
 	}
 
 public:
+	// 機能: 追加比較条件の入力補助メニューを表示する
 	std::optional<String> ShowMenu(int menuid, const String& expr, int x, int y, CWnd* pParentWnd)
 	{
 		std::optional<String> result;
@@ -233,6 +235,7 @@ public:
  * @brief Constructor.
  * @param [in] optionsMgr Pointer to COptionsMgr.
  */
+// 機能: フォルダ比較のオプション設定ページを初期化する
 PropCompareFolder::PropCompareFolder(COptionsMgr *optionsMgr) 
  : OptionsPanel(optionsMgr, PropCompareFolder::IDD)
  , m_compareMethod(-1)
@@ -269,6 +272,7 @@ PropCompareFolder::PropCompareFolder(COptionsMgr *optionsMgr)
 	BindOption(OPT_CMP_RENAME_MOVE_MERGE_MODE, m_nRenameMoveMergeMode, IDC_RENAME_MOVE_MERGE_MODE, DDX_CBIndex);
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropCompareFolder::DoDataExchange(CDataExchange* pDX)
 {
 	CPropertyPage::DoDataExchange(pDX);
@@ -301,6 +305,7 @@ END_MESSAGE_MAP()
  * Property sheet calls this before displaying GUI to load values
  * into members.
  */
+// 機能: 設定から画面項目へ読み込む
 void PropCompareFolder::ReadOptions()
 {
 	ReadOptionBindings();
@@ -315,6 +320,7 @@ void PropCompareFolder::ReadOptions()
  * Property sheet calls this after dialog is closed with OK button to
  * store values in member variables.
  */
+// 機能: 画面項目を設定に書き込む
 void PropCompareFolder::WriteOptions()
 {
 	m_nQuickCompareLimit = std::clamp(m_nQuickCompareLimit, 1u, 2000u);
@@ -332,6 +338,7 @@ void PropCompareFolder::WriteOptions()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: 比較方法などの一覧を用意する
 BOOL PropCompareFolder::OnInitDialog() 
 {
 	SetDlgItemComboBoxList(IDC_COMPAREMETHODCOMBO,
@@ -388,6 +395,7 @@ BOOL PropCompareFolder::OnInitDialog()
 /** 
  * @brief Sets options to defaults
  */
+// 機能: 既定値に戻す
 void PropCompareFolder::OnDefaults()
 {
 	ResetOptionBindings();
@@ -401,26 +409,31 @@ void PropCompareFolder::OnDefaults()
  * Enables / disables "Stop compare after first difference" checkbox.
  * That checkbox is valid only for quick contents compare method.
  */
+// 機能: 比較方法の選択を処理する
 void PropCompareFolder::OnCbnSelchangeComparemethodcombo()
 {
 	UpdateControls();
 }
 
+// 機能: サブフォルダを含むかの切り替えを処理する
 void PropCompareFolder::OnBnClickedRecursCheck()
 {
 	UpdateControls();
 }
 
+// 機能: 名前変更 / 移動検出の選択を処理する
 void PropCompareFolder::OnCbnSelchangeRenameMoveDetection()
 {
 	UpdateControls();
 }
 
+// 機能: 追加比較条件の入力を処理する
 void PropCompareFolder::OnEditChangeAdditionalCompareCondition()
 {
 	m_ctlAdditionalCompareConditionEdit.OnEnChange();
 }
 
+// 機能: 追加比較条件の入力補助メニューを表示する
 void PropCompareFolder::OnBnClickedAdditionalCompareConditionMenu()
 {
 	UpdateData(TRUE);
@@ -436,11 +449,13 @@ void PropCompareFolder::OnBnClickedAdditionalCompareConditionMenu()
 	}
 }
 
+// 機能: 名前変更 / 移動検出のキーの入力を処理する
 void PropCompareFolder::OnEditChangeRenameMoveKey()
 {
 	m_ctlRenameMoveKeyEdit.OnEnChange();
 }
 
+// 機能: 名前変更 / 移動検出のキーの入力補助メニューを表示する
 void PropCompareFolder::OnBnClickedRenameMoveKeyMenu()
 {
 	UpdateData(TRUE);
@@ -456,6 +471,7 @@ void PropCompareFolder::OnBnClickedRenameMoveKeyMenu()
 	}
 }
 
+// 機能: 項目の有効状態を更新する
 void PropCompareFolder::UpdateControls()
 {
 	CComboBox * pCombo = (CComboBox*)GetDlgItem(IDC_COMPAREMETHODCOMBO);

@@ -59,6 +59,7 @@ static const std::pair<LanguageId, ParseFunc> m_ParseXDef[] =
 { LanguageId::SRC_XML, CrystalLineParser::ParseLineXml },
 };
 
+// 機能: 構文種別に行単位構文解析器が対応しているかを判定する
 bool CrystalLineSyntaxParserFactory::IsSupported(LanguageId textType) const
 {
 	for (const auto& pair : m_ParseXDef)
@@ -70,6 +71,7 @@ bool CrystalLineSyntaxParserFactory::IsSupported(LanguageId textType) const
 /**
  * @brief Construct a parser adapter for a specific text type.
  */
+// 機能: 構文種別に対応する行単位構文解析器を作る
 CrystalLineSyntaxParser::CrystalLineSyntaxParser(LanguageId textType)
 	: m_pTextBuffer(nullptr)
 	, m_textType(textType)
@@ -90,6 +92,7 @@ CrystalLineSyntaxParser::CrystalLineSyntaxParser(LanguageId textType)
 /**
  * @brief Set the text buffer that this parser will operate on.
  */
+// 機能: 解析対象のテキストバッファを設定する
 void CrystalLineSyntaxParser::SetTextBuffer(LangServices::ITextBuffer* pTextBuffer)
 {
 	if (m_pTextBuffer == pTextBuffer)
@@ -102,6 +105,7 @@ void CrystalLineSyntaxParser::SetTextBuffer(LangServices::ITextBuffer* pTextBuff
 /**
  * @brief Parse a single line and return syntax highlighting information.
  */
+// 機能: 1 行分の構文ハイライト情報を返す
 std::vector<LangServices::TEXTBLOCK> CrystalLineSyntaxParser::ParseLine(int nLineIndex)
 {
 	std::vector<LangServices::TEXTBLOCK> blocks;
@@ -136,6 +140,7 @@ std::vector<LangServices::TEXTBLOCK> CrystalLineSyntaxParser::ParseLine(int nLin
  * Legacy line-based parsers don't use detailed edit information;
  * they just invalidate state from the start line.
  */
+// 機能: 編集を通知する (行単位のため無効化のみ)
 void CrystalLineSyntaxParser::NotifyEdit(bool bInsert, const CEPoint & ptStartPos, const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText, int nActionType)
 {
 	// Invalidate from the start line of the edit
@@ -145,6 +150,7 @@ void CrystalLineSyntaxParser::NotifyEdit(bool bInsert, const CEPoint & ptStartPo
 /**
  * @brief Get the parser type for this syntax parser.
  */
+// 機能: 解析器の種類を返す
 LanguageId CrystalLineSyntaxParser::GetParserType() const
 {
 	return m_textType;
@@ -153,6 +159,7 @@ LanguageId CrystalLineSyntaxParser::GetParserType() const
 /**
  * @brief Get or compute the parser cookie for a specific line.
  */
+// 機能: 行頭の解析状態 (コメント中など) を求める
 unsigned CrystalLineSyntaxParser::GetLineCookie(int nLineIndex)
 {
 	if (nLineIndex < 0 || m_pTextBuffer == nullptr)
@@ -188,6 +195,7 @@ unsigned CrystalLineSyntaxParser::GetLineCookie(int nLineIndex)
 /**
  * @brief Invalidate cached parse state from a specific line onward.
  */
+// 機能: 指定行以降の解析状態のキャッシュを無効にする
 void CrystalLineSyntaxParser::InvalidateFromLine(int nStartLine)
 {
 	if (nStartLine < 0 || m_pTextBuffer == nullptr)
@@ -206,6 +214,7 @@ namespace {
 	/**
 	 * @brief Helper to identify brace type: returns 1-8 for {}()[]<>, 0 otherwise.
 	 */
+	// 機能: 括弧の種類を返す
 	int bracetype(tchar_t c)
 	{
 		static const tchar_t* braces = _T("{}()[]<>");
@@ -217,6 +226,7 @@ namespace {
 /**
  * @brief Find the matching brace/bracket/parenthesis for the given position.
  */
+// 機能: 対応する括弧の位置を探す
 bool CrystalLineSyntaxParser::FindMatchingBrace(int nLineIndex, int nCharPos, int& outLineIndex, int& outCharPos)
 {
 	if (m_pTextBuffer == nullptr || m_pTextDef == nullptr)

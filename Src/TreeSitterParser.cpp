@@ -30,6 +30,7 @@
 
 namespace
 {
+// 機能: キャプチャ名が指定の接頭辞で始まるかを判定する
 bool HasCapturePrefix(const std::string& captureName, const char* prefix)
 {
 	const size_t prefixLen = strlen(prefix);
@@ -39,11 +40,13 @@ bool HasCapturePrefix(const std::string& captureName, const char* prefix)
 		 captureName[prefixLen] == '.');
 }
 
+// 機能: キャプチャ名のドット区切りの数を数える
 int CountCaptureSegments(const std::string& captureName)
 {
 	return static_cast<int>(std::count(captureName.begin(), captureName.end(), '.')) + 1;
 }
 
+// 機能: キャプチャ名から優先度を作る
 int MakeCapturePriority(const std::string& captureName, uint32_t startByte, uint32_t endByte)
 {
 	const uint32_t span = (endByte > startByte) ? (endByte - startByte) : 0;
@@ -52,6 +55,7 @@ int MakeCapturePriority(const std::string& captureName, uint32_t startByte, uint
 	return specificityScore + spanScore;
 }
 
+// 機能: 色の優先度を返す
 int GetColorPriority(int colorIndex)
 {
 	switch (colorIndex)
@@ -69,10 +73,12 @@ int GetColorPriority(int colorIndex)
 }
 
 struct TSQueryCursorDeleter {
+	// 機能: バイト範囲キーのハッシュを計算する
 	void operator()(TSQueryCursor* p) const { ts_query_cursor_delete(p); }
 };
 using UniqueTSQueryCursor = std::unique_ptr<TSQueryCursor, TSQueryCursorDeleter>;
 
+// 機能: バイト範囲からキーを作る
 static constexpr uint64_t MakeByteRangeKey(uint32_t startByte, uint32_t endByte)
 {
 	return (static_cast<uint64_t>(startByte) << 32) | endByte;
@@ -84,6 +90,7 @@ static constexpr uint64_t MakeByteRangeKey(uint32_t startByte, uint32_t endByte)
 // CTreeSitterColorMap
 // ============================================================================
 
+// 機能: tree-sitter のキャプチャ名と構文色の対応表を作る
 CTreeSitterColorMap::CTreeSitterColorMap()
 {
 	// Map standard tree-sitter highlight capture names to WinMerge COLORINDEX.
@@ -183,6 +190,7 @@ CTreeSitterColorMap::CTreeSitterColorMap()
 	m_map["text.escape"]            = COLORINDEX_OPERATOR;
 }
 
+// 機能: キャプチャ名を構文色に変換する
 int CTreeSitterColorMap::MapCapture(const std::string& sCaptureName) const
 {
 	// Try exact match first
@@ -211,6 +219,7 @@ int CTreeSitterColorMap::MapCapture(const std::string& sCaptureName) const
 // CTreeSitterLanguage
 // ============================================================================
 
+// 機能: tree-sitter の言語定義を初期化する
 CTreeSitterLanguage::CTreeSitterLanguage()
 	: m_hDll(nullptr)
 	, m_pLanguage(nullptr)
@@ -221,6 +230,7 @@ CTreeSitterLanguage::CTreeSitterLanguage()
 {
 }
 
+// 機能: 言語定義とクエリを解放する
 CTreeSitterLanguage::~CTreeSitterLanguage()
 {
 	if (m_pHighlightQuery)
@@ -235,6 +245,7 @@ CTreeSitterLanguage::~CTreeSitterLanguage()
 		FreeLibrary(m_hDll);
 }
 
+// 機能: ハイライト用クエリファイルを読み込む
 TSQuery* CTreeSitterLanguage::LoadQuery(const std::wstring& sPath)
 {
 	std::ifstream file(sPath, std::ios::binary);
@@ -262,6 +273,7 @@ TSQuery* CTreeSitterLanguage::LoadQuery(const std::wstring& sPath)
 	return pQuery;
 }
 
+// 機能: 言語の文法とクエリを読み込む
 bool CTreeSitterLanguage::Load(const std::wstring& sGrammarDir, const std::wstring& sLanguage)
 {
 	m_sName = sLanguage;
@@ -337,6 +349,7 @@ static const wchar_t* GetLanguageNameForId(LangServices::LanguageId id);
 /**
  * @brief Construct a Tree-sitter parser adapter.
  */
+// 機能: 構文種別に対応する tree-sitter 構文解析器を初期化する
 CTreeSitterParser::CTreeSitterParser(LangServices::LanguageId textType)
 	: m_pTextBuffer(nullptr)
 	, m_pParser(nullptr)
@@ -356,6 +369,7 @@ CTreeSitterParser::CTreeSitterParser(LangServices::LanguageId textType)
 	SetLanguage(pLanguage);
 }
 
+// 機能: 構文木とパーサーを解放する
 CTreeSitterParser::~CTreeSitterParser()
 {
 	if (m_pTree)
@@ -370,12 +384,14 @@ CTreeSitterParser::~CTreeSitterParser()
  * This avoids calling ts_parser_new() in the constructor, which would
  * happen for every CMergeEditView even when tree-sitter isn't needed.
  */
+// 機能: パーサーを初回使用時に作る
 void CTreeSitterParser::EnsureParser()
 {
 	if (!m_pParser)
 		m_pParser = ts_parser_new();
 }
 
+// 機能: 使用する言語定義を設定する
 void CTreeSitterParser::SetLanguage(const CTreeSitterLanguage* pLang)
 {
 	m_pLang = pLang;
@@ -388,6 +404,7 @@ void CTreeSitterParser::SetLanguage(const CTreeSitterLanguage* pLang)
 	Invalidate();
 }
 
+// 機能: 構文木とキャッシュを無効にする
 void CTreeSitterParser::Invalidate()
 {
 	if (m_pTree)
@@ -409,6 +426,7 @@ void CTreeSitterParser::Invalidate()
 	m_bTagsQueried = false;
 }
 
+// 機能: 文書全体を解析して構文木を作る
 void CTreeSitterParser::ParseDocument()
 {
 	if (!m_pTextBuffer)
@@ -506,6 +524,7 @@ void CTreeSitterParser::ParseDocument()
 /**
  * @brief Notify the parser of an edit for incremental reparsing.
  */
+// 機能: 編集内容を構文木に伝えて差分解析できるようにする
 void CTreeSitterParser::NotifyEdit(bool bInsert, const CEPoint & ptStartPos, const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText, int nActionType)
 {
 	if (!m_pTree || !m_pTextBuffer)
@@ -545,6 +564,7 @@ void CTreeSitterParser::NotifyEdit(bool bInsert, const CEPoint & ptStartPos, con
  * Called lazily from ParseLine during the paint cycle. This means
  * we reparse at most once per paint, not once per keystroke.
  */
+// 機能: キャッシュが古ければ文書を解析し直す
 void CTreeSitterParser::EnsureParsed(int nLineIndex)
 {
 	if (m_bTreeSitterDisabled)
@@ -573,12 +593,14 @@ void CTreeSitterParser::EnsureParsed(int nLineIndex)
 	m_cachedChunks[chunk] = true;
 }
 
+// 機能: 定義タグのクエリを未実行なら実行する
 void CTreeSitterParser::EnsureTagsQueried()
 {
 	if (!m_bTagsQueried)
 		RunTagsQuery();
 }
 
+// 機能: 行と文字位置を UTF-8 のバイト位置に変換する
 uint32_t CTreeSitterParser::CharPosToByteOffset(int nLine, int nCharPos, bool useCache) const
 {
 	if (!useCache)
@@ -606,12 +628,14 @@ uint32_t CTreeSitterParser::CharPosToByteOffset(int nLine, int nCharPos, bool us
 	return m_lineStartBytes[nLine] + static_cast<uint32_t>(nCharPos * sizeof(wchar_t));
 }
 
+// 機能: 行と文字位置を tree-sitter の座標に変換する
 void CTreeSitterParser::CharPosToTSPoint(int line, int charPos, TSPoint& pt) const
 {
 	pt.row = static_cast<uint32_t>(line);
 	pt.column = static_cast<uint32_t>(charPos * sizeof(wchar_t));
 }
 
+// 機能: バイト範囲のテキストを UTF-16 で返す
 std::wstring CTreeSitterParser::GetUtf16Text(uint32_t startByte, uint32_t endByte) const
 {
 	std::wstring result;
@@ -649,6 +673,7 @@ std::wstring CTreeSitterParser::GetUtf16Text(uint32_t startByte, uint32_t endByt
 	return result;
 }
 
+// 機能: 文書全体のバイト数を返す
 uint32_t CTreeSitterParser::GetTotalBytes() const
 {
 	if (!m_lineStartBytes.empty())
@@ -656,6 +681,7 @@ uint32_t CTreeSitterParser::GetTotalBytes() const
 	return 0;
 }
 
+// 機能: バイト範囲を囲むスコープの一覧を返す
 std::vector<const CTreeSitterParser::LocalScope*>
 CTreeSitterParser::FindEnclosingScopes(const std::vector<LocalScope>& localScopes, uint32_t startByte, uint32_t endByte)
 {
@@ -673,6 +699,7 @@ CTreeSitterParser::FindEnclosingScopes(const std::vector<LocalScope>& localScope
 	return result;
 }
 
+// 機能: スコープ内から名前の定義を探す
 const CTreeSitterParser::LocalDef*
 CTreeSitterParser::FindDefinitionInScopes(const std::wstring& name, uint32_t refStartByte, const std::vector<const LocalScope*>& enclosingScopes)
 {
@@ -701,6 +728,7 @@ CTreeSitterParser::FindDefinitionInScopes(const std::wstring& name, uint32_t ref
  * @param key          The property key to look for (e.g. "injection.language").
  * @return The property value, or empty string if not found.
  */
+// 機能: クエリパターンの #set! 述語の値を取り出す
 std::string CTreeSitterParser::GetSetProperty(const TSQuery* pQuery,
 					                           uint32_t patternIndex,
 					                           const std::string& key)
@@ -750,6 +778,7 @@ std::string CTreeSitterParser::GetSetProperty(const TSQuery* pQuery,
 	return std::string();
 }
 
+// 機能: 定義タグのクエリを実行して定義位置の一覧を作る
 void CTreeSitterParser::RunTagsQuery()
 {
 	m_tagDefs.clear();
@@ -861,6 +890,7 @@ void CTreeSitterParser::RunTagsQuery()
  * The results are stored in m_localScopes and m_localRefHighlights,
  * which are used by RunHighlightQuery to provide scope-aware coloring.
  */
+// 機能: locals クエリを実行してスコープ / 定義 / 参照の情報を作る
 void CTreeSitterParser::RunLocalsQuery()
 {
 	m_localScopes.clear();
@@ -970,6 +1000,7 @@ void CTreeSitterParser::RunLocalsQuery()
 	m_pendingRefs = std::move(references);
 }
 
+// 機能: 行範囲のクエリキャプチャを集める
 std::vector<CTreeSitterParser::HighlightCapture>
 CTreeSitterParser::CollectCaptures(TSNode& rootNode, const TSQuery* pQuery, int nStartLine, int nEndLine)
 {
@@ -1023,6 +1054,7 @@ CTreeSitterParser::CollectCaptures(TSNode& rootNode, const TSQuery* pQuery, int 
 	return captures;
 }
 
+// 機能: キャプチャからハイライト範囲の一覧を作る
 std::vector<CTreeSitterParser::HighlightEntry>
 CTreeSitterParser::BuildHighlightEntries(const std::vector<HighlightCapture>& captures)
 {
@@ -1055,6 +1087,7 @@ CTreeSitterParser::BuildHighlightEntries(const std::vector<HighlightCapture>& ca
 	return entries;
 }
 
+// 機能: ローカル変数の参照を定義の色に合わせる
 void CTreeSitterParser::ResolveLocalReferences(std::vector<HighlightEntry>& highlights)
 {
 	if (m_localScopes.empty())
@@ -1103,6 +1136,7 @@ void CTreeSitterParser::ResolveLocalReferences(std::vector<HighlightEntry>& high
 	}
 }
 
+// 機能: 埋め込み言語の範囲を集める
 std::vector<CTreeSitterParser::InjectionRegion>
 CTreeSitterParser::CollectInjectionRegions(TSNode& rootNode, const TSQuery* pQuery, int nStartLine, int nEndLine)
 {
@@ -1184,6 +1218,7 @@ CTreeSitterParser::CollectInjectionRegions(TSNode& rootNode, const TSQuery* pQue
 	return injections;
 }
 
+// 機能: 埋め込み言語の座標を文書全体の座標に変換する
 void CTreeSitterParser::TranslateCoordinates(std::vector<HighlightEntry>& entries, uint32_t injectionStartRow, uint32_t injectionStartCol)
 {
 	for (auto& e : entries)
@@ -1199,6 +1234,7 @@ void CTreeSitterParser::TranslateCoordinates(std::vector<HighlightEntry>& entrie
 	}
 }
 
+// 機能: ハイライト範囲を行ごとの色ブロックに変換する
 void CTreeSitterParser::EmitLineBlocks(const std::vector<HighlightEntry>& entries, int layerPriority)
 {
 	for (const auto& h : entries)
@@ -1235,6 +1271,7 @@ void CTreeSitterParser::EmitLineBlocks(const std::vector<HighlightEntry>& entrie
  * recorded, and references are resolved to use the same highlight as their
  * matching definition.
  */
+// 機能: ハイライトクエリを実行して行ごとの色ブロックを作る
 void CTreeSitterParser::RunHighlightQuery(int nStartLine, int nEndLine)
 {
 	if (!m_pTree || !m_pLang || !m_pLang->GetHighlightQuery())
@@ -1260,6 +1297,7 @@ void CTreeSitterParser::RunHighlightQuery(int nStartLine, int nEndLine)
  * language grammar, runs highlights on the injected content, and merges
  * the results into the main highlight blocks.
  */
+// 機能: injections クエリを実行して埋め込み言語を解析する
 void CTreeSitterParser::RunInjectionQuery(int nStartLine, int nEndLine)
 {
 	if (!m_pTree || !m_pLang || !m_pLang->GetInjectionQuery())
@@ -1341,6 +1379,7 @@ void CTreeSitterParser::RunInjectionQuery(int nStartLine, int nEndLine)
 	}
 }
 
+// 機能: 行ごとの色ブロックのキャッシュを作る
 void CTreeSitterParser::BuildLineCache(int nStartLine, int nEndLine)
 {
 	// Convert the overlapping highlight intervals collected for each line into
@@ -1489,12 +1528,14 @@ static struct
 	{ LangServices::LanguageId::SRC_YAML, L"yaml" },
 };
 
+// 機能: tree-sitter 言語の登録簿の唯一のインスタンスを返す
 TreeSitterRegistry& TreeSitterRegistry::Instance()
 {
 	static TreeSitterRegistry instance;
 	return instance;
 }
 
+// 機能: 文法 DLL の場所を調べて言語を登録する
 void TreeSitterRegistry::Initialize(const std::wstring& sGrammarDir)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
@@ -1557,6 +1598,7 @@ void TreeSitterRegistry::Initialize(const std::wstring& sGrammarDir)
 	m_bInitialized = true;
 }
 
+// 機能: 言語名から言語定義を読み込んで返す
 const CTreeSitterLanguage* TreeSitterRegistry::GetLanguageForName(const std::wstring& sLangName)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
@@ -1606,6 +1648,7 @@ const CTreeSitterLanguage* TreeSitterRegistry::GetLanguageForName(const std::wst
  * 
  * This is used for comment filtering and other syntax-aware operations.
  */
+// 機能: 指定位置の構文ノード種別を返す (コメント判定などに使う)
 String CTreeSitterParser::GetNodeTypeAt(int nLineIndex, int nCharPos)
 {
 	EnsureParsed(nLineIndex);
@@ -1632,6 +1675,7 @@ String CTreeSitterParser::GetNodeTypeAt(int nLineIndex, int nCharPos)
 	return ucr::toTString(pszType);
 }
 
+// 機能: 対応する括弧の位置を構文木から探す
 bool CTreeSitterParser::FindMatchingBrace(int nLineIndex, int nCharPos, int& outLineIndex, int& outCharPos)
 {
 	EnsureParsed(nLineIndex);
@@ -1726,6 +1770,7 @@ bool CTreeSitterParser::FindMatchingBrace(int nLineIndex, int nCharPos, int& out
 	return false;
 }
 
+// 機能: 指定位置の識別子の定義のバイト範囲を求める
 bool CTreeSitterParser::TryGetDefinitionByteRangeAt(uint32_t byteOffset, uint32_t& defStartByte, uint32_t& defEndByte) const
 {
 	for (const auto& scope : m_localScopes)
@@ -1796,6 +1841,7 @@ bool CTreeSitterParser::TryGetDefinitionByteRangeAt(uint32_t byteOffset, uint32_
 	return false;
 }
 
+// 機能: バイト位置を行と文字位置に変換する
 bool CTreeSitterParser::ByteOffsetToLineChar(uint32_t byteOffset, int& nLineIndex, int& nCharPos) const
 {
 	if (m_lineStartBytes.empty())
@@ -1822,6 +1868,7 @@ bool CTreeSitterParser::ByteOffsetToLineChar(uint32_t byteOffset, int& nLineInde
 	return true;
 }
 
+// 機能: 名前から定義タグの位置を探す
 bool CTreeSitterParser::TryGetTagDefinitionByNameAt(int nLineIndex, int nCharPos, uint32_t& defStartByte, uint32_t& defEndByte) const
 {
 	if (!m_pTextBuffer || nLineIndex < 0 || nLineIndex >= m_pTextBuffer->GetLineCount())
@@ -1875,6 +1922,7 @@ bool CTreeSitterParser::TryGetTagDefinitionByNameAt(int nLineIndex, int nCharPos
 	return true;
 }
 
+// 機能: 指定位置の識別子の定義位置を返す
 bool CTreeSitterParser::FindDefinition(int nLineIndex, int nCharPos, int& nDefLine, int& nDefChar)
 {
 	EnsureParsed(nLineIndex);
@@ -1927,6 +1975,7 @@ bool CTreeSitterParser::FindDefinition(int nLineIndex, int nCharPos, int& nDefLi
 	return ByteOffsetToLineChar(defStartByte, nDefLine, nDefChar);
 }
 
+// 機能: 構文種別から tree-sitter の言語名を返す
 static const wchar_t* GetLanguageNameForId(LangServices::LanguageId id)
 {
 	for (const auto& mapping : s_map)
@@ -1940,6 +1989,7 @@ static const wchar_t* GetLanguageNameForId(LangServices::LanguageId id)
 /**
  * @brief Set the text buffer that this parser will operate on.
  */
+// 機能: 解析対象のテキストバッファを設定する
 void CTreeSitterParser::SetTextBuffer(LangServices::ITextBuffer* pTextBuffer)
 {
 	m_pTextBuffer = pTextBuffer;
@@ -1949,6 +1999,7 @@ void CTreeSitterParser::SetTextBuffer(LangServices::ITextBuffer* pTextBuffer)
 /**
  * @brief Parse a single line and return syntax highlighting information.
  */
+// 機能: 1 行分の構文ハイライト情報を返す
 std::vector<LangServices::TEXTBLOCK> CTreeSitterParser::ParseLine(int nLineIndex)
 {
 	if (m_bTreeSitterDisabled)
@@ -1989,6 +2040,7 @@ std::vector<LangServices::TEXTBLOCK> CTreeSitterParser::ParseLine(int nLineIndex
 /**
  * @brief Check if the given language type is supported by this parser factory.
  */
+// 機能: 構文種別に tree-sitter が対応しているかを判定する
 bool TreeSitterSyntaxParserFactory::IsSupported(LangServices::LanguageId type) const
 {
 	const auto* name = GetLanguageNameForId(type);

@@ -20,6 +20,7 @@ static const tchar_t SubstitutionFiltersRegPath[] = _T("SubstitutionFilters");
 /**
  * @brief Default constructor.
  */
+// 機能: 空の置換フィルタ一覧を作る
 SubstitutionFiltersList::SubstitutionFiltersList()
 : m_enabled(false)
 , m_pOptionsMgr(nullptr)
@@ -36,6 +37,7 @@ SubstitutionFiltersList::~SubstitutionFiltersList() = default;
  * @param [in] filter Filter string to add.
  * @param [in] enabled Is filter enabled?
  */
+// 機能: 置換フィルタを一覧に追加する
 void SubstitutionFiltersList::Add(const String& filter0, const String& filter1,
 	bool useRegExp, bool caseSensitive, bool matchWholeWordOnly, bool enabled)
 {
@@ -55,6 +57,7 @@ void SubstitutionFiltersList::Add(const String& filter0, const String& filter1,
  * @return Filter item from the index. If the index is beyond table limit,
  *  return the last item in the list.
  */
+// 機能: 指定番号の置換フィルタを返す
 const SubstitutionFilter& SubstitutionFiltersList::GetAt(size_t ind) const
 {
 	if (ind < m_items.size())
@@ -69,6 +72,7 @@ const SubstitutionFilter& SubstitutionFiltersList::GetAt(size_t ind) const
  * list are removed and new items added from the given list.
  * @param [in] list List to clone.
  */
+// 機能: 別の一覧から置換フィルタを複製する
 void SubstitutionFiltersList::CloneFrom(const SubstitutionFiltersList *list)
 {
 	Empty();
@@ -87,6 +91,7 @@ void SubstitutionFiltersList::CloneFrom(const SubstitutionFiltersList *list)
  * @param [in] list List to compare.
  * @return true if lists are identical, false otherwise.
  */
+// 機能: 2 つの置換フィルタ一覧が同じかを判定する
 bool SubstitutionFiltersList::Compare(const SubstitutionFiltersList *list) const
 {
 	if (list->GetCount() != GetCount())
@@ -117,6 +122,7 @@ bool SubstitutionFiltersList::Compare(const SubstitutionFiltersList *list) const
  * @brief Read filter list from the options system.
  * @param [in] pOptionsMgr Pointer to options system.
  */
+// 機能: 設定から置換フィルタ一覧を読み込む
 void SubstitutionFiltersList::Initialize(COptionsMgr *pOptionsMgr)
 {
 	assert(pOptionsMgr != nullptr);
@@ -165,6 +171,7 @@ void SubstitutionFiltersList::Initialize(COptionsMgr *pOptionsMgr)
 /**
  * @brief Save Substitution Filters to options system.
  */
+// 機能: 置換フィルタ一覧を設定に保存する
 void SubstitutionFiltersList::SaveFilters()
 {
 	assert(m_pOptionsMgr != nullptr);
@@ -245,6 +252,7 @@ void SubstitutionFiltersList::SaveFilters()
 	}
 }
 
+// 機能: 有効な置換フィルタから置換リストを作る
 std::shared_ptr<SubstitutionList> SubstitutionFiltersList::MakeSubstitutionList(bool throwIfInvalid)
 {
 	int i = 0;

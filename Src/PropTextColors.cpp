@@ -20,6 +20,7 @@
 /** 
  * @brief Default constructor.
  */
+// 機能: テキスト色の設定ページを初期化する
 PropTextColors::PropTextColors(COptionsMgr *optionsMgr, SyntaxColors *pColors)
  : OptionsPanel(optionsMgr, PropTextColors::IDD)
 , m_bCustomColors(false)
@@ -28,6 +29,7 @@ PropTextColors::PropTextColors(COptionsMgr *optionsMgr, SyntaxColors *pColors)
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropTextColors::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -60,6 +62,7 @@ END_MESSAGE_MAP()
  * @brief Reads options values from storage to UI.
  * (Property sheet calls this before displaying all property pages)
  */
+// 機能: 設定から画面項目へ色を読み込む
 void PropTextColors::ReadOptions()
 {
 	m_bCustomColors = GetOptionsMgr()->GetBool(OPT_CLR_DEFAULT_TEXT_COLORING) ? false : true;
@@ -70,6 +73,7 @@ void PropTextColors::ReadOptions()
  * @brief Writes options values from UI to storage.
  * (Property sheet calls this after displaying all property pages)
  */
+// 機能: 画面項目の色を設定に書き込む
 void PropTextColors::WriteOptions()
 {
 	GetOptionsMgr()->SaveOption(OPT_CLR_DEFAULT_TEXT_COLORING, !m_bCustomColors);
@@ -87,6 +91,7 @@ void PropTextColors::WriteOptions()
  * @param [in] colorButton Button for which to change color.
  * @param [in] colorIndex Index to color table.
  */
+// 機能: 色選択ダイアログで色を選ばせて保持する
 void PropTextColors::BrowseColorAndSave(CColorButton & colorButton, int colorIndex)
 {
 	// Ignore user if colors are slaved to system
@@ -110,6 +115,7 @@ void PropTextColors::BrowseColorAndSave(CColorButton & colorButton, int colorInd
 /** 
  * @brief User wants to change whitespace color
  */
+// 機能: 空白の背景色を変更する
 void PropTextColors::OnWhitespaceBackgroundColor() 
 {
 	BrowseColorAndSave(m_btnWhitespaceBackground, COLORINDEX_WHITESPACE);
@@ -118,6 +124,7 @@ void PropTextColors::OnWhitespaceBackgroundColor()
 /** 
  * @brief User wants to change regular background color
  */
+// 機能: 通常の背景色を変更する
 void PropTextColors::OnRegularBackgroundColor() 
 {
 	BrowseColorAndSave(m_btnRegularBackground, COLORINDEX_BKGND);
@@ -126,6 +133,7 @@ void PropTextColors::OnRegularBackgroundColor()
 /** 
  * @brief User wants to change regular text color
  */
+// 機能: 通常の文字色を変更する
 void PropTextColors::OnRegularTextColor() 
 {
 	BrowseColorAndSave(m_btnRegularText, COLORINDEX_NORMALTEXT);
@@ -134,6 +142,7 @@ void PropTextColors::OnRegularTextColor()
 /** 
  * @brief User wants to change regular selection background color
  */
+// 機能: 選択範囲の背景色を変更する
 void PropTextColors::OnSelectionBackgroundColor() 
 {
 	BrowseColorAndSave(m_btnSelectionBackground, COLORINDEX_SELBKGND);
@@ -142,6 +151,7 @@ void PropTextColors::OnSelectionBackgroundColor()
 /** 
  * @brief User wants to change regular selection text color
  */
+// 機能: 選択範囲の文字色を変更する
 void PropTextColors::OnSelectionTextColor() 
 {
 	BrowseColorAndSave(m_btnSelectionText, COLORINDEX_SELTEXT);
@@ -150,6 +160,7 @@ void PropTextColors::OnSelectionTextColor()
 /** 
  * @brief User wants to change margin background color
  */
+// 機能: 余白の背景色を変更する
 void PropTextColors::OnMarginBackgroundColor() 
 {
 	BrowseColorAndSave(m_btnMarginBackground, COLORINDEX_SELMARGIN);
@@ -162,6 +173,7 @@ void PropTextColors::OnMarginBackgroundColor()
  *  - LOAD_COLORS : Loads colors from registry
  * (No save operation because BrowseColorAndSave saves immediately when user chooses)
  */
+// 機能: 全ての色を画面へ読み込む / 画面から保存する / 既定値にする
 void PropTextColors::SerializeColorsToFromScreen(OPERATION op)
 {
 	if (op == SET_DEFAULTS)
@@ -185,6 +197,7 @@ void PropTextColors::SerializeColorsToFromScreen(OPERATION op)
  *  - LOAD_COLORS : Loads colors from registry
  * (No save operation because BrowseColorAndSave saves immediately when user chooses)
  */
+// 機能: 1 色を画面へ読み込む / 画面から保存する / 既定値にする
 void PropTextColors::SerializeColorToFromScreen(OPERATION op, CColorButton & btn, int colorIndex)
 {
 	switch (op)
@@ -199,6 +212,7 @@ void PropTextColors::SerializeColorToFromScreen(OPERATION op, CColorButton & btn
 /** 
  * @brief Set colors to track standard (theme) colors
  */
+// 機能: 標準 (テーマ) の色に従う設定にする
 void PropTextColors::OnDefaultsStandardColors()
 {
 	// Reset all text colors to default every time user checks defaults button
@@ -211,6 +225,7 @@ void PropTextColors::OnDefaultsStandardColors()
  * @brief Enable / disable color controls on dialog.
  * @param [in] bEnable If `true` color controls are enabled.
  */
+// 機能: 色ボタンの有効状態を切り替える
 void PropTextColors::EnableColorButtons(bool bEnable)
 {
 	EnableDlgItem(IDC_WHITESPACE_COLOR_LABEL, bEnable);

@@ -105,6 +105,7 @@ class CEditDropTargetImpl : public COleDropTarget
 private :
     CCrystalEditView * m_pOwner;
 public :
+    // 機能: ドロップ先の実装を初期化する
     explicit CEditDropTargetImpl (CCrystalEditView * pOwner)
       : m_pOwner(pOwner), m_pAlternateDropTarget(nullptr)
     {
@@ -126,6 +127,7 @@ public :
 
 IMPLEMENT_DYNCREATE (CCrystalEditView, CCrystalTextView)
 
+// 機能: 編集可能ビューを初期化する
 CCrystalEditView::CCrystalEditView ()
 : m_nLastReplaceLen(0)
 , m_bLastReplace(false)
@@ -140,11 +142,13 @@ CCrystalEditView::CCrystalEditView ()
 {
 }
 
+// 機能: 編集可能ビューを破棄する
 CCrystalEditView:: ~CCrystalEditView ()
 {
   delete m_pEditReplaceDlg;
 }
 
+// 機能: 構文種別を適用し、自動インデントなどの編集設定を反映する
 bool CCrystalEditView::
 DoSetTextType (LangServices::TextDefinition *def)
 {
@@ -236,6 +240,7 @@ END_MESSAGE_MAP ()
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalEditView message handlers
 
+// 機能: 表示状態を初期化する
 void CCrystalEditView::ResetView ()
 {
   // m_bAutoIndent = true;
@@ -244,6 +249,7 @@ void CCrystalEditView::ResetView ()
   CCrystalTextView::ResetView ();
 }
 
+// 機能: 編集可能かを確認する
 bool CCrystalEditView::
 QueryEditable ()
 {
@@ -252,30 +258,35 @@ QueryEditable ()
   return !m_pTextBuffer->GetReadOnly ();
 }
 
+// 機能: 貼り付ける
 void CCrystalEditView::
 OnEditPaste ()
 {
   Paste ();
 }
 
+// 機能: 「貼り付け」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditPaste (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (TextInClipboard ());
 }
 
+// 機能: 「切り取り」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditCut (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 切り取る
 void CCrystalEditView::
 OnEditCut ()
 {
   Cut ();
 }
 
+// 機能: 選択範囲を削除する
 bool CCrystalEditView::
 DeleteCurrentSelection ()
 {
@@ -297,6 +308,7 @@ DeleteCurrentSelection ()
   return false;
 }
 
+// 機能: 矩形選択範囲を削除する
 bool CCrystalEditView::
 DeleteCurrentColumnSelection (int nAction, bool bFlushUndoGroup /*= true*/, bool bUpdateCursorPosition /*= true*/)
 {
@@ -353,6 +365,7 @@ DeleteCurrentColumnSelection (int nAction, bool bFlushUndoGroup /*= true*/, bool
   return false;
 }
 
+// 機能: 矩形選択範囲を削除する (Undo グループ指定版)
 bool CCrystalEditView::
 DeleteCurrentColumnSelection2 (int nStartLine, int nEndLine, int nAction)
 {
@@ -396,6 +409,7 @@ DeleteCurrentColumnSelection2 (int nStartLine, int nEndLine, int nAction)
   return true;
 }
 
+// 機能: 矩形選択の各行にテキストを挿入する
 bool CCrystalEditView::
 InsertColumnText (int nLine, int nPos, const tchar_t* pszText, int cchText, int nAction, bool bFlushUndoGroup)
 {
@@ -491,6 +505,7 @@ InsertColumnText (int nLine, int nPos, const tchar_t* pszText, int cchText, int 
   return true;
 }
 
+// 機能: クリップボードの内容を挿入する
 void CCrystalEditView::
 Paste ()
 {
@@ -548,6 +563,7 @@ Paste ()
     }
 }
 
+// 機能: 選択範囲を切り取る
 void CCrystalEditView::
 Cut ()
 {
@@ -581,6 +597,7 @@ Cut ()
     DeleteCurrentColumnSelection (CE_ACTION_CUT);
 }
 
+// 機能: Delete キーで文字または選択範囲を削除する
 void CCrystalEditView::
 OnEditDelete ()
 {
@@ -619,6 +636,7 @@ OnEditDelete ()
     DeleteCurrentColumnSelection (CE_ACTION_DELETE);
 }
 
+// 機能: 文字入力を挿入する (上書きモード、自動インデント、括弧の自動処理を含む)
 void CCrystalEditView::
 OnChar (UINT nChar, UINT nRepCnt, UINT nFlags)
 {
@@ -766,6 +784,7 @@ OnChar (UINT nChar, UINT nRepCnt, UINT nFlags)
 //
 //  [JRT]: Added Support For "Disable Backspace At Start Of Line"
 //
+// 機能: BackSpace で直前の文字を削除する
 void CCrystalEditView::
 OnEditDeleteBack ()
 {
@@ -840,6 +859,7 @@ OnEditDeleteBack ()
   return;
 }
 
+// 機能: Tab で字下げする
 void CCrystalEditView::
 OnEditTab ()
 {
@@ -994,6 +1014,7 @@ OnEditTab ()
   m_pTextBuffer->FlushUndoGroup (this);
 }
 
+// 機能: Shift + Tab で字下げを戻す
 void CCrystalEditView::
 OnEditUntab ()
 {
@@ -1105,18 +1126,21 @@ OnEditUntab ()
     }
 }
 
+// 機能: ステータスバーの桁表示を更新する
 void CCrystalEditView::
 OnUpdateIndicatorCol (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (false);
 }
 
+// 機能: ステータスバーの上書きモード表示を更新する
 void CCrystalEditView::
 OnUpdateIndicatorOvr (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (m_bOvrMode);
 }
 
+// 機能: ステータスバーの読み取り専用表示を更新する
 void CCrystalEditView::
 OnUpdateIndicatorRead (CCmdUI * pCmdUI)
 {
@@ -1126,6 +1150,7 @@ OnUpdateIndicatorRead (CCmdUI * pCmdUI)
     pCmdUI->Enable (m_pTextBuffer->GetReadOnly ());
 }
 
+// 機能: 挿入 / 上書きモードを切り替える
 void CCrystalEditView::
 OnEditSwitchOvrmode ()
 {
@@ -1133,12 +1158,14 @@ OnEditSwitchOvrmode ()
   UpdateCaret ();
 }
 
+// 機能: 「上書きモード」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditSwitchOvrmode (CCmdUI * pCmdUI)
 {
   pCmdUI->SetCheck (m_bOvrMode ? 1 : 0);
 }
 
+// 機能: ドラッグがビューに入ったときの処理を行う
 DROPEFFECT CEditDropTargetImpl::
 OnDragEnter (CWnd * pWnd, COleDataObject * pDataObject, DWORD dwKeyState, CPoint point)
 {
@@ -1160,12 +1187,14 @@ OnDragEnter (CWnd * pWnd, COleDataObject * pDataObject, DWORD dwKeyState, CPoint
   return DROPEFFECT_MOVE;
 }
 
+// 機能: ドラッグがビューから出たときの処理を行う
 void CEditDropTargetImpl::
 OnDragLeave (CWnd * pWnd)
 {
   m_pOwner->HideDropIndicator ();
 }
 
+// 機能: ドラッグ中にドロップ位置を表示する
 DROPEFFECT CEditDropTargetImpl::
 OnDragOver (CWnd * pWnd, COleDataObject * pDataObject, DWORD dwKeyState, CPoint point)
 {
@@ -1220,6 +1249,7 @@ OnDragOver (CWnd * pWnd, COleDataObject * pDataObject, DWORD dwKeyState, CPoint 
   return DROPEFFECT_MOVE;
 }
 
+// 機能: ドロップされたテキストを挿入する
 BOOL CEditDropTargetImpl::
 OnDrop (CWnd * pWnd, COleDataObject * pDataObject, DROPEFFECT dropEffect, CPoint point)
 {
@@ -1270,6 +1300,7 @@ OnDrop (CWnd * pWnd, COleDataObject * pDataObject, DROPEFFECT dropEffect, CPoint
 
 }
 
+// 機能: ドラッグ中の自動スクロールを判定する
 DROPEFFECT CEditDropTargetImpl::
 OnDragScroll (CWnd * pWnd, DWORD dwKeyState, CPoint point)
 {
@@ -1281,6 +1312,7 @@ OnDragScroll (CWnd * pWnd, DWORD dwKeyState, CPoint point)
   return DROPEFFECT_MOVE;
 }
 
+// 機能: ドラッグ中に自動スクロールする
 void CCrystalEditView::
 DoDragScroll (const CPoint & point)
 {
@@ -1324,6 +1356,7 @@ DoDragScroll (const CPoint & point)
     }
 }
 
+// 機能: 代わりのドロップ先を設定する
 void CCrystalEditView::
 SetAlternateDropTarget (IDropTarget *pDropTarget)
 {
@@ -1334,6 +1367,7 @@ SetAlternateDropTarget (IDropTarget *pDropTarget)
   m_pDropTarget->m_pAlternateDropTarget->AddRef();
 }
 
+// 機能: ドロップされたテキストを位置に挿入する
 bool CCrystalEditView::
 DoDropText (COleDataObject * pDataObject, const CPoint & ptClient)
 {
@@ -1385,6 +1419,7 @@ DoDropText (COleDataObject * pDataObject, const CPoint & ptClient)
   return true;
 }
 
+// 機能: ドロップ先を登録する
 int CCrystalEditView::
 OnCreate (LPCREATESTRUCT lpCreateStruct)
 {
@@ -1398,6 +1433,7 @@ OnCreate (LPCREATESTRUCT lpCreateStruct)
   return 0;
 }
 
+// 機能: 自動スクロールのタイマーを処理する
 void CCrystalEditView::
 OnTimer (UINT_PTR nIDEvent)
 {
@@ -1418,6 +1454,7 @@ OnTimer (UINT_PTR nIDEvent)
   CCrystalTextView::OnTimer (nIDEvent);
 }
 
+// 機能: ドロップ先の登録を解除する
 void CCrystalEditView::
 OnDestroy ()
 {
@@ -1435,6 +1472,7 @@ OnDestroy ()
   CCrystalTextView::OnDestroy ();
 }
 
+// 機能: ドロップ位置のキャレットを表示する
 void CCrystalEditView::
 ShowDropIndicator (const CPoint & point)
 {
@@ -1459,6 +1497,7 @@ ShowDropIndicator (const CPoint & point)
     }
 }
 
+// 機能: ドロップ位置のキャレットを隠す
 void CCrystalEditView::
 HideDropIndicator ()
 {
@@ -1470,12 +1509,14 @@ HideDropIndicator ()
     }
 }
 
+// 機能: ドロップの効果 (コピー / 移動) を返す
 DROPEFFECT CCrystalEditView::
 GetDropEffect ()
 {
   return DROPEFFECT_COPY | DROPEFFECT_MOVE;
 }
 
+// 機能: 移動ドロップのときに元の範囲を削除する
 void CCrystalEditView::
 OnDropSource (DROPEFFECT de)
 {
@@ -1493,6 +1534,7 @@ OnDropSource (DROPEFFECT de)
     }
 }
 
+// 機能: テキストバッファの変更をビューに反映する
 void CCrystalEditView::
 UpdateView (CCrystalTextView * pSource, CUpdateContext * pContext, updateview_flags_t dwFlags, int nLineIndex /*= -1*/ )
 {
@@ -1512,6 +1554,7 @@ UpdateView (CCrystalTextView * pSource, CUpdateContext * pContext, updateview_fl
     }
 }
 
+// 機能: 置換ダイアログを表示する
 void CCrystalEditView::
 OnEditReplace ()
 {
@@ -1580,6 +1623,7 @@ OnEditReplace ()
   m_pEditReplaceDlg->ShowWindow(SW_SHOW);
 }
 
+// 機能: 前回の検索条件を保存する
 void CCrystalEditView::
 SaveLastSearch(LastSearchInfos *lastSearch)
 {
@@ -1610,6 +1654,7 @@ SaveLastSearch(LastSearchInfos *lastSearch)
  * - FIND_REGEXP: use the regular expression.
  * @return true if succeeded.
  */
+// 機能: 選択範囲を置換文字列で置き換える
 bool CCrystalEditView::
 ReplaceSelection (const tchar_t* pszNewText, size_t cchNewText, DWORD dwFlags, bool bGroupWithPrevious)
 {
@@ -1679,6 +1724,7 @@ ReplaceSelection (const tchar_t* pszNewText, size_t cchNewText, DWORD dwFlags, b
   return true;
 }
 
+// 機能: 「元に戻す」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditUndo (CCmdUI * pCmdUI)
 {
@@ -1714,12 +1760,14 @@ OnUpdateEditUndo (CCmdUI * pCmdUI)
     }
 }
 
+// 機能: 元に戻す
 void CCrystalEditView::
 OnEditUndo ()
 {
   DoEditUndo();
 }
 
+// 機能: 元に戻し、カーソルを変更位置へ移動する
 bool CCrystalEditView::
 DoEditUndo ()
 {
@@ -1740,12 +1788,14 @@ DoEditUndo ()
 }
 
 //  [JRT]
+// 機能: 行頭での BackSpace を無効にするかを設定する
 void CCrystalEditView::
 SetDisableBSAtSOL (bool bDisableBSAtSOL)
 {
   m_bDisableBSAtSOL = bDisableBSAtSOL;
 }
 
+// 機能: 別のビューから編集設定をコピーする
 void CCrystalEditView::
 CopyProperties (CCrystalTextView* pSource)
 {
@@ -1758,12 +1808,14 @@ CopyProperties (CCrystalTextView* pSource)
   m_bAutoIndent = pSourceEditView->m_bAutoIndent;
 }
 
+// 機能: やり直す
 void CCrystalEditView::
 OnEditRedo ()
 {
   DoEditRedo();
 }
 
+// 機能: やり直し、カーソルを変更位置へ移動する
 bool CCrystalEditView::
 DoEditRedo ()
 {
@@ -1783,6 +1835,7 @@ DoEditRedo ()
   return false;
 }
 
+// 機能: 「やり直し」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditRedo (CCmdUI * pCmdUI)
 {
@@ -1818,24 +1871,28 @@ OnUpdateEditRedo (CCmdUI * pCmdUI)
     }
 }
 
+// 機能: 開き括弧かを判定する
 bool
 isopenbrace (tchar_t c)
 {
   return c == _T ('{') || c == _T ('(') || c == _T ('[') || c == _T ('<');
 }
 
+// 機能: 閉じ括弧かを判定する
 bool
 isclosebrace (tchar_t c)
 {
   return c == _T ('}') || c == _T (')') || c == _T (']') || c == _T ('>');
 }
 
+// 機能: 文字列が開き括弧かを判定する
 bool
 isopenbrace (const tchar_t* s)
 {
   return s[1] == _T ('\0') && isopenbrace (*s);
 }
 
+// 機能: 文字列が閉じ括弧かを判定する
 bool
 isclosebrace (const tchar_t* s)
 {
@@ -1845,6 +1902,7 @@ isclosebrace (const tchar_t* s)
 int bracetype (tchar_t c);
 int bracetype (const tchar_t* s);
 
+// 機能: テキストバッファの変更を受け取る
 void CCrystalEditView::
 OnTextBufferChanged(bool bInsert, const CEPoint & ptStartPos, const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText, int nActionType)
 {
@@ -1852,6 +1910,7 @@ OnTextBufferChanged(bool bInsert, const CEPoint & ptStartPos, const CEPoint & pt
     m_pSyntaxParser->NotifyEdit(bInsert, ptStartPos, ptEndPos, pszText, cchText, nActionType);
 }
 
+// 機能: 編集操作後に自動インデントなどを行う
 void CCrystalEditView::
 OnEditOperation (int nAction, const tchar_t* pszText, size_t cchText)
 {
@@ -2088,6 +2147,7 @@ OnEditOperation (int nAction, const tchar_t* pszText, size_t cchText)
     }
 }
 
+// 機能: 入力中の単語を文書内の単語で補完する
 void CCrystalEditView::
 OnEditAutoComplete ()
 {
@@ -2143,6 +2203,7 @@ OnEditAutoComplete ()
     }
 }
 
+// 機能: 「補完」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditAutoComplete (CCmdUI * pCmdUI)
 {
@@ -2152,12 +2213,14 @@ OnUpdateEditAutoComplete (CCmdUI * pCmdUI)
   pCmdUI->Enable (ptCursorPos.x > 0 && ptCursorPos.y > 0 && (nLength == ptCursorPos.x || !xisalnum (*pszText)) && xisalnum (pszText[-1]));
 }
 
+// 機能: 「小文字に変換」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditLowerCase (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 選択範囲を小文字に変換する
 void CCrystalEditView::
 OnEditLowerCase ()
 {
@@ -2198,12 +2261,14 @@ OnEditLowerCase ()
     }
 }
 
+// 機能: 「大文字に変換」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditUpperCase (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 選択範囲を大文字に変換する
 void CCrystalEditView::
 OnEditUpperCase ()
 {
@@ -2244,12 +2309,14 @@ OnEditUpperCase ()
     }
 }
 
+// 機能: 「大小文字を反転」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditSwapCase (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 選択範囲の大小文字を反転する
 void CCrystalEditView::
 OnEditSwapCase ()
 {
@@ -2294,12 +2361,14 @@ OnEditSwapCase ()
     }
 }
 
+// 機能: 「先頭を大文字に」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditCapitalize (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 選択範囲の単語の先頭を大文字にする
 void CCrystalEditView::
 OnEditCapitalize ()
 {
@@ -2357,12 +2426,14 @@ OnEditCapitalize ()
     }
 }
 
+// 機能: 「文の先頭を大文字に」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateEditSentence (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 選択範囲の文の先頭を大文字にする
 void CCrystalEditView::
 OnEditSentence ()
 {
@@ -2425,12 +2496,14 @@ OnEditSentence ()
 }
 
 //BEGIN SW
+// 機能: 「最後の変更位置へ」メニューの状態を更新する
 void CCrystalEditView::OnUpdateEditGotoLastChange( CCmdUI *pCmdUI )
 {
   CEPoint	ptLastChange = m_pTextBuffer->GetLastChangePos();
   pCmdUI->Enable( ptLastChange.x > 0 && ptLastChange.y > -1 );
 }
 
+// 機能: 最後に変更した位置へ移動する
 void CCrystalEditView::OnEditGotoLastChange()
 {
   CEPoint	ptLastChange = m_pTextBuffer->GetLastChangePos();
@@ -2444,6 +2517,7 @@ void CCrystalEditView::OnEditGotoLastChange()
 }
 //END SW
 
+// 機能: スペルチェック用に行を渡す
 int CCrystalEditView::SpellGetLine (struct SpellData_t *pdata)
 {
   CCrystalEditView *pView = static_cast<CCrystalEditView*>(pdata->pUserData);
@@ -2471,6 +2545,7 @@ int CCrystalEditView::SpellGetLine (struct SpellData_t *pdata)
   return 0;
 }
 
+// 機能: スペルチェックの結果を反映する
 int CCrystalEditView::SpellNotify (int nEvent, struct SpellData_t *pdata)
 {
   CCrystalEditView *pView = static_cast<CCrystalEditView*>(pdata->pUserData);
@@ -2530,6 +2605,7 @@ int (*CCrystalEditView::SpellInit) (SpellData*);
 int (*CCrystalEditView::SpellCheck) (SpellData*);
 int (*CCrystalEditView::SpellConfig) (SpellData*);
 
+// 機能: スペルチェック用 DLL を読み込む
 bool CCrystalEditView::LoadSpellDll (bool bAlert /*= true*/)
 {
   if (hSpellDll != nullptr)
@@ -2559,6 +2635,7 @@ bool CCrystalEditView::LoadSpellDll (bool bAlert /*= true*/)
   return hSpellDll != nullptr;
 }
 
+// 機能: 「スペルチェック」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateToolsSpelling (CCmdUI * pCmdUI)
 {
@@ -2567,6 +2644,7 @@ OnUpdateToolsSpelling (CCmdUI * pCmdUI)
   pCmdUI->Enable (LoadSpellDll (false) && ptCursorPos.y < nLines);
 }
 
+// 機能: スペルチェックを実行する
 void CCrystalEditView::
 OnToolsSpelling ()
 {
@@ -2590,12 +2668,14 @@ OnToolsSpelling ()
     }
 }
 
+// 機能: 「文字コード変換」メニューの状態を更新する
 void CCrystalEditView::
 OnUpdateToolsCharCoding (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (IsSelection ());
 }
 
+// 機能: 選択範囲の文字コードを変換する
 void CCrystalEditView::
 OnToolsCharCoding ()
 {
@@ -2647,6 +2727,7 @@ OnToolsCharCoding ()
     }
 }
 
+// 機能: カーソルの右の単語を削除する
 void CCrystalEditView::
 OnEditDeleteWord ()
 {
@@ -2670,6 +2751,7 @@ OnEditDeleteWord ()
     }
 }
 
+// 機能: カーソルの左の単語を削除する
 void CCrystalEditView::
 OnEditDeleteWordBack ()
 {
@@ -2693,6 +2775,7 @@ OnEditDeleteWordBack ()
     }
 }
 
+// 機能: フォーカス喪失時の処理を行う
 void CCrystalEditView::
 OnKillFocus (CWnd * pNewWnd)
 {
@@ -2700,156 +2783,182 @@ OnKillFocus (CWnd * pNewWnd)
   CCrystalTextView::OnKillFocus (pNewWnd);
 }
 
+// 機能: カーソルを 1 文字左へ移動する
 void CCrystalEditView::OnCharLeft()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnCharLeft();
 }
 
+// 機能: 選択しながら 1 文字左へ移動する
 void CCrystalEditView::OnExtCharLeft()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtCharLeft();
 }
 
+// 機能: カーソルを 1 文字右へ移動する
 void CCrystalEditView::OnCharRight()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnCharRight();
 }
 
+// 機能: 選択しながら 1 文字右へ移動する
 void CCrystalEditView::OnExtCharRight()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtCharRight();
 }
 
+// 機能: カーソルを 1 単語左へ移動する
 void CCrystalEditView::OnWordLeft()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnWordLeft();
 }
 
+// 機能: 選択しながら 1 単語左へ移動する
 void CCrystalEditView::OnExtWordLeft()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtWordLeft();
 }
 
+// 機能: カーソルを 1 単語右へ移動する
 void CCrystalEditView::OnWordRight()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnWordRight();
 }
 
+// 機能: 選択しながら 1 単語右へ移動する
 void CCrystalEditView::OnExtWordRight()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtWordRight();
 }
 
+// 機能: カーソルを 1 行上へ移動する
 void CCrystalEditView::OnLineUp()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnLineUp();
 }
 
+// 機能: 選択しながら 1 行上へ移動する
 void CCrystalEditView::OnExtLineUp()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtLineUp();
 }
 
+// 機能: カーソルを 1 行下へ移動する
 void CCrystalEditView::OnLineDown()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnLineDown();
 }
 
+// 機能: 選択しながら 1 行下へ移動する
 void CCrystalEditView::OnExtLineDown()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtLineDown();
 }
 
+// 機能: カーソルを 1 画面上へ移動する
 void CCrystalEditView::OnPageUp()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnPageUp();
 }
 
+// 機能: 選択しながら 1 画面上へ移動する
 void CCrystalEditView::OnExtPageUp()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtPageUp();
 }
 
+// 機能: カーソルを 1 画面下へ移動する
 void CCrystalEditView::OnPageDown()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnPageDown();
 }
 
+// 機能: 選択しながら 1 画面下へ移動する
 void CCrystalEditView::OnExtPageDown()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtPageDown();
 }
 
+// 機能: カーソルを行末へ移動する
 void CCrystalEditView::OnLineEnd()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnLineEnd();
 }
 
+// 機能: 選択しながら行末へ移動する
 void CCrystalEditView::OnExtLineEnd()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtLineEnd();
 }
 
+// 機能: カーソルを行頭へ移動する
 void CCrystalEditView::OnHome()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnHome();
 }
 
+// 機能: 選択しながら行頭へ移動する
 void CCrystalEditView::OnExtHome()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtHome();
 }
 
+// 機能: カーソルを文書の先頭へ移動する
 void CCrystalEditView::OnTextBegin()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnTextBegin();
 }
 
+// 機能: 選択しながら文書の先頭へ移動する
 void CCrystalEditView::OnExtTextBegin()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtTextBegin();
 }
 
+// 機能: カーソルを文書の末尾へ移動する
 void CCrystalEditView::OnTextEnd()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnTextEnd();
 }
 
+// 機能: 選択しながら文書の末尾へ移動する
 void CCrystalEditView::OnExtTextEnd()
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnExtTextEnd();
 }
 
+// 機能: クリックでカーソル移動と選択開始を行う
 void CCrystalEditView::OnLButtonDown(UINT nFlags, CPoint point)
 {
   m_bMergeUndo = false;
   CCrystalTextView::OnLButtonDown(nFlags, point);
 }
 
+// 機能: 右クリックでカーソルを移動する
 void CCrystalEditView::OnRButtonDown(UINT nFlags, CPoint point)
 {
   m_bMergeUndo = false;

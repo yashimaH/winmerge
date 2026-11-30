@@ -207,12 +207,14 @@ static const tchar_t * s_apszVhdlFunctionList[] =
     _T ("writeline"),
   };
 
+// 機能: VHDL のキーワードかを判定する
 static bool
 IsVhdlKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI(s_apszVhdlKeywordList, pszChars, nLength);
 }
 
+// 機能: VHDL の属性名かを判定する
 static bool
 IsVhdlAttribute (const tchar_t *pszChars, int nLength, int *nAttributeBegin)
 {
@@ -227,18 +229,21 @@ IsVhdlAttribute (const tchar_t *pszChars, int nLength, int *nAttributeBegin)
   return false;
 }
 
+// 機能: VHDL の型名かを判定する
 static bool
 IsVhdlType (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI(s_apszVhdlTypeList, pszChars, nLength);
 }
 
+// 機能: VHDL の関数名かを判定する
 static bool
 IsVhdlFunction (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI(s_apszVhdlFunctionList, pszChars, nLength);
 }
 
+// 機能: VHDL の数値リテラルかを判定する
 static bool
 IsVhdlNumber (const tchar_t *pszChars, int nLength)
 {
@@ -320,6 +325,7 @@ IsVhdlNumber (const tchar_t *pszChars, int nLength)
   return true;
 }
 
+// 機能: VHDL の文字リテラルかを判定する
 static bool
 IsVhdlChar (const tchar_t *pszChars, int nLength)
 {
@@ -328,6 +334,7 @@ IsVhdlChar (const tchar_t *pszChars, int nLength)
   return false;
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I, unsigned &dwCookie, int &nAttributeBegin)
 {
@@ -362,6 +369,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: VHDL の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineVhdl (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

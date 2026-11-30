@@ -10,6 +10,7 @@
 namespace ColorSchemes
 {
 
+// 機能: 配色スキームを置くフォルダの一覧を返す
 std::vector<String> GetColorSchemesFolders()
 {
 	std::vector<String> folders;
@@ -19,12 +20,14 @@ std::vector<String> GetColorSchemesFolders()
 	return folders;
 }
 
+// 機能: ユーザー用の配色スキームフォルダを返す
 String GetPrivateColorSchemesFolder(bool useMyDocument)
 {
 	const auto folders = GetColorSchemesFolders();
 	return folders[useMyDocument ? 2 : 1];
 }
 
+// 機能: パスがユーザー用の配色スキームかを判定する
 bool IsPrivateColorSchemePath(const String& path)
 {
 	const String parentFolder = paths::GetParentPath(path);
@@ -41,6 +44,7 @@ bool IsPrivateColorSchemePath(const String& path)
 	return false;
 }
 
+// 機能: 配色スキーム名から ini ファイルのパスを返す
 String GetColorSchemePath(const String& name)
 {
 	for (const String& folder : GetColorSchemesFolders())
@@ -52,6 +56,7 @@ String GetColorSchemePath(const String& name)
 	return _T("");
 }
 
+// 機能: 利用できる配色スキーム名の一覧を返す
 std::vector<String> GetColorSchemeNames()
 {
 	DirItemArray files;

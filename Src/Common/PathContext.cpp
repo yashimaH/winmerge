@@ -14,6 +14,7 @@
  * @brief Get path.
  * @param [in] sbNormalized true if path is wanted in normalized format.
  */
+// 機能: パスを返す (必要なら正規化する)
 String PathInfo::GetPath(bool bNormalized /*= true*/) const
 { 
 	if (!bNormalized)
@@ -25,22 +26,26 @@ String PathInfo::GetPath(bool bNormalized /*= true*/) const
 /**
  * @brief Normalize path.
  */
+// 機能: パスを正規化する
 void PathInfo::NormalizePath()
 {
 	paths::normalize(m_sPath);
 }
 
+// 機能: 空のパスの組を作る
 PathContext::PathContext()
 {
 	m_nFiles = 0;
 }
 
+// 機能: 1 つのパスから組を作る
 PathContext::PathContext(const String& sLeft)
 {
 	m_nFiles = 1;
 	m_path[0].SetPath(sLeft);
 }
 
+// 機能: 2 つのパスから組を作る
 PathContext::PathContext(const String& sLeft, const String& sRight)
 {
 	m_nFiles = 2;
@@ -48,6 +53,7 @@ PathContext::PathContext(const String& sLeft, const String& sRight)
 	m_path[1].SetPath(sRight);
 }
 
+// 機能: 3 つのパスから組を作る
 PathContext::PathContext(const String& sLeft, const String& sMiddle, const String& sRight)
 {
 	m_nFiles = 3;
@@ -56,6 +62,7 @@ PathContext::PathContext(const String& sLeft, const String& sMiddle, const Strin
 	m_path[2].SetPath(sRight);
 }
 
+// 機能: パスの配列から組を作る
 PathContext::PathContext(const std::vector<String> &paths)
 {
 	m_nFiles = static_cast<int>(paths.size());
@@ -63,18 +70,21 @@ PathContext::PathContext(const std::vector<String> &paths)
 		m_path[i].SetPath(paths[i]);
 }
 
+// 機能: 指定番号のパスを返す
 String PathContext::GetAt(int nIndex) const
 {
 	assert(nIndex < m_nFiles);
 	return m_path[nIndex].GetPath();
 }
 
+// 機能: 指定番号のパスへの参照を返す
 String& PathContext::GetElement(int nIndex)
 {
 	assert(nIndex < m_nFiles);
 	return m_path[nIndex].GetRef();
 }
 
+// 機能: 指定番号のパスを設定する
 void PathContext::SetAt(int nIndex, const String& newElement)
 {
 	assert(nIndex < m_nFiles);
@@ -84,6 +94,7 @@ void PathContext::SetAt(int nIndex, const String& newElement)
 /**
  * @brief Empty m_path array
  */
+// 機能: 全パスを消去する
 void PathContext::RemoveAll()
 {
 	m_nFiles = 0;
@@ -96,6 +107,7 @@ void PathContext::RemoveAll()
  * @brief Return left path.
  * @param [in] sNormalized If true normalized path is returned.
  */
+// 機能: 左のパスを返す
 String PathContext::GetLeft(bool bNormalized) const
 {
 	if (m_nFiles == 0)
@@ -107,6 +119,7 @@ String PathContext::GetLeft(bool bNormalized) const
  * @brief Return right path.
  * @param [in] sNormalized If true normalized path is returned.
  */
+// 機能: 右のパスを返す
 String PathContext::GetRight(bool bNormalized) const
 {
 	if (m_nFiles < 2)
@@ -118,6 +131,7 @@ String PathContext::GetRight(bool bNormalized) const
  * @brief Return middle path.
  * @param [in] sNormalized If true normalized path is returned.
  */
+// 機能: 中央のパスを返す
 String PathContext::GetMiddle(bool bNormalized) const
 {
 	if (m_nFiles < 3)
@@ -130,6 +144,7 @@ String PathContext::GetMiddle(bool bNormalized) const
  * @param [in] index index of path to return
  * @param [in] sNormalized If true normalized path is returned.
  */
+// 機能: 指定番号のパスを返す
 String PathContext::GetPath(int index, bool bNormalized) const
 {
 	return m_path[index].GetPath(bNormalized);
@@ -139,6 +154,7 @@ String PathContext::GetPath(int index, bool bNormalized) const
  * @brief Set left path.
  * @param [in] path New path for item.
  */
+// 機能: 左のパスを設定する
 void PathContext::SetLeft(const String& path, bool bNormalized)
 {
 	if (m_nFiles == 0)
@@ -152,6 +168,7 @@ void PathContext::SetLeft(const String& path, bool bNormalized)
  * @brief Set right path.
  * @param [in] path New path for item.
  */
+// 機能: 右のパスを設定する
 void PathContext::SetRight(const String& path, bool bNormalized)
 {
 	if (m_nFiles < 2)
@@ -165,6 +182,7 @@ void PathContext::SetRight(const String& path, bool bNormalized)
  * @brief Set middle path.
  * @param [in] path New path for item.
  */
+// 機能: 中央のパスを設定する
 void PathContext::SetMiddle(const String& path, bool bNormalized)
 {
 	if (m_nFiles < 3)
@@ -182,6 +200,7 @@ void PathContext::SetMiddle(const String& path, bool bNormalized)
  * @param [in] index index of path to set
  * @param [in] path New path for item.
  */
+// 機能: 指定番号のパスを設定する
 void PathContext::SetPath(int index, const String& path, bool bNormalized)
 {
 	if (index >= sizeof(m_path)/sizeof(m_path[0]))
@@ -196,6 +215,7 @@ void PathContext::SetPath(int index, const String& path, bool bNormalized)
 /**
  * @brief Swap paths.
  */
+// 機能: 2 つのパスを入れ替える
 void PathContext::Swap(int nFromIndex, int nToIndex)
 {
 	if ((nFromIndex >= 0 && nFromIndex < m_nFiles) && (nToIndex >= 0 && nToIndex < m_nFiles))

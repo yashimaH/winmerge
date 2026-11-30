@@ -10,6 +10,7 @@
 
 namespace FolderStats
 {
+	// 機能: フォルダ内のファイル数や合計サイズを集計する
 	FolderStatsResult ScanFolder(const String& path, bool recursive)
 	{
 		FolderStatsResult result;

@@ -7,6 +7,7 @@
 #include "MyColorDialog.h"
 #include "DarkModeLib.h"
 
+// 機能: ダークモード対応の色選択ダイアログを作る
 CMyColorDialog::CMyColorDialog(COLORREF clrInit, DWORD dwFlags, CWnd* pParentWnd) : 
 	CColorDialog(clrInit, dwFlags, pParentWnd)
 {

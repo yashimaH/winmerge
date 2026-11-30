@@ -38,6 +38,7 @@ namespace ConflictFileParser
  * @param [in] conflictFileName Full path to file to check.
  * @return true if given file is a conflict file, false otherwise.
  */
+// 機能: ファイルに衝突マーカー (<<<<<<< など) が含まれるかを判定する
 bool IsConflictFile(const String& conflictFileName)
 {
 	UniMemFile conflictFile;
@@ -79,6 +80,7 @@ bool IsConflictFile(const String& conflictFileName)
  * @param [out] bNestedConflicts returned as true if nested conflicts found.
  * @return true if conflict file was successfully parsed, false otherwise.
  */
+// 機能: 衝突マーカー付きファイルを自分側 / 相手側 (/ 共通祖先) の各ファイルに分解する
 bool ParseConflictFile(const String& conflictFileName,
 		const String& workingCopyFileName, const String& newRevisionFileName, const String& baseRevisionFileName,
 		int iGuessEncodingType, bool &bNestedConflicts, bool &b3way)

@@ -17,6 +17,7 @@ namespace CompareEngines
 
 BinaryCompare::~BinaryCompare() = default;
 
+// 機能: 2 ファイルの内容をバイナリで比較する
 static int compare_files(const String& file1, const String& file2, const IAbortable *piAbortable)
 {
 	const size_t bufsize = 1024 * 256;
@@ -71,6 +72,7 @@ static int compare_files(const String& file1, const String& file2, const IAborta
  * @brief Compare two specified files, byte-by-byte
  * @param [in,out] di Diffitem info. Results are written to di.diffcode.
  */
+// 機能: 2 / 3 ファイルをバイナリで比較して結果コードを返す
 void BinaryCompare::CompareFiles(DIFFITEM& di) const
 {
 	PathContext files;

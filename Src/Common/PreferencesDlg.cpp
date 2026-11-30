@@ -31,6 +31,7 @@
 
 const tchar_t PATHDELIM = '>';
 
+// 機能: 設定ダイアログを初期化し、各設定ページを作る
 CPreferencesDlg::CPreferencesDlg(COptionsMgr *regOptions, SyntaxColors *colors,
 		UINT nMenuID /*= 0*/, CWnd* pParent /*= nullptr*/)   // standard constructor
 : CTrDialog(IDD_PREFERENCES, pParent)
@@ -65,10 +66,12 @@ CPreferencesDlg::CPreferencesDlg(COptionsMgr *regOptions, SyntaxColors *colors,
 	UNREFERENCED_PARAMETER(nMenuID);
 }
 
+// 機能: 設定ダイアログを破棄する
 CPreferencesDlg::~CPreferencesDlg()
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CPreferencesDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -92,6 +95,7 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CPreferencesDlg message handlers
 
+// 機能: 設定ページのツリーを作り、設定を読み込む
 BOOL CPreferencesDlg::OnInitDialog() 
 {
 	CTrDialog::OnInitDialog();
@@ -144,6 +148,7 @@ BOOL CPreferencesDlg::OnInitDialog()
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }
 
+// 機能: 全ページの設定を保存して閉じる
 void CPreferencesDlg::OnOK()
 {
 	CDialog::OnOK();
@@ -154,6 +159,7 @@ void CPreferencesDlg::OnOK()
 	AfxGetApp()->WriteProfileInt(_T("Settings"), _T("OptStartPage"), m_pphost.GetActiveIndex());
 }
 
+// 機能: サイズ変更に合わせてページを配置する
 void CPreferencesDlg::OnSize(UINT nType, int cx, int cy)
 {
 	CWnd::OnSize(nType, cx, cy);
@@ -167,17 +173,20 @@ void CPreferencesDlg::OnSize(UINT nType, int cx, int cy)
 	}
 }
 	
+// 機能: ヘルプを開く
 void CPreferencesDlg::OnHelpButton() 
 {
 	CMergeApp::ShowHelp(OptionsHelpLocation);
 }
 
+// 機能: ページをツリーの指定位置に追加する
 void CPreferencesDlg::AddPage(CPropertyPage* pPage, UINT nResourceID)
 {
 	String sPath = I18n::LoadString(nResourceID);
 	AddPage(pPage, sPath.c_str());
 }
 
+// 機能: ページを親と子の見出し付きで追加する
 void CPreferencesDlg::AddPage(CPropertyPage* pPage, UINT nTopHeading, UINT nSubHeading)
 {
 	String sPath = I18n::LoadString(nTopHeading);
@@ -186,6 +195,7 @@ void CPreferencesDlg::AddPage(CPropertyPage* pPage, UINT nTopHeading, UINT nSubH
 	AddPage(pPage, sPath.c_str());
 }
 
+// 機能: ページを見出しのパスで追加する
 void CPreferencesDlg::AddPage(CPropertyPage* pPage, const tchar_t* szPath)
 {
 	if (m_pphost.AddPage(pPage))
@@ -226,6 +236,7 @@ void CPreferencesDlg::AddPage(CPropertyPage* pPage, const tchar_t* szPath)
 	}
 }
 
+// 機能: ツリーの選択に応じてページを切り替える
 void CPreferencesDlg::OnSelchangedPages(NMHDR* pNMHDR, LRESULT* pResult) 
 {
 	UNREFERENCED_PARAMETER(pNMHDR);
@@ -251,6 +262,7 @@ void CPreferencesDlg::OnSelchangedPages(NMHDR* pNMHDR, LRESULT* pResult)
 	*pResult = 0;
 }
 
+// 機能: 表示するページを設定する
 void CPreferencesDlg::SetActivePage(int nPage)
 {
 	m_pphost.SetActivePage(nPage, false);
@@ -263,6 +275,7 @@ void CPreferencesDlg::SetActivePage(int nPage)
 		m_tcPages.SelectItem(hti);
 }
 
+// 機能: ツリー項目のパスを返す
 CString CPreferencesDlg::GetItemPath(HTREEITEM hti)
 {
 	CString sPath = m_tcPages.GetItemText(hti);
@@ -281,6 +294,7 @@ CString CPreferencesDlg::GetItemPath(HTREEITEM hti)
  * @brief Read options from storage to UI controls.
  * @param [in] bUpdate If `true` UpdateData() is called
  */
+// 機能: 設定を全ページの画面項目に読み込む
 void CPreferencesDlg::ReadOptions(bool bUpdate)
 {
 	m_pageGeneral.ReadOptions();
@@ -339,6 +353,7 @@ void CPreferencesDlg::ReadOptions(bool bUpdate)
 /**
  * @brief Write options from UI to storage.
  */
+// 機能: 全ページの画面項目を設定に書き込む
 void CPreferencesDlg::SaveOptions()
 {
 	m_pageGeneral.WriteOptions();
@@ -371,6 +386,7 @@ void CPreferencesDlg::SaveOptions()
 /**
  * @brief Imports options from file.
  */
+// 機能: 設定をファイルから読み込む
 void CPreferencesDlg::OnImportButton()
 {
 	String s;
@@ -393,6 +409,7 @@ void CPreferencesDlg::OnImportButton()
 /**
  * @brief Exports options to file.
  */
+// 機能: 設定をファイルへ書き出す
 void CPreferencesDlg::OnExportButton()
 {
 	String settingsFile;
@@ -415,6 +432,7 @@ void CPreferencesDlg::OnExportButton()
 	}
 }
 
+// 機能: 配色スキームの変更を色関係のページに反映する
 LRESULT CPreferencesDlg::OnColorSchemeChanged(WPARAM wParams, LPARAM lParam)
 {
 	Options::SyntaxColors::Load(m_pOptionsMgr, m_pSyntaxColors.get());
@@ -431,6 +449,7 @@ LRESULT CPreferencesDlg::OnColorSchemeChanged(WPARAM wParams, LPARAM lParam)
  * @param [in] pPage Propertypage to update.
  * @param bSaveAndValidate UpdateData direction parameter.
  */
+// 機能: ページが作られていれば画面項目とデータを同期する
 void CPreferencesDlg::SafeUpdatePage(CPropertyPage* pPage, bool bSaveAndValidate)
 {
 	if (pPage->GetSafeHwnd() != nullptr)

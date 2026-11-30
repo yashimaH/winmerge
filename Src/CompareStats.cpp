@@ -12,6 +12,7 @@
 /** 
  * @brief Constructor, initializes critical section.
  */
+// 機能: 比較統計を初期化する
 CompareStats::CompareStats(int nDirs)
 : m_nTotalItems(0)
 , m_nComparedItems(0)
@@ -32,6 +33,7 @@ CompareStats::~CompareStats() = default;
  * @brief Add compared item.
  * @param [in] code Resultcode to add.
  */
+// 機能: 比較した項目を結果ごとに数える
 void CompareStats::AddItem(int code)
 {
 	if (code != -1)
@@ -47,6 +49,7 @@ void CompareStats::AddItem(int code)
 /**
 * @brief Return item taking most time among current items.
 */
+// 機能: 比較中の項目で最も時間がかかっているものを返す
 const DIFFITEM *CompareStats::GetCurDiffItem()
 {
 	if (m_rgThreadState.empty())
@@ -75,6 +78,7 @@ const DIFFITEM *CompareStats::GetCurDiffItem()
  * @brief Reset comparestats.
  * Use this function to reset stats before new compare.
  */
+// 機能: 統計を初期化する
 void CompareStats::Reset()
 {
 	std::fill(std::begin(m_counts), std::end(m_counts), 0);
@@ -89,6 +93,7 @@ void CompareStats::Reset()
  * @brief Change compare state.
  * @param [in] state New compare state.
  */
+// 機能: 比較の状態 (開始 / 比較中 / 完了) を設定する
 void CompareStats::SetCompareState(CompareStats::CMP_STATE state)
 {
 	// New compare starting so reset ready status
@@ -106,6 +111,7 @@ void CompareStats::SetCompareState(CompareStats::CMP_STATE state)
  * @param [in] diffcode DIFFITEM.diffcode to convert.
  * @return Compare result.
  */
+// 機能: 比較結果コードを統計の分類に変換する
 CompareStats::RESULT CompareStats::GetResultFromCode(unsigned diffcode) const
 {
 	DIFFCODE di(diffcode);
@@ -176,6 +182,7 @@ CompareStats::RESULT CompareStats::GetResultFromCode(unsigned diffcode) const
 	}
 }
 
+// 機能: 2 つの側の統計を入れ替える
 void CompareStats::Swap(int idx1, int idx2)
 {
 	idx2 = m_nDirs < 3 ? idx2 + 1 : idx2;

@@ -26,6 +26,7 @@
 /** 
  * @brief Constructor initialising members.
  */
+// 機能: 一般設定ページを初期化する
 PropGeneral::PropGeneral(COptionsMgr *optionsMgr) 
 	: OptionsPanel(optionsMgr, PropGeneral::IDD)
 	, m_bScroll(false)
@@ -53,10 +54,12 @@ PropGeneral::PropGeneral(COptionsMgr *optionsMgr)
 	BindOption(OPT_AUTO_RELOAD_MODIFIED_FILES, m_nFileReloadMode, IDC_AUTO_RELOAD_MODIFIED_FILES, DDX_CBIndex);
 }
 
+// 機能: 一般設定ページを破棄する
 PropGeneral::~PropGeneral()
 {
 }
 
+// 機能: 項目を初期化する
 BOOL PropGeneral::OnInitDialog()
 {
 	SetDlgItemComboBoxList(IDC_AUTO_COMPLETE_SOURCE,
@@ -80,6 +83,7 @@ BOOL PropGeneral::OnInitDialog()
 	return TRUE;  // return TRUE  unless you set the focus to a control
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropGeneral::DoDataExchange(CDataExchange* pDX)
 {
 	CPropertyPage::DoDataExchange(pDX);
@@ -100,6 +104,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Writes options values from UI to storage.
  */
+// 機能: 画面項目を設定に書き込む
 void PropGeneral::WriteOptions()
 {
 	WriteOptionBindings();
@@ -115,6 +120,7 @@ void PropGeneral::WriteOptions()
 /**
  * @brief Sets options to defaults.
  */
+// 機能: 既定値に戻す
 void PropGeneral::OnDefaults()
 {
 	ResetOptionBindings();
@@ -125,6 +131,7 @@ void PropGeneral::OnDefaults()
 	UpdateData(FALSE);
 }
 
+// 機能: 表示言語の一覧を読み込む
 LRESULT PropGeneral::OnLoadLanguages(WPARAM, LPARAM)
 {
 	m_ctlLangList.SetRedraw(false);
@@ -144,6 +151,7 @@ LRESULT PropGeneral::OnLoadLanguages(WPARAM, LPARAM)
  * @brief Select the item specified by the language ID in the "Language" combo box.
  * @param [in] lang The language ID of the selected item.
  */
+// 機能: 表示言語の一覧で指定言語を選択する
 void PropGeneral::SetCursorSelectForLanguage(LANGID lang)
 {
 	int itemCount = m_ctlLangList.GetCount();

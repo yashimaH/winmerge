@@ -25,6 +25,7 @@ IMPLEMENT_DYNCREATE (CGhostTextView, CCrystalEditView)
 /** 
  * @brief Constructor, initializes members.
  */
+// 機能: ゴースト行対応のビューを初期化する
 CGhostTextView::CGhostTextView()
 : m_pGhostTextBuffer(nullptr)
 , m_ptCursorPosPushed{}
@@ -42,6 +43,7 @@ CGhostTextView::CGhostTextView()
 {
 }
 
+// 機能: ビューをテキストバッファに付け直す
 void CGhostTextView::
 ReAttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
 {
@@ -54,6 +56,7 @@ ReAttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
 	CCrystalEditView::ReAttachToBuffer(pBuf);
 }
 
+// 機能: ビューをテキストバッファに関連付ける
 void CGhostTextView::
 AttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
 {
@@ -66,6 +69,7 @@ AttachToBuffer (CCrystalTextBuffer * pBuf /*= nullptr*/ )
 	CCrystalEditView::AttachToBuffer(pBuf);
 }
 
+// 機能: ビューとテキストバッファの関連付けを解除する
 void CGhostTextView::
 DetachFromBuffer ()
 {
@@ -73,6 +77,7 @@ DetachFromBuffer ()
 	CCrystalEditView::DetachFromBuffer();
 }
 
+// 機能: 保存した位置を実行番号から表示行番号に戻す
 void CGhostTextView::popPosition(const SCursorPushed& Ssrc, CEPoint & pt)
 {
 	pt.x = Ssrc.x;
@@ -88,6 +93,7 @@ void CGhostTextView::popPosition(const SCursorPushed& Ssrc, CEPoint & pt)
 		pt.y = 0;
 }
 
+// 機能: 位置を表示行番号から実行番号に変換して保存する
 void CGhostTextView::pushPosition(SCursorPushed & Sdest, CEPoint pt)
 {
 	Sdest.x = pt.x;
@@ -97,6 +103,7 @@ void CGhostTextView::pushPosition(SCursorPushed & Sdest, CEPoint pt)
 		Sdest.y = pt.y;
 }
 
+// 機能: 再比較後にカーソル / 選択範囲 / スクロール位置を復元する
 void CGhostTextView::PopCursors ()
 {
 	CEPoint ptCursorLast = m_ptCursorLast;
@@ -160,6 +167,7 @@ void CGhostTextView::PopCursors ()
     InvalidateHorzScrollBar();
 }
 
+// 機能: 再比較前にカーソル / 選択範囲 / スクロール位置を実行番号で保存する
 void CGhostTextView::PushCursors ()
 {
 	pushPosition(m_ptCursorPosPushed, m_ptCursorPos);
@@ -191,6 +199,7 @@ void CGhostTextView::PushCursors ()
 
 
 
+// 機能: 表示上の行番号を実行番号に変換する
 int CGhostTextView::ComputeRealLine (int nApparentLine) const
 {
 	if (m_pGhostTextBuffer == nullptr)
@@ -198,11 +207,13 @@ int CGhostTextView::ComputeRealLine (int nApparentLine) const
 	return m_pGhostTextBuffer->ComputeRealLine(nApparentLine);
 }
 
+// 機能: 実行番号を表示上の行番号に変換する
 int CGhostTextView::ComputeApparentLine (int nRealLine) const
 {
 	return m_pGhostTextBuffer->ComputeApparentLine(nRealLine);
 }
 
+// 機能: ゴースト行を除いてテキストを取得する
 void CGhostTextView::GetTextWithoutEmptys (int nStartLine, int nStartChar,
 		int nEndLine, int nEndChar, CString &text,
 		CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::AUTOMATIC*/,
@@ -218,6 +229,7 @@ void CGhostTextView::GetTextWithoutEmptys (int nStartLine, int nStartChar,
 		text.Empty();
 }
 
+// 機能: 矩形選択範囲のテキストをゴースト行を除いて取得する
 void CGhostTextView::GetTextWithoutEmptysInColumnSelection (CString & text, bool bExcludeInvisibleLines /*= true*/)
 {
 	if (m_pGhostTextBuffer == nullptr)
@@ -253,6 +265,7 @@ void CGhostTextView::GetTextWithoutEmptysInColumnSelection (CString & text, bool
 	text.FreeExtra ();
 }
 
+// 機能: ドラッグ用のデータをゴースト行を除いて作る
 HGLOBAL CGhostTextView::PrepareDragData ()
 {
 	PrepareSelBounds ();
@@ -284,6 +297,7 @@ HGLOBAL CGhostTextView::PrepareDragData ()
  * @param [in] nLineIndex  Index of line in view.
  * @param [in] nLineNumber Line number to display. if -1, it's not displayed.
  */
+// 機能: 行番号 / マーカー用の余白を実行番号で描画する
 void CGhostTextView::DrawMargin (const CRect & rect, int nLineIndex, int nLineNumber)
 {
 	int nRealLineNumber;
@@ -294,6 +308,7 @@ void CGhostTextView::DrawMargin (const CRect & rect, int nLineIndex, int nLineNu
 	CCrystalTextView::DrawMargin(rect, nLineIndex, nRealLineNumber);
 }
 
+// 機能: 選択範囲の行数と文字数をゴースト行を除いて数える
 std::pair<int, int> CGhostTextView::GetSelectedLineAndCharacterCount()
 {
 	auto [ptStart, ptEnd] = GetSelection();
@@ -326,6 +341,7 @@ std::pair<int, int> CGhostTextView::GetSelectedLineAndCharacterCount()
 /**
  * @brief Helper method to handle horizontal scrolling via mouse wheel
  */
+// 機能: マウスホイールによる横スクロールを処理する
 void CGhostTextView::HandleHorizontalScrollWheel(short zDelta)
 {
 	SCROLLINFO si = { sizeof SCROLLINFO };

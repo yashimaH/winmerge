@@ -47,6 +47,7 @@ static int f_nDefaultCodepage = GetACP();
  * returns length of byte string written
  * Does not zero-terminate!
  */
+// 機能: Unicode コードポイントを UTF-8 のバイト列に変換する
 int Ucs4_to_Utf8(unsigned unich, unsigned char * utf8)
 {
 	if (unich <= 0x7f)
@@ -109,6 +110,7 @@ int Ucs4_to_Utf8(unsigned unich, unsigned char * utf8)
  * @param [in] ch The character for which to get the length.
  * @return Byte length of UTF-8 character, -1 if invalid.
  */
+// 機能: UTF-8 の先行バイトから文字のバイト数を求める
 int Utf8len_fromLeadByte(unsigned char ch)
 {
 	if (ch < 0x80) return 1;
@@ -124,6 +126,7 @@ int Utf8len_fromLeadByte(unsigned char ch)
 /**
  * @brief return #bytes required to represent Unicode codepoint as UTF-8
  */
+// 機能: コードポイントを UTF-8 で表すのに必要なバイト数を返す
 int Utf8len_fromCodepoint(unsigned ch)
 {
 	if (ch <= 0x7F) return 1;
@@ -142,6 +145,7 @@ int Utf8len_fromCodepoint(unsigned ch)
  *
  * @bug Fails for files larger than 2gigs
  */
+// 機能: UTF-8 文字列の文字数を数える
 size_t stringlen_of_utf8(const char* text, size_t size)
 {
 	size_t len = 0;
@@ -158,6 +162,7 @@ size_t stringlen_of_utf8(const char* text, size_t size)
 /**
  * @brief Read UTF-8 character and return as Unicode
  */
+// 機能: UTF-8 の 1 文字を読んでコードポイントを返す
 unsigned GetUtf8Char(unsigned char * str)
 {
 	/* test short cases first, as probably much more common */
@@ -215,6 +220,7 @@ unsigned GetUtf8Char(unsigned char * str)
  *
  * Returns number of bytes written (or -1 for error, in which case it writes '?')
  */
+// 機能: コードポイントを UTF-8 で書き出し、書き込み位置を進める
 int to_utf8_advance(unsigned u, unsigned char * &lpd)
 {
 	if (u < 0x80)
@@ -273,6 +279,7 @@ int to_utf8_advance(unsigned u, unsigned char * &lpd)
 /**
  * @brief convert character passed (Unicode codepoint) to a tchar_t (set lossy flag if imperfect conversion)
  */
+// 機能: コードポイントを tchar_t に変換する (変換で失われたら lossy を立てる)
 void maketchar(String & ch, unsigned unich, bool & lossy)
 {
 	// NB: Windows always draws in CP_ACP, not CP_THREAD_ACP, so we must use CP_ACP as an internal codepage
@@ -283,6 +290,7 @@ void maketchar(String & ch, unsigned unich, bool & lossy)
 /**
  * @brief convert character passed (Unicode codepoint) to a tchar_t (set lossy flag if imperfect conversion)
  */
+// 機能: コードポイントを指定コードページの tchar_t に変換する
 void maketchar(String & ch, unsigned unich, bool & lossy, unsigned codepage)
 {
 #ifdef _UNICODE
@@ -338,6 +346,7 @@ void maketchar(String & ch, unsigned unich, bool & lossy, unsigned codepage)
 /**
  * @brief convert 8-bit character input to Unicode codepoint and return it
  */
+// 機能: 8 bit 文字をコードポイントに変換する
 unsigned byteToUnicode(unsigned char ch)
 {
 	// NB: Windows always draws in CP_ACP, not CP_THREAD_ACP, so we must use CP_ACP as an internal codepage
@@ -347,6 +356,7 @@ unsigned byteToUnicode(unsigned char ch)
 /**
  * @brief convert 8-bit character input to Unicode codepoint and return it
  */
+// 機能: 8 bit 文字を指定コードページでコードポイントに変換する
 unsigned byteToUnicode(unsigned char ch, unsigned codepage)
 {
 
@@ -365,6 +375,7 @@ unsigned byteToUnicode(unsigned char ch, unsigned codepage)
 /**
  * @brief Return encoding used for tchar_t & String
  */
+// 機能: String の内部文字コード (UTF-16) を返す
 void getInternalEncoding(UNICODESET * unicoding, int * codepage)
 {
 #ifdef _UNICODE
@@ -381,6 +392,7 @@ void getInternalEncoding(UNICODESET * unicoding, int * codepage)
  * @brief Write appropriate BOM (Unicode byte order marker)
  * returns #bytes written
  */
+// 機能: Unicode 種別に応じた BOM を書き出す
 int writeBom(void* dest, UNICODESET unicoding)
 {
 	unsigned char * lpd = reinterpret_cast<unsigned char *>(dest);
@@ -407,6 +419,7 @@ int writeBom(void* dest, UNICODESET unicoding)
 	return 0;
 }
 
+// 機能: Unicode 種別の BOM のバイト数を返す
 int getBomSize(UNICODESET unicoding)
 {
 	if (unicoding == UCS2LE)
@@ -423,6 +436,7 @@ int getBomSize(UNICODESET unicoding)
  *  This does not handle MBCS or UTF-8 codepages correctly!
  *  Client should not use this except for Unicode or SBCS codepages.
  */
+// 機能: UCS-2 / UTF-8 などのバイト列から 1 文字を取り出す
 unsigned get_unicode_char(unsigned char * ptr, UNICODESET codeset, int codepage)
 {
 	unsigned ch;
@@ -455,6 +469,7 @@ unsigned get_unicode_char(unsigned char * ptr, UNICODESET codeset, int codepage)
  *  In fact, this doesn't even know. Probably going to have to make
  *  two passes, the first with MB_ERR_INVALID_CHARS. Ugh. :(
  */
+// 機能: バイト列を指定コードページから String に変換する
 bool maketstring(String & str, const char* lpd, size_t len, int codepage, bool * lossy)
 {
 	if (!len)
@@ -668,6 +683,7 @@ bool maketstring(String & str, const char* lpd, size_t len, int codepage, bool *
  * @brief (ANSI build only) Convert from one 8 bit codepage to another
  */
 #ifndef UNICODE
+// 機能: 8 bit 文字列を別のコードページの std::string に変換する
 String CrossConvertToStringA(const char* src, unsigned srclen, int cpin, int cpout, bool * lossy)
 {
 	int wlen = srclen * 2 + 6;
@@ -686,6 +702,7 @@ String CrossConvertToStringA(const char* src, unsigned srclen, int cpin, int cpo
  *
  * destsize must be at least 2
  */
+// 機能: 8 bit 文字列を別のコードページに変換する
 int CrossConvert(const char* src, unsigned srclen, char* dest, unsigned destsize, int cpin, int cpout, bool * lossy)
 {
 	assert(destsize > 1);
@@ -771,6 +788,7 @@ int CrossConvert(const char* src, unsigned srclen, char* dest, unsigned destsize
  * The constructor creates buffer with given size.
  * @param [in] initialSize Buffer's size.
  */
+// 機能: 変換用バッファを指定サイズで作る
 buffer::buffer(size_t initialSize)
 {
 	size = 0;
@@ -782,6 +800,7 @@ buffer::buffer(size_t initialSize)
  * @brief Buffer destructor.
  * Frees the reserved buffer.
  */
+// 機能: 変換用バッファを解放する
 buffer::~buffer()
 {
 	free(ptr);
@@ -791,6 +810,7 @@ buffer::~buffer()
  * @brief Resize the buffer.
  * @param [in] newSize New size of the buffer.
  */
+// 機能: 変換用バッファを拡張する
 void buffer::resize(size_t newSize)
 {
 	if (capacity < newSize)
@@ -803,6 +823,7 @@ void buffer::resize(size_t newSize)
 	}
 }
 
+// 機能: String を UTF-8 のバッファに変換する
 unsigned char *convertTtoUTF8(buffer * buf, const tchar_t *src, int srcbytes/* = -1*/)
 {
 	bool bSucceeded;
@@ -820,6 +841,7 @@ unsigned char *convertTtoUTF8(buffer * buf, const tchar_t *src, int srcbytes/* =
 	return buf->ptr;
 }
 
+// 機能: String を UTF-8 のバッファに変換する (長さ指定版)
 unsigned char *convertTtoUTF8(const tchar_t *src, int srcbytes/* = -1*/)
 {
 	buffer buf(256);
@@ -827,6 +849,7 @@ unsigned char *convertTtoUTF8(const tchar_t *src, int srcbytes/* = -1*/)
 	return (unsigned char *)_strdup((const char *)buf.ptr);
 }
 
+// 機能: UTF-8 を String に変換する
 tchar_t *convertUTF8toT(buffer * buf, const char *src, int srcbytes/* = -1*/)
 {
 	bool bSucceeded;
@@ -844,6 +867,7 @@ tchar_t *convertUTF8toT(buffer * buf, const char *src, int srcbytes/* = -1*/)
 	return (tchar_t *)buf->ptr;
 }
 
+// 機能: UTF-8 を String に変換する (長さ指定版)
 tchar_t *convertUTF8toT(const char *src, int srcbytes/* = -1*/)
 {
 	buffer buf(256);
@@ -851,11 +875,13 @@ tchar_t *convertUTF8toT(const char *src, int srcbytes/* = -1*/)
 	return (tchar_t *)tc::tcsdup((const tchar_t*)buf.ptr);
 }
 
+// 機能: 変換で確保したメモリを解放する
 void dealloc(void *ptr)
 {
 	free(ptr);
 }
 
+// 機能: std::string (システムコードページ) を String に変換する
 String toTString(const std::wstring& str)
 {
 #ifdef UNICODE
@@ -865,6 +891,7 @@ String toTString(const std::wstring& str)
 #endif
 }
 
+// 機能: std::wstring を String に変換する
 String toTString(const std::string& str)
 {
 #ifdef UNICODE
@@ -879,6 +906,7 @@ String toTString(const std::string& str)
 #endif
 }
 
+// 機能: ANSI コードページの文字列を String に変換する
 String toTStringFromACP(const std::string& str)
 {
 #ifndef UNICODE
@@ -891,6 +919,7 @@ String toTStringFromACP(const std::string& str)
 #endif
 }
 
+// 機能: String を UTF-16 に変換する
 void toUTF16(const String& tstr, std::wstring& wstr)
 {
 #ifdef UNICODE
@@ -900,6 +929,7 @@ void toUTF16(const String& tstr, std::wstring& wstr)
 #endif
 }
 
+// 機能: String を UTF-8 に変換する
 std::string toUTF8(const String& tstr)
 {
 	std::string u8str;
@@ -907,6 +937,7 @@ std::string toUTF8(const String& tstr)
 	return u8str;
 }
 
+// 機能: 文字列を UTF-8 に変換する (長さ指定版)
 std::string toUTF8(const tchar_t* tstr, size_t len)
 {
 #ifdef _UNICODE
@@ -923,6 +954,7 @@ std::string toUTF8(const tchar_t* tstr, size_t len)
 #endif
 }
 
+// 機能: 文字列を UTF-8 に変換して既存の文字列に格納する
 void toUTF8(const String& tstr, std::string& u8str)
 {
 #ifdef _UNICODE
@@ -954,6 +986,7 @@ void toUTF8(const String& tstr, std::string& u8str)
 #endif
 }
 
+// 機能: 文字コードを変換する (バッファ間)
 bool convert(int codepage1, const unsigned char * src, int srcbytes, int codepage2, buffer * dest)
 {
 	UNICODESET unicoding[2];
@@ -981,6 +1014,7 @@ bool convert(int codepage1, const unsigned char * src, int srcbytes, int codepag
 /**
  * @brief Convert from one text encoding to another; return false if any lossing conversions
  */
+// 機能: ある文字コードから別の文字コードへ変換する (失われる文字があれば false)
 bool convert(UNICODESET unicoding1, int codepage1, const unsigned char * src, size_t srcbytes, UNICODESET unicoding2, int codepage2, buffer * dest)
 {
 	if (unicoding1 == unicoding2 && (unicoding1 || EqualCodepages(codepage1, codepage2)))
@@ -1095,6 +1129,7 @@ bool convert(UNICODESET unicoding1, int codepage1, const unsigned char * src, si
  * @param [in] codepage Codepage to use in conversion.
  * @param [out] to Ansi string.
  */
+// 機能: String を指定コードページの ANSI 文字列に変換する
 static void convert(const std::wstring& from, unsigned codepage, std::string& to)
 {
 	int len = WideCharToMultiByte(codepage, 0, from.c_str(), static_cast<int>(from.length()), 0, 0, 0, 0);
@@ -1117,11 +1152,13 @@ static void convert(const std::wstring& from, unsigned codepage, std::string& to
  * @param [in] str String to convert.
  * @return Ansi string.
  */
+// 機能: String をシステムコードページに変換する
 std::string toSystemCP(const std::string& str)
 {
 	return str;
 }
 
+// 機能: 文字列をシステムコードページに変換する
 std::string toSystemCP(const std::wstring& str)
 {
 	std::string to;
@@ -1136,11 +1173,13 @@ std::string toSystemCP(const std::wstring& str)
  * @param [in] str String to convert.
  * @return Ansi string.
  */
+// 機能: String をスレッドのコードページに変換する
 std::string toThreadCP(const std::string& str)
 {
 	return str;
 }
 
+// 機能: 文字列をスレッドのコードページに変換する
 std::string toThreadCP(const std::wstring& str)
 {
 	std::string to;
@@ -1159,6 +1198,7 @@ std::string toThreadCP(const std::wstring& str)
  * @param [in] size Size of the buffer in bytes.
  * @return true if invalid bytes found, false otherwise.
  */
+// 機能: バッファに不正な UTF-8 バイトがあるかを判定する
 bool CheckForInvalidUtf8(const char* pBuffer, size_t size)
 {
 	bool bUTF8 = false;
@@ -1216,6 +1256,7 @@ bool CheckForInvalidUtf8(const char* pBuffer, size_t size)
  * FF FE 00 00 UTF-32, little endian
  * 00 00 FE FF UTF-32, big-endian
  */
+// 機能: BOM や内容からバイト列の文字コードを判定する
 UNICODESET DetermineEncoding(const unsigned char *pBuffer, uint64_t size, bool * pBom)
 {
 	UNICODESET unicoding = NONE;
@@ -1264,6 +1305,7 @@ UNICODESET DetermineEncoding(const unsigned char *pBuffer, uint64_t size, bool *
 /**
  * @brief Change any special codepage constants into real codepage numbers
  */
+// 機能: 特殊なコードページ定数を実際の番号に変換する
 static int NormalizeCodepage(int cp)
 {
 	if (cp == CP_THREAD_ACP) // should only happen on Win2000+
@@ -1283,17 +1325,20 @@ static int NormalizeCodepage(int cp)
 /**
  * @brief Compare two codepages for equality
  */
+// 機能: 2 つのコードページが同じかを判定する
 bool EqualCodepages(int cp1, int cp2)
 {
 	return (cp1 == cp2)
 			|| (NormalizeCodepage(cp1) == NormalizeCodepage(cp2));
 }
 
+// 機能: 既定のコードページを返す
 int getDefaultCodepage()
 {
 	return f_nDefaultCodepage;
 }
 
+// 機能: 既定のコードページを設定する
 void setDefaultCodepage(int cp)
 {
 	f_nDefaultCodepage = cp;
@@ -1301,6 +1346,7 @@ void setDefaultCodepage(int cp)
 
 typedef int (WINAPI* PFN_NormalizeString)(_NORM_FORM NormForm, LPCWSTR lpSrcString, int cwSrcLength, LPWSTR lpDstString, int cwDstLength);
 
+// 機能: Unicode 正規化関数を取得する
 static PFN_NormalizeString GetNormalizeStringProc()
 {
 	static PFN_NormalizeString pfn = nullptr;
@@ -1317,6 +1363,7 @@ static PFN_NormalizeString GetNormalizeStringProc()
 	return pfn;
 }
 
+// 機能: 文字列を Unicode 正規化する
 String normalizeString(const String& str, NORMFORM form)
 {
 	if (str.empty())
@@ -1397,6 +1444,7 @@ String normalizeString(const String& str, NORMFORM form)
 
 using LCMapStringEx_t = int (WINAPI*)(LPCWSTR lpLocaleName, DWORD dwMapFlags, LPCWSTR lpSrcStr, int cchSrc, LPWSTR lpDestStr, int cchDest, LPNLSVERSIONINFO lpVersionInformation, LPVOID lpReserved, LPARAM sortHandle);
 
+// 機能: LCMapString で文字列を変換する (バッファサイズ自動)
 static String LCMapStringAuto(const String& input, unsigned mapFlags)
 {
 	if (input.empty())
@@ -1434,41 +1482,49 @@ static String LCMapStringAuto(const String& input, unsigned mapFlags)
 	return result;
 }
 
+// 機能: 大文字に変換する
 String toUpper(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_UPPERCASE);
 }
 
+// 機能: 小文字に変換する
 String toLower(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_LOWERCASE);
 }
 
+// 機能: 半角に変換する
 String toHalfWidth(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_HALFWIDTH);
 }
 
+// 機能: 全角に変換する
 String toFullWidth(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_FULLWIDTH);
 }
 
+// 機能: カタカナに変換する
 String toKatakana(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_KATAKANA);
 }
 
+// 機能: ひらがなに変換する
 String toHiragana(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_HIRAGANA);
 }
 
+// 機能: 簡体字に変換する
 String toSimplifiedChinese(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_SIMPLIFIED_CHINESE);
 }
 
+// 機能: 繁体字に変換する
 String toTraditionalChinese(const String& s)
 {
 	return LCMapStringAuto(s, LCMAP_TRADITIONAL_CHINESE);

@@ -27,11 +27,13 @@ static const int TimeoutMilliSeconds = 500;
 static bool isSafeWhitespace(tchar_t ch);
 static bool isWordBreak(int breakType, const tchar_t *str, int index);
 
+// 機能: 単語区切り文字を既定値で初期化する
 void Init()
 {
 	BreakChars = BreakCharDefaults;
 }
 
+// 機能: 単語区切り文字の設定を解放する
 void Close()
 {
 	if (BreakChars != BreakCharDefaults)
@@ -41,6 +43,7 @@ void Close()
 	}
 }
 
+// 機能: 単語区切り文字を設定する
 void SetBreakChars(const tchar_t *breakChars)
 {
 	assert(BreakChars != nullptr);
@@ -51,6 +54,7 @@ void SetBreakChars(const tchar_t *breakChars)
 	BreakChars = tc::tcsdup(breakChars);
 }
 
+// 機能: 2 行の行内差分 (単語 / 文字単位) を計算する
 std::vector<wdiff>
 ComputeWordDiffs(const String& str1, const String& str2,
 	bool case_sensitive, EolCompareMode eol_mode, int whitespace, bool ignore_numbers, int breakType, bool byte_level)
@@ -61,10 +65,12 @@ ComputeWordDiffs(const String& str1, const String& str2,
 
 struct Comp02Functor
 {
+	// 機能: 3 行比較で 1 番目と 3 番目の差分が同一かを判定する関数オブジェクトを作る
 	Comp02Functor(const String *strs, bool case_sensitive) : 
 		strs_(strs), case_sensitive_(case_sensitive)
 	{
 	}
+	// 機能: 行内差分の 1 番目と 3 番目の内容が一致するかを判定する
 	bool operator()(const wdiff &wd3)
 	{
 		size_t wlen0 = wd3.end[0] - wd3.begin[0] + 1;
@@ -90,6 +96,7 @@ struct Comp02Functor
 /**
  * @brief Construct our worker object and tell it to do the work
  */
+// 機能: 2 / 3 行の行内差分を計算する (3 行の場合は 2 方向差分を組み合わせる)
 std::vector<wdiff>
 ComputeWordDiffs(int nFiles, const String *str,
 	bool case_sensitive, EolCompareMode eol_mode, int whitespace, bool ignore_numbers, int breakType, bool byte_level)
@@ -190,6 +197,7 @@ ComputeWordDiffs(int nFiles, const String *str,
 	return diffs;
 }
 
+// 機能: 2 つの文字列を比較オプションに従って比較する
 int Compare(const String& str1, const String& str2,
 	bool case_sensitive, EolCompareMode eol_mode, int whitespace, bool ignore_numbers)
 {
@@ -234,6 +242,7 @@ int Compare(const String& str1, const String& str2,
 /**
  * @brief stringdiffs constructor simply loads all members from arguments
  */
+// 機能: 行内差分計算器を比較オプション付きで初期化する
 stringdiffs::stringdiffs(const String & str1, const String & str2,
 	bool case_sensitive, EolCompareMode eol_mode, int whitespace, bool ignore_numbers, int breakType,
 	std::vector<wdiff> * pDiffs)
@@ -256,6 +265,7 @@ stringdiffs::stringdiffs(const String & str1, const String & str2,
 stringdiffs::~stringdiffs() = default;
 
 #ifdef STRINGDIFF_LOGGING
+// 機能: デバッグ用に単語差分を出力する
 void
 stringdiffs::debugoutput()
 {
@@ -289,6 +299,7 @@ stringdiffs::debugoutput()
 }
 #endif
 
+// 機能: 単語列の差分を O(NP) 法で求め、差分リストを作る
 bool
 stringdiffs::BuildWordDiffList_DP()
 {
@@ -387,6 +398,7 @@ stringdiffs::BuildWordDiffList_DP()
 /**
  * @brief Add all different elements between lines to the wdiff list
  */
+// 機能: 単語単位の差分リストを作る
 void
 stringdiffs::BuildWordDiffList()
 {
@@ -417,6 +429,7 @@ stringdiffs::BuildWordDiffList()
 /**
  * @brief Break line into constituent words
  */
+// 機能: 行を単語 (区切り文字と空白で分割) の配列に分解する
 std::vector<stringdiffs::word>
 stringdiffs::BuildWordsArray(const String & str) const
 {
@@ -486,6 +499,7 @@ stringdiffs::BuildWordsArray(const String & str) const
  *
  * Doing the combining of adjacent diffs here keeps some complexity out of BuildWordsArray.
  */
+// 機能: 隣接する単語差分を結合して結果の差分リストに格納する
 void
 stringdiffs::PopulateDiffs()
 {
@@ -524,6 +538,7 @@ stringdiffs::PopulateDiffs()
 /* Given a hash value and a new character, return a new hash value. */
 #define HASH(h, c) ((c) + ROL (h, 7))
 
+// 機能: 単語のハッシュ値を計算する
 unsigned
 stringdiffs::Hash(const String & str, int begin, int end, unsigned h) const
 {
@@ -551,6 +566,7 @@ stringdiffs::Hash(const String & str, int begin, int end, unsigned h) const
 /**
  * @brief Compare two words (by reference to original strings)
  */
+// 機能: 2 つの単語が比較オプション上等しいかを判定する
 bool
 stringdiffs::AreWordsSame(const word& word1, const word& word2) const
 {
@@ -615,6 +631,7 @@ stringdiffs::AreWordsSame(const word& word1, const word& word2) const
 /**
  * @ brief An O(NP) Sequence Comparison Algorithm. Sun Wu, Udi Manber, Gene Myers
  */
+// 機能: Wu らの O(NP) アルゴリズムで単語列の編集経路を求める
 int
 stringdiffs::onp(std::vector<char> &edscript)
 {
@@ -729,6 +746,7 @@ stringdiffs::onp(std::vector<char> &edscript)
 	return D;
 }
 
+// 機能: O(NP) 法の対角線上で一致が続く限り進める
 int
 stringdiffs::snake(int k, int y, int M, int N, bool exchanged) const
 {
@@ -753,6 +771,7 @@ stringdiffs::snake(int k, int y, int M, int N, bool exchanged) const
  *
  * Caller must not call this for lead bytes
  */
+// 機能: 2 文字が比較オプション (大小文字無視) 上一致するかを判定する
 static inline bool
 matchchar(const tchar_t *ch1, const tchar_t *ch2, size_t len, bool casitive)
 {
@@ -768,6 +787,7 @@ matchchar(const tchar_t *ch1, const tchar_t *ch2, size_t len, bool casitive)
 
 
 /** Does character introduce a multicharacter character? */
+// 機能: 文字がマルチバイト文字の先行バイトかどうかを判定する
 static inline bool IsLeadByte(tchar_t ch)
 {
 #ifdef UNICODE
@@ -780,6 +800,7 @@ static inline bool IsLeadByte(tchar_t ch)
 /**
  * @brief Is it whitespace (excludes all lead & trail bytes)?
  */
+// 機能: 文字が空白文字かどうかを判定する
 static inline bool
 isSafeWhitespace(tchar_t ch)
 {
@@ -789,6 +810,7 @@ isSafeWhitespace(tchar_t ch)
 /**
  * @brief Is it a non-whitespace wordbreak character (ie, punctuation)?
  */
+// 機能: 文字が単語区切り (記号) かどうかを判定する
 static bool
 isWordBreak(int breakType, const tchar_t *str, int index)
 {
@@ -831,6 +853,7 @@ isWordBreak(int breakType, const tchar_t *str, int index)
  * @param pcurrent [in,out] current location (to be advanced)
  * @param end [in] last valid position (only go one beyond this)
  */
+// 機能: ポインタを空白の後ろまで進める
 static void
 AdvanceOverWhitespace(const tchar_t **pcurrent, const tchar_t *end)
 {
@@ -850,6 +873,7 @@ AdvanceOverWhitespace(const tchar_t **pcurrent, const tchar_t *end)
  *
  * Assumes whitespace is never leadbyte or trailbyte!
  */
+// 機能: 2 行の先頭と末尾の一致部分を除いた文字単位の差分範囲を求める
 void
 stringdiffs::ComputeByteDiff(const String & str1, const String & str2, 
 		   bool casitive, int xwhite, 
@@ -1080,6 +1104,7 @@ stringdiffs::ComputeByteDiff(const String & str1, const String & str2,
  * @param xwhite [in] This governs whether we handle whitespace specially
  *  (see WHITESPACE_COMPARE_ALL, WHITESPACE_IGNORE_CHANGE, WHITESPACE_IGNORE_ALL)
  */
+// 機能: 単語単位の差分を文字単位の差分に細分化する
 void stringdiffs::wordLevelToByteLevel()
 {
 	for (size_t i = 0; i < m_wdiffs.size(); i++)

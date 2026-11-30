@@ -13,10 +13,15 @@
 class IntSet
 {
 public:
+	// 機能: 等価グループに行を追加する
 	void Add(int val) { m_map[val] = 1; }
+	// 機能: 等価グループから行を削除する
 	void Remove(int val) { m_map.erase(val); }
+	// 機能: 等価グループの行数を返す
 	size_t count() const { return m_map.size(); }
+	// 機能: 等価グループに行が含まれるかを判定する
 	bool isPresent(int val) const { return m_map.find(val) != m_map.end(); }
+	// 機能: 等価グループの唯一の行を返す
 	int getSingle() const { return m_map.begin()->first; }
 private:
 	std::map<int, int> m_map;
@@ -31,6 +36,7 @@ struct EqGroup
 	IntSet m_lines0; // equivalent lines on side#0
 	IntSet m_lines1; // equivalent lines on side#1
 
+	// 機能: 左右の等価グループがそれぞれ 1 行ずつで対応が一意かを判定する
 	bool isPerfectMatch() const { return m_lines0.count()==1 && m_lines1.count()==1; }
 };
 
@@ -41,6 +47,7 @@ class CodeToGroupMap
 public:
 	std::map<int, EqGroup *> m_map;
 	/** @brief Add a line to the appropriate equivalency group */
+	// 機能: 行を対応する等価グループへ追加する
 	void Add(int lineno, int eqcode, int nside)
 	{
 		EqGroup *pgroup = find(eqcode);
@@ -56,12 +63,14 @@ public:
 	}
 
 	/** @brief Return the appropriate equivalency group */
+	// 機能: 等価クラスに対応するグループを返す
 	EqGroup * find(int eqcode)
 	{
 		std::map<int, EqGroup *>::const_iterator it = m_map.find(eqcode);
 		return it != m_map.end() ? it->second : nullptr;
 	}
 
+	// 機能: 等価グループの表を解放する
 	~CodeToGroupMap()
 	{
 		std::map<int, EqGroup *>::const_iterator pos = m_map.begin();
@@ -70,6 +79,7 @@ public:
 	}
 };
 
+// 機能: 行が差分ブロック内にあるかを判定する
 static bool isLineInDiffBlock(int nside, int lineno, change *script)
 {
 	change *p = nullptr;
@@ -100,6 +110,7 @@ static bool isLineInDiffBlock(int nside, int lineno, change *script)
  match0 set by scan from line1 to inserted
 
 */
+// 機能: 削除側と挿入側で一致する行を探して移動ブロックを検出する
 extern "C" void moved_block_analysis(struct change ** pscript, struct file_data fd[])
 {
 	// Hash all altered lines

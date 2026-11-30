@@ -16,11 +16,13 @@
 /**
  * @brief Default constructor.
  */
+// 機能: 空のバージョン情報を作る
 FileVersion::FileVersion()
 {
 	Clear();
 }
 
+// 機能: バージョン情報を設定する
 FileVersion::FileVersion(const FileVersion& other)
 {
 	m_fileVersion.store(other.m_fileVersion.load(std::memory_order_relaxed), std::memory_order_relaxed);
@@ -38,6 +40,7 @@ FileVersion& FileVersion::operator=(const FileVersion& other)
  * @return File version number as a string. Returns empty string if there is
  * no version number for the file.
  */
+// 機能: バージョン情報を文字列にする
 String FileVersion::GetFileVersionString() const
 {
 	auto version = m_fileVersion.load(std::memory_order_relaxed);

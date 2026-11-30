@@ -40,6 +40,7 @@ static DECL_TLS int next_line;
 
 /* Print the edit-script SCRIPT as a merged #ifdef file.  */
 
+// 機能: change スクリプトを #ifdef 形式で出力する
 void
 print_ifdef_script (struct change *script)
 {
@@ -58,6 +59,7 @@ print_ifdef_script (struct change *script)
    This is a contiguous portion of a complete edit script,
    describing changes in consecutive lines.  */
 
+// 機能: ハンク 1 件を #ifdef 形式で出力する
 static void
 print_ifdef_hunk (struct change *hunk)
 {
@@ -89,6 +91,7 @@ print_ifdef_hunk (struct change *hunk)
    Lines BEG0 up to END0 are from the first file;
    lines BEG1 up to END1 are from the second file.  */
 
+// 機能: 書式指定に従って行グループを #ifdef 形式で出力する
 static void
 format_ifdef (char *format, int beg0, int end0, int beg1, int end1)
 {
@@ -109,6 +112,7 @@ format_ifdef (char *format, int beg0, int end0, int beg1, int end1)
    GROUPS specifies which lines to print.
    If OUT is zero, do not actually print anything; just scan the format.  */
 
+// 機能: 行グループ書式を解釈して出力する
 static char *
 format_group (register FILE *out, char *format, int endchar, struct group const groups[])
 {
@@ -229,6 +233,7 @@ format_group (register FILE *out, char *format, int endchar, struct group const 
 
 /* For the line group pair G, return the number corresponding to LETTER.
    Return -1 if LETTER is not a group format letter.  */
+// 機能: 書式文字に対応する行グループの値を返す
 static int
 groups_letter_value (struct group const g[], int letter)
 {
@@ -250,6 +255,7 @@ groups_letter_value (struct group const g[], int letter)
 
 /* Print to file OUT, using FORMAT to print the line group GROUP.
    But do nothing if OUT is zero.  */
+// 機能: 行書式に従って行グループを出力する
 static void
 print_ifdef_lines (register FILE *out, char *format, struct group const *group)
 {
@@ -351,6 +357,7 @@ print_ifdef_lines (register FILE *out, char *format, struct group const *group)
    after the initial apostrophe.  Put the literal's value into *INTPTR.
    Yield the address of the first character after the closing apostrophe,
    or zero if the literal is ill-formed.  */
+// 機能: 書式中の文字リテラルを解析する
 static char *
 scan_char_literal (char *lit, int *intptr)
 {
@@ -391,6 +398,7 @@ scan_char_literal (char *lit, int *intptr)
 
 /* Scan optional printf-style SPEC of the form `-*[0-9]*(.[0-9]*)?[cdoxX]'.
    Return the address of the character following SPEC, or NULL if failure.  */
+// 機能: 書式中の printf 形式の指定を解析する
 static char *
 scan_printf_spec (register char *spec)
 {

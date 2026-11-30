@@ -16,6 +16,7 @@ LPCWSTR lpDefaultSection = TEXT("Defaults");
 
 struct AsyncWriterThreadParams
 {
+	// 機能: 非同期書き込みスレッドの引数を作る
 	AsyncWriterThreadParams(const String& name, const varprop::VariantValue& value) : name(name), value(value) {}
 	String name;
 	varprop::VariantValue value;
@@ -24,6 +25,7 @@ struct AsyncWriterThreadParams
 class CIniOptionsMgr::IOHandler
 {
 public:
+	// 機能: INI ファイルの入出力担当を作り、書き込みスレッドを起動する
 	IOHandler(const String& path) :
 		  m_hThread(nullptr)
 		, m_hEvent(nullptr)
@@ -43,6 +45,7 @@ public:
 		}
 	}
 
+	// 機能: 書き込みスレッドを止めて入出力担当を破棄する
 	~IOHandler()
 	{
 		for (;;)
@@ -53,6 +56,7 @@ public:
 		}
 	}
 
+	// 機能: INI ファイルを読み込む
 	std::map<String, String> Load(const String& iniFilePath) const
 	{
 		std::map<String, String> iniFileKeyValues = ReadIniFile(iniFilePath, lpAppName);
@@ -64,8 +68,10 @@ public:
 		return iniFileKeyValues;
 	}
 
+	// 機能: INI ファイルのパスを返す
 	const String& GetPath() const { return m_path; }
 
+	// 機能: 書き込みを非同期キューに積む
 	void WriteAsync(const String& name, const varprop::VariantValue& value)
 	{
 		auto* pParam = new AsyncWriterThreadParams(name, value);
@@ -77,6 +83,7 @@ public:
 		}
 	}
 
+	// 機能: キーと値を INI ファイルに書き込む
 	void WriteKeyValue(const String& key, const String& value, const String& filename)
 	{
 		// https://learn.microsoft.com/en-us/answers/questions/578134/error-in-writeprivateprofilestring-function-when-j
@@ -86,6 +93,7 @@ public:
 			EscapeValue(value).c_str(), filename.c_str());
 	}
 
+	// 機能: 書き込みキューが空になるまで待つ
 	int WaitForQueueFlush()
 	{
 		int retVal = COption::OPT_OK;
@@ -96,6 +104,7 @@ public:
 		return retVal;
 	}
 
+	// 機能: 設定値を INI ファイルへ保存する
 	int SaveValueToFile(const String& name, const varprop::VariantValue& value)
 	{
 		BOOL retValReg = TRUE;
@@ -151,6 +160,7 @@ public:
 		return retVal;
 	}
 
+	// 機能: キューの書き込み要求を処理するスレッド
 	static unsigned __stdcall AsyncWriterThreadProc(void *pvThis)
 	{
 		CIniOptionsMgr::IOHandler *pThis = reinterpret_cast<CIniOptionsMgr::IOHandler *>(pvThis);
@@ -180,6 +190,7 @@ private:
 	HANDLE m_hEvent;
 };
 
+// 機能: INI ファイルによる設定管理を初期化する
 CIniOptionsMgr::CIniOptionsMgr(const String& filePath)
 	: m_serializing(true)
 	, m_pIOHandler(std::make_unique<IOHandler>(filePath))
@@ -187,11 +198,13 @@ CIniOptionsMgr::CIniOptionsMgr(const String& filePath)
 	m_iniFileKeyValues = m_pIOHandler->Load(filePath);
 }
 
+// 機能: INI ファイルによる設定管理を破棄する
 CIniOptionsMgr::~CIniOptionsMgr()
 {
 	m_pIOHandler.reset();
 }
 
+// 機能: 読み込んだ値を設定項目の型に変換する
 int CIniOptionsMgr::LoadValueFromBuf(const String& strName, const String& textValue, varprop::VariantValue& value)
 {
 	int retVal = COption::OPT_OK;
@@ -220,6 +233,7 @@ int CIniOptionsMgr::LoadValueFromBuf(const String& strName, const String& textVa
 	return retVal;
 }
 
+// 機能: 設定項目を登録し、INI ファイルの値を読み込む
 int CIniOptionsMgr::InitOption(const String& name, const varprop::VariantValue& defaultValue)
 {
 	// Check type & bail if null
@@ -250,6 +264,7 @@ int CIniOptionsMgr::InitOption(const String& name, const varprop::VariantValue& 
 	return retVal;
 }
 
+// 機能: 文字列の設定項目を登録する
 int CIniOptionsMgr::InitOption(const String& name, const String& defaultValue)
 {
 	varprop::VariantValue defValue;
@@ -257,11 +272,13 @@ int CIniOptionsMgr::InitOption(const String& name, const String& defaultValue)
 	return InitOption(name, defValue);
 }
 
+// 機能: 文字列の設定項目を登録する (C 文字列版)
 int CIniOptionsMgr::InitOption(const String& name, const tchar_t* defaultValue)
 {
 	return InitOption(name, String(defaultValue));
 }
 
+// 機能: 整数の設定項目を登録する
 int CIniOptionsMgr::InitOption(const String& name, int defaultValue, bool serializable)
 {
 	varprop::VariantValue defValue;
@@ -275,6 +292,7 @@ int CIniOptionsMgr::InitOption(const String& name, int defaultValue, bool serial
 	return retVal;
 }
 
+// 機能: 真偽値の設定項目を登録する
 int CIniOptionsMgr::InitOption(const String& name, bool defaultValue)
 {
 	varprop::VariantValue defValue;
@@ -282,6 +300,7 @@ int CIniOptionsMgr::InitOption(const String& name, bool defaultValue)
 	return InitOption(name, defValue);
 }
 
+// 機能: 設定値を INI ファイルへ保存する
 int CIniOptionsMgr::SaveOption(const String& name)
 {
 	if (!m_serializing) return COption::OPT_OK;
@@ -303,6 +322,7 @@ int CIniOptionsMgr::SaveOption(const String& name)
 /**
  * @brief Set new value for option and save option to file
  */
+// 機能: 設定値を変更して INI ファイルへ保存する
 int CIniOptionsMgr::SaveOption(const String& name, const varprop::VariantValue& value)
 {
 	int retVal = Set(name, value);
@@ -314,6 +334,7 @@ int CIniOptionsMgr::SaveOption(const String& name, const varprop::VariantValue& 
 /**
  * @brief Set new string value for option and save option to file
  */
+// 機能: 文字列の設定値を変更して保存する
 int CIniOptionsMgr::SaveOption(const String& name, const String& value)
 {
 	varprop::VariantValue val;
@@ -327,11 +348,13 @@ int CIniOptionsMgr::SaveOption(const String& name, const String& value)
 /**
  * @brief Set new string value for option and save option to file
  */
+// 機能: 文字列の設定値を変更して保存する (C 文字列版)
 int CIniOptionsMgr::SaveOption(const String& name, const tchar_t* value)
 {
 	return SaveOption(name, String(value));
 }
 
+// 機能: 整数の設定値を変更して保存する
 int CIniOptionsMgr::SaveOption(const String& name, int value)
 {
 	varprop::VariantValue val;
@@ -342,6 +365,7 @@ int CIniOptionsMgr::SaveOption(const String& name, int value)
 	return retVal;
 }
 
+// 機能: 真偽値の設定値を変更して保存する
 int CIniOptionsMgr::SaveOption(const String& name, bool value)
 {
 	varprop::VariantValue val;
@@ -352,6 +376,7 @@ int CIniOptionsMgr::SaveOption(const String& name, bool value)
 	return retVal;
 }
 
+// 機能: 設定項目を削除する
 int CIniOptionsMgr::RemoveOption(const String& name)
 {
 	int retVal = COption::OPT_OK;
@@ -382,11 +407,13 @@ int CIniOptionsMgr::RemoveOption(const String& name)
 	return retVal;
 }
 
+// 機能: 未書き込みの設定をファイルへ書き出す
 int CIniOptionsMgr::FlushOptions()
 {
 	return m_pIOHandler->WaitForQueueFlush();
 }
 
+// 機能: セクションの値を読み込む
 std::map<String, String> CIniOptionsMgr::ReadStoredSection(const String& section)
 {
 	m_pIOHandler->WaitForQueueFlush();
@@ -400,6 +427,7 @@ std::map<String, String> CIniOptionsMgr::ReadStoredSection(const String& section
 	return values;
 }
 
+// 機能: 設定をファイルへ書き出す
 int CIniOptionsMgr::ExportOptions(const String& filename, const bool bHexColor /*= false*/) const
 {
 	for (auto& [key, value] : m_iniFileKeyValues)
@@ -410,6 +438,7 @@ int CIniOptionsMgr::ExportOptions(const String& filename, const bool bHexColor /
 	return COptionsMgr::ExportOptions(filename, bHexColor);
 }
 
+// 機能: 設定をファイルから読み込む
 int CIniOptionsMgr::ImportOptions(const String& filename)
 {
 	int retVal = COptionsMgr::ImportOptions(filename);

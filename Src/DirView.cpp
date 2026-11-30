@@ -93,6 +93,7 @@ enum {
 
 IMPLEMENT_DYNCREATE(CDirView, CListView)
 
+// 機能: フォルダ比較の結果一覧ビューを初期化する
 CDirView::CDirView()
 		: m_pList(nullptr)
 		, m_elapsed(0)
@@ -121,6 +122,7 @@ CDirView::CDirView()
 	m_bUseColors = GetOptionsMgr()->GetBool(OPT_DIRCLR_USE_COLORS);
 }
 
+// 機能: 結果一覧ビューを破棄する
 CDirView::~CDirView()
 {
 }
@@ -404,6 +406,7 @@ END_MESSAGE_MAP()
 
 #ifdef _DEBUG
 
+// 機能: フォルダ比較ドキュメントを返す
 CDirDoc* CDirView::GetDocument() // non-debug version is inline
 {
 	ASSERT(m_pDocument->IsKindOf(RUNTIME_CLASS(CDirDoc)));
@@ -414,6 +417,7 @@ CDirDoc* CDirView::GetDocument() // non-debug version is inline
 /////////////////////////////////////////////////////////////////////////////
 // CDirView message handlers
 
+// 機能: 一覧の列、アイコン、フォントを用意する
 void CDirView::OnInitialUpdate()
 {
 	const int iconCX = []() {
@@ -489,6 +493,7 @@ void CDirView::OnInitialUpdate()
 	}
 }
 
+// 機能: 一覧のスタイル (仮想リスト、詳細表示) を設定する
 BOOL CDirView::PreCreateWindow(CREATESTRUCT& cs)
 {
 	__super::PreCreateWindow(cs);
@@ -502,6 +507,7 @@ BOOL CDirView::PreCreateWindow(CREATESTRUCT& cs)
  * is good place to setup GUI for compare.
  * @param [in] pCompareStats Pointer to class having current compare stats.
  */
+// 機能: 比較開始時に一覧を空にして進捗表示を出す
 void CDirView::StartCompare(CompareStats *pCompareStats)
 {
 	m_elapsed = 0;
@@ -511,6 +517,7 @@ void CDirView::StartCompare(CompareStats *pCompareStats)
  * @brief Called when folder compare row is double-clicked with mouse.
  * Selected item is opened to folder or file compare.
  */
+// 機能: ダブルクリックした項目を開く (フォルダは展開、ファイルは比較)
 void CDirView::OnLButtonDblClk(UINT nFlags, CPoint point)
 {
 	LVHITTESTINFO lvhti;
@@ -541,6 +548,7 @@ void CDirView::OnLButtonDblClk(UINT nFlags, CPoint point)
 /**
  * @brief Load or reload the columns (headers) of the list view
  */
+// 機能: 列の構成を読み直す
 void CDirView::ReloadColumns()
 {
 	m_pList->SetRedraw(FALSE);	// Turn off updating (better performance)
@@ -562,6 +570,7 @@ void CDirView::ReloadColumns()
  * @param [in] parent Parent item.
  * @return true if the parent has at least one showable descendant; otherwise false.
  */
+// 機能: 表示対象の子孫項目があるかを判定する
 bool CDirView::HasShowableDescendant(DIFFITEM* parent)
 {
 	auto it = m_hasShowableDescendantCache.find(parent);
@@ -604,6 +613,7 @@ bool CDirView::HasShowableDescendant(DIFFITEM* parent)
  * @param [in,out] alldiffs Number of different items
  * @return returns -1 if the comparison of some items was interrupted or an error occurred
  */
+// 機能: 子項目を一覧に追加する (ツリー表示用)
 int CDirView::RedisplayChildren(DIFFITEM *parent, int level, UINT &index, int &alldiffs)
 {
 	int result = 0;
@@ -676,6 +686,7 @@ int CDirView::RedisplayChildren(DIFFITEM *parent, int level, UINT &index, int &a
  * This function clears folder compare view and then adds
  * items from current compare to it.
  */
+// 機能: 比較結果で一覧を作り直す
 void CDirView::Redisplay()
 {
 	const CDirDoc *pDoc = GetDocument();
@@ -713,6 +724,7 @@ void CDirView::Redisplay()
 /**
  * @brief User right-clicked somewhere in this view
  */
+// 機能: 項目または列見出しの右クリックメニューを表示する
 void CDirView::OnContextMenu(CWnd*, CPoint point)
 {
 	if (CMouseHook::IsRightWheelScrolling())
@@ -767,6 +779,7 @@ void CDirView::OnContextMenu(CWnd*, CPoint point)
 /**
  * @brief Toggle context menu item
  */
+// 機能: メニュー項目のチェック状態を設定する
 static void NTAPI CheckContextMenu(BCMenu *pPopup, UINT uIDItem, BOOL bCheck)
 {
 	pPopup->CheckMenuItem(uIDItem, bCheck ? MF_CHECKED : MF_UNCHECKED);
@@ -776,6 +789,7 @@ static void NTAPI CheckContextMenu(BCMenu *pPopup, UINT uIDItem, BOOL bCheck)
  * @brief User right-clicked in listview rows
 ?* @param [in] point Point where the mouse was right-clicked.
  */
+// 機能: 項目の右クリックメニュー (開く、コピー、削除など) を表示する
 void CDirView::ListContextMenu(CPoint point, int /*i*/)
 {
 	CDirDoc* pDoc = GetDocument();
@@ -879,6 +893,7 @@ void CDirView::ListContextMenu(CPoint point, int /*i*/)
 /**
  * @brief User right-clicked on specified logical column
  */
+// 機能: 列見出しの右クリックメニューを表示する
 void CDirView::HeaderContextMenu(CPoint point, int i)
 {
 	BCMenu menu;
@@ -899,6 +914,7 @@ void CDirView::HeaderContextMenu(CPoint point, int i)
 			AfxGetMainWnd());
 }
 
+// 機能: 絞り込みメニューの選択を処理する
 void CDirView::OnFilterMenuCommand(UINT nID)
 {
 	if (!m_pFilterMenu)
@@ -919,6 +935,7 @@ void CDirView::OnFilterMenuCommand(UINT nID)
 /**
  * @brief User chose (main menu) Copy from right to left
  */
+// 機能: 選択項目を指定側へコピーする
 void CDirView::OnDirCopy(UINT id)
 {
 	bool to_right = (id == ID_L2R) ? true : false;
@@ -963,6 +980,7 @@ void CDirView::OnDirCopy(UINT id)
 /**
  * @brief Prompt user whether to copy only different items
  */
+// 機能: 差分のある項目だけをコピーするか確認する
 std::optional<bool> CDirView::PromptCopyOnlyDiffItems()
 {
 	bool copyOnlyDiffItems = true;
@@ -978,6 +996,7 @@ std::optional<bool> CDirView::PromptCopyOnlyDiffItems()
 	return copyOnlyDiffItems;
 }
 
+// 機能: 差分のある項目だけでパッチを作るか確認する
 std::optional<bool> CDirView::PromptPatchOnlyDiffItems()
 {
 	bool patchOnlyDiffItems = true;
@@ -994,6 +1013,7 @@ std::optional<bool> CDirView::PromptPatchOnlyDiffItems()
 }
 
 /// User chose (context men) Copy from right to left
+// 機能: 右クリックメニューのコピーを処理する
 template<SIDE_TYPE srctype, SIDE_TYPE dsttype>
 void CDirView::OnCtxtDirCopy()
 {
@@ -1007,6 +1027,7 @@ void CDirView::OnCtxtDirCopy()
 }
 
 /// User chose (context menu) Copy left to...
+// 機能: 右クリックメニューの「指定先へコピー」を処理する
 template<SIDE_TYPE stype>
 void CDirView::OnCtxtDirCopyTo()
 {
@@ -1014,6 +1035,7 @@ void CDirView::OnCtxtDirCopyTo()
 }
 
 /// Update context menu Copy Right to Left item
+// 機能: コピーメニューの状態を更新する
 template<SIDE_TYPE srctype, SIDE_TYPE dsttype>
 void CDirView::OnUpdateCtxtDirCopy(CCmdUI* pCmdUI)
 {
@@ -1021,6 +1043,7 @@ void CDirView::OnUpdateCtxtDirCopy(CCmdUI* pCmdUI)
 }
 
 /// Update main menu Copy Right to Left item
+// 機能: コピーメニューの状態を更新する
 void CDirView::OnUpdateDirCopy(CCmdUI* pCmdUI)
 {
 	bool to_right = pCmdUI->m_nID == ID_L2R ? true : false;
@@ -1062,6 +1085,7 @@ void CDirView::OnUpdateDirCopy(CCmdUI* pCmdUI)
 	}
 }
 
+// 機能: 選択項目にファイル操作 (コピー / 移動 / 削除) を行う
 void CDirView::DoDirAction(DirActions::method_type func, const String& status_message)
 {
 	CWaitCursor waitstatus;
@@ -1084,6 +1108,7 @@ void CDirView::DoDirAction(DirActions::method_type func, const String& status_me
 	}
 }
 
+// 機能: 選択項目を指定フォルダへコピー / 移動する
 void CDirView::DoDirActionTo(SIDE_TYPE stype, DirActions::method_type func, const String& status_message)
 {
 	String destPath;
@@ -1121,6 +1146,7 @@ void CDirView::DoDirActionTo(SIDE_TYPE stype, DirActions::method_type func, cons
 }
 
 // Confirm with user, then perform the action list
+// 機能: 操作を確認してから実行する
 void CDirView::ConfirmAndPerformActions(FileActionScript & actionList)
 {
 	if (actionList.GetActionItemCount() == 0) // Not sure it is possible to get right-click menu without
@@ -1154,6 +1180,7 @@ void CDirView::ConfirmAndPerformActions(FileActionScript & actionList)
  * @brief Perform an array of actions
  * @note There can be only COPY or DELETE actions, not both!
  */
+// 機能: ファイル操作の一覧を実行する
 void CDirView::PerformActionList(FileActionScript& actionScript)
 {
 	// Check option and enable putting deleted items to Recycle Bin
@@ -1225,6 +1252,7 @@ void CDirView::PerformActionList(FileActionScript& actionScript)
  * results (including UI).
  * @param [in] actionlist Script that was run.
  */
+// 機能: ファイル操作後に一覧と比較結果を更新する
 void CDirView::UpdateAfterFileScript(FileActionScript & actionList)
 {
 	bool bItemsRemoved = false;
@@ -1261,12 +1289,14 @@ void CDirView::UpdateAfterFileScript(FileActionScript & actionList)
 	}
 }
 
+// 機能: 条件を満たす選択項目を数える
 Counts CDirView::Count(DirActions::method_type2 func) const
 {
 	return ::Count(SelBegin(), SelEnd(), MakeDirActions(func));
 }
 
 /// Should Copy to Left be enabled or disabled ? (both main menu & context menu use this)
+// 機能: コピーメニューの状態と文言を更新する
 template<SIDE_TYPE srctype, SIDE_TYPE dsttype>
 void CDirView::DoUpdateDirCopy(CCmdUI* pCmdUI, eMenuType menuType)
 {
@@ -1277,6 +1307,7 @@ void CDirView::DoUpdateDirCopy(CCmdUI* pCmdUI, eMenuType menuType)
 }
 
 /// Should Move to Left be enabled or disabled ? (both main menu & context menu use this)
+// 機能: 移動メニューの状態と文言を更新する
 template<SIDE_TYPE srctype, SIDE_TYPE dsttype>
 void CDirView::DoUpdateDirMove(CCmdUI* pCmdUI, eMenuType menuType)
 {
@@ -1289,6 +1320,7 @@ void CDirView::DoUpdateDirMove(CCmdUI* pCmdUI, eMenuType menuType)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CDirView::UpdateResources()
 {
 	UpdateColumnNames();
@@ -1298,6 +1330,7 @@ void CDirView::UpdateResources()
 /**
  * @brief User just clicked a column, so perform sort
  */
+// 機能: 列見出しのクリックで並べ替える
 void CDirView::OnColumnClick(NMHDR *pNMHDR, LRESULT *pResult)
 {
 	// set sort parameters and handle ascending/descending
@@ -1322,6 +1355,7 @@ void CDirView::OnColumnClick(NMHDR *pNMHDR, LRESULT *pResult)
 	*pResult = 0;
 }
 
+// 機能: 設定に従って一覧を並べ替える
 void CDirView::SortColumnsAppropriately()
 {
 	int sortCol = GetOptionsMgr()->GetInt((GetDocument()->m_nDirs < 3) ? OPT_DIRVIEW_SORT_COLUMN : OPT_DIRVIEW_SORT_COLUMN3);
@@ -1350,6 +1384,7 @@ void CDirView::SortColumnsAppropriately()
 }
 
 /// Do any last minute work as view closes
+// 機能: 破棄時に列の設定を保存する
 void CDirView::OnDestroy()
 {
 	DeleteAllDisplayItems();
@@ -1370,6 +1405,7 @@ void CDirView::OnDestroy()
 /**
  * @brief Open selected item when user presses ENTER key.
  */
+// 機能: Enter / BackSpace などのキー入力を処理する
 void CDirView::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
 	if (nChar == VK_RETURN)
@@ -1397,6 +1433,7 @@ void CDirView::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 /**
  * @brief Expand/collapse subfolder when "+/-" icon is clicked.
  */
+// 機能: ツリーの展開ボタンのクリックを処理する
 void CDirView::OnClick(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	LPNMITEMACTIVATE pNM = (LPNMITEMACTIVATE)pNMHDR;
@@ -1419,6 +1456,7 @@ void CDirView::OnClick(NMHDR* pNMHDR, LRESULT* pResult)
  * @brief Collapse subfolder
  * @param [in] sel Folder item index in listview.
  */
+// 機能: サブフォルダを折りたたむ
 void CDirView::CollapseSubdir(int sel)
 {
 	DIFFITEM& dip = this->GetDiffItem(sel);
@@ -1460,6 +1498,7 @@ void CDirView::CollapseSubdir(int sel)
  * @brief Expand subfolder
  * @param [in] sel Folder item index in listview.
  */
+// 機能: サブフォルダを展開する
 void CDirView::ExpandSubdir(int sel, bool bRecursive)
 {
 	DIFFITEM& dip = GetDiffItem(sel);
@@ -1500,6 +1539,7 @@ void CDirView::ExpandSubdir(int sel, bool bRecursive)
 /**
  * @brief Open parent folder if possible.
  */
+// 機能: 親フォルダの比較へ移動する
 void CDirView::OpenParentDirectory(CDirDoc *pDocOpen)
 {
 	CDirDoc *pDoc = GetDocument();
@@ -1531,6 +1571,7 @@ void CDirView::OpenParentDirectory(CDirDoc *pDocOpen)
  *
  * Returns false if 0 or more than 3 items selecte
  */
+// 機能: 選択した項目を返す
 bool CDirView::GetSelectedItems(int * sel1, int * sel2, int * sel3)
 {
 	*sel2 = -1;
@@ -1554,6 +1595,7 @@ bool CDirView::GetSelectedItems(int * sel1, int * sel2, int * sel3)
  * @param [in] pos1 First item position.
  * @param [in] pos2 Second item position.
  */
+// 機能: 親フォルダ項目などの特殊な項目を開く
 void CDirView::OpenSpecialItems(CDirDoc *pDoc, DIFFITEM *pos1, DIFFITEM *pos2, DIFFITEM *pos3)
 {
 	if (pos2==nullptr && pos3==nullptr)
@@ -1578,6 +1620,7 @@ void CDirView::OpenSpecialItems(CDirDoc *pDoc, DIFFITEM *pos1, DIFFITEM *pos2, D
  * contents and don't necessarily need to copy whole folder structure.
  * @return true if user agreed and folder was created.
  */
+// 機能: 片側にしかないフォルダの比較用に相手側の空フォルダを作る
 static bool CreateFoldersPair(const PathContext& paths)
 {
 	bool created = false;
@@ -1597,6 +1640,7 @@ static bool CreateFoldersPair(const PathContext& paths)
 	return created;
 }
 
+// 機能: 指定パスの組を比較として開く
 void CDirView::Open(CDirDoc *pDoc, const PathContext& paths, fileopenflags_t dwFlags[3], FileTextEncoding encoding[3], PackingInfo * infoUnpacker)
 {
 	bool isdir = false;
@@ -1673,6 +1717,7 @@ void CDirView::Open(CDirDoc *pDoc, const PathContext& paths, fileopenflags_t dwF
  * @param [in] infoUnpacker Unpacker plugin.
  * @param [in] openableForDir Are items openable if the items are directories?
  */
+// 機能: 選択項目を比較として開く
 void CDirView::OpenSelection(CDirDoc *pDoc, SELECTIONTYPE selectionType /*= SELECTIONTYPE_NORMAL*/, PackingInfo * infoUnpacker /*= nullptr*/, bool openableForDir /*= true*/)
 {
 	// First, figure out what was selected
@@ -1704,6 +1749,7 @@ void CDirView::OpenSelection(CDirDoc *pDoc, SELECTIONTYPE selectionType /*= SELE
  * @param [in] infoUnpacker Unpacker plugin.
  * @param [in] openableForDir Are items openable if the items are directories?
  */
+// 機能: 選択項目を比較方法を指定して開く
 void CDirView::OpenSelection(int sel1, int sel2, int sel3, CDirDoc *pDoc, SELECTIONTYPE selectionType /*= SELECTIONTYPE_NORMAL*/, PackingInfo * infoUnpacker /*= nullptr*/, bool openableForDir /*= true*/)
 {
 	Merge7zFormatMergePluginScope scope(infoUnpacker);
@@ -1768,6 +1814,7 @@ void CDirView::OpenSelection(int sel1, int sel2, int sel3, CDirDoc *pDoc, SELECT
 	Open(pDoc, paths, dwFlags, encoding, infoUnpacker);
 }
 
+// 機能: 選択項目をパス指定で開く
 void CDirView::OpenSelection(SELECTIONTYPE selectionType /*= SELECTIONTYPE_NORMAL*/, PackingInfo* infoUnpacker /*= nullptr*/, bool openableForDir /*= true*/)
 {
 	OpenSelection(GetDocument(), selectionType, infoUnpacker, openableForDir);
@@ -1781,6 +1828,7 @@ void CDirView::OpenSelection(SELECTIONTYPE selectionType /*= SELECTIONTYPE_NORMA
  *
  * @param [in] id Menu ID of the selected item
  */
+// 機能: 選択項目を比較の種類を指定して開く
 void CDirView::OpenSelectionAs(UINT id)
 {
 	// First, figure out what was selected
@@ -1805,6 +1853,7 @@ void CDirView::OpenSelectionAs(UINT id)
  * @param [in] sel3 Third item's selection index in listview.
  * @param [in] id Menu ID of the selected item
  */
+// 機能: 選択項目をプラグインを指定して開く
 void CDirView::OpenSelectionAs(int sel1, int sel2, int sel3, UINT id)
 {
 	CDirDoc * pDoc = GetDocument();
@@ -1896,6 +1945,7 @@ void CDirView::OpenSelectionAs(int sel1, int sel2, int sel3, UINT id)
 }
 
 /// User chose (context menu) delete left
+// 機能: 選択項目を指定側で削除する
 template<SIDE_TYPE stype>
 void CDirView::OnCtxtDirDel()
 {
@@ -1903,12 +1953,14 @@ void CDirView::OnCtxtDirDel()
 }
 
 /// User chose (context menu) delete both
+// 機能: 選択項目を全ての側で削除する
 void CDirView::OnCtxtDirDelBoth()
 {
 	DoDirAction(&DirActions::DeleteOnBoth, _("Deleting files..."));
 }
 
 /// Enable/disable Delete Left menu choice on context menu
+// 機能: 削除メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirDel(CCmdUI* pCmdUI)
 {
@@ -1918,6 +1970,7 @@ void CDirView::OnUpdateCtxtDirDel(CCmdUI* pCmdUI)
 }
 
 /// Enable/disable Delete Both menu choice on context menu
+// 機能: 「両方削除」メニューの状態を更新する
 void CDirView::OnUpdateCtxtDirDelBoth(CCmdUI* pCmdUI)
 {
 	Counts counts = Count(&DirActions::IsItemDeletableOnBoth);
@@ -1928,6 +1981,7 @@ void CDirView::OnUpdateCtxtDirDelBoth(CCmdUI* pCmdUI)
 /**
  * @brief Update "Copy | Right to..." item
  */
+// 機能: 「指定先へコピー」メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirCopyTo(CCmdUI* pCmdUI)
 {
@@ -1936,6 +1990,7 @@ void CDirView::OnUpdateCtxtDirCopyTo(CCmdUI* pCmdUI)
 	pCmdUI->SetText(FormatMenuItemStringTo(stype, counts.count, counts.total).c_str());
 }
 
+// 機能: 「両方を指定先へコピー」メニューの状態を更新する
 void CDirView::OnUpdateCtxtDirCopyBothTo(CCmdUI* pCmdUI)
 {
 	Counts counts = Count(&DirActions::IsItemCopyableBothToOn);
@@ -1943,6 +1998,7 @@ void CDirView::OnUpdateCtxtDirCopyBothTo(CCmdUI* pCmdUI)
 	pCmdUI->SetText(FormatMenuItemStringAllTo(GetDocument()->m_nDirs, counts.count, counts.total).c_str());
 }
 
+// 機能: 「差分のみ指定先へコピー」メニューの状態を更新する
 void CDirView::OnUpdateCtxtDirCopyBothDiffsOnlyTo(CCmdUI* pCmdUI)
 {
 	Counts counts = Count(&DirActions::IsItemNavigableDiff);
@@ -1953,6 +2009,7 @@ void CDirView::OnUpdateCtxtDirCopyBothDiffsOnlyTo(CCmdUI* pCmdUI)
 /**
  * @brief Update "Copy | Left/Right/Both " item
  */
+// 機能: 側を指定するコピーメニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirCopy2(CCmdUI* pCmdUI)
 {
@@ -1961,6 +2018,7 @@ void CDirView::OnUpdateCtxtDirCopy2(CCmdUI* pCmdUI)
 	pCmdUI->SetText(FormatMenuItemString(stype, counts.count, counts.total).c_str());
 }
 
+// 機能: 両側を対象にするコピーメニューの状態を更新する
 void CDirView::OnUpdateCtxtDirCopyBoth2(CCmdUI* pCmdUI)
 {
 	Counts counts = Count(&DirActions::IsItemCopyableBothToOn);
@@ -1973,6 +2031,7 @@ void CDirView::OnUpdateCtxtDirCopyBoth2(CCmdUI* pCmdUI)
  * @param [in] idx Item's index to list in UI.
  * @return Key for item in given index.
  */
+// 機能: 一覧の行に対応する比較項目の位置を返す
 DIFFITEM *CDirView::GetItemKey(int idx) const
 {
 	ASSERT(idx >= 0 && idx < static_cast<int>(m_listViewItems.size()));
@@ -1988,6 +2047,7 @@ DIFFITEM *CDirView::GetItemKey(int idx) const
  * @param [in] sel Item's index in folder compare GUI list.
  * @return DIFFITEM for item.
  */
+// 機能: 一覧の行に対応する比較項目を返す
 const DIFFITEM &CDirView::GetDiffItem(int sel) const
 {
 	CDirView * pDirView = const_cast<CDirView *>(this);
@@ -1997,6 +2057,7 @@ const DIFFITEM &CDirView::GetDiffItem(int sel) const
 /**
  * Given index in list control, get modifiable reference to its DIFFITEM data
  */
+// 機能: 一覧の行に対応する比較項目を返す (const 版)
 DIFFITEM &CDirView::GetDiffItem(int sel)
 {
 	DIFFITEM *diffpos = GetItemKey(sel);
@@ -2009,6 +2070,7 @@ DIFFITEM &CDirView::GetDiffItem(int sel)
 	return GetDiffContext().GetDiffRefAt(diffpos);
 }
 
+// 機能: 一覧から行を削除する
 void CDirView::DeleteItem(int sel, bool removeDIFFITEM)
 {
 	DIFFITEM *diffpos = GetItemKey(sel);
@@ -2054,6 +2116,7 @@ void CDirView::DeleteItem(int sel, bool removeDIFFITEM)
 	m_lastDiffItem.reset();
 }
 
+// 機能: 一覧から全行を削除する
 void CDirView::DeleteAllDisplayItems()
 {
 	// item data are just positions (diffposes)
@@ -2069,6 +2132,7 @@ void CDirView::DeleteAllDisplayItems()
  * @brief Given key, get index of item which has it stored.
  * This function searches from list in UI.
  */
+// 機能: 比較項目に対応する一覧の行番号を返す
 int CDirView::GetItemIndex(DIFFITEM *key)
 {
 	for (size_t i = 0; i < m_listViewItems.size(); ++i)
@@ -2083,6 +2147,7 @@ int CDirView::GetItemIndex(DIFFITEM *key)
  * @brief Get the file names on both sides for specified item.
  * @note Return empty strings if item is special item.
  */
+// 機能: 選択行の各側のファイル名を返す
 void CDirView::GetItemFileNames(int sel, String& strLeft, String& strRight) const
 {
 	DIFFITEM *diffpos = GetItemKey(sel);
@@ -2102,6 +2167,7 @@ void CDirView::GetItemFileNames(int sel, String& strLeft, String& strRight) cons
  * @brief Get the file names on both sides for specified item.
  * @note Return empty strings if item is special item.
  */
+// 機能: 選択行の全ての側のファイル名を返す
 void CDirView::GetItemFileNames(int sel, PathContext * paths) const
 {
 	DIFFITEM *diffpos = GetItemKey(sel);
@@ -2125,6 +2191,7 @@ void CDirView::GetItemFileNames(int sel, PathContext * paths) const
  * files than running them (scripts).
  * @param [in] stype Side of file to open.
  */
+// 機能: 項目を関連付けられたアプリで開く
 void CDirView::DoOpen(SIDE_TYPE stype)
 {
 	for (DirItemIterator it = SelBegin(); it != SelEnd(); ++it)
@@ -2138,6 +2205,7 @@ void CDirView::DoOpen(SIDE_TYPE stype)
 }
 
 /// Open with dialog for file on selected side
+// 機能: 項目をアプリを選んで開く
 void CDirView::DoOpenWith(SIDE_TYPE stype)
 {
 	int sel = GetSingleSelectedItem();
@@ -2149,6 +2217,7 @@ void CDirView::DoOpenWith(SIDE_TYPE stype)
 }
 
 /// Open selected file  on specified side to external editor
+// 機能: 項目を外部エディタで開く
 void CDirView::DoOpenWithEditor(SIDE_TYPE stype)
 {
 	for (DirItemIterator it = SelBegin(); it != SelEnd(); ++it)
@@ -2161,6 +2230,7 @@ void CDirView::DoOpenWithEditor(SIDE_TYPE stype)
 	}
 }
 
+// 機能: 項目のあるフォルダを開く
 void CDirView::DoOpenParentFolder(SIDE_TYPE stype)
 {
 	for (DirItemIterator it = SelBegin(); it != SelEnd(); ++it)
@@ -2174,6 +2244,7 @@ void CDirView::DoOpenParentFolder(SIDE_TYPE stype)
 }
 
 /// Update context menuitem "Open left | with editor"
+// 機能: 「エディタで開く」メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirOpenWithEditor(CCmdUI* pCmdUI)
 {
@@ -2183,6 +2254,7 @@ void CDirView::OnUpdateCtxtDirOpenWithEditor(CCmdUI* pCmdUI)
 }
 
 // return selected item index, or -1 if none or multiple
+// 機能: 1 つだけ選択した項目を返す
 int CDirView::GetSingleSelectedItem() const
 {
 	int sel = -1, sel2 = -1;
@@ -2193,6 +2265,7 @@ int CDirView::GetSingleSelectedItem() const
 	return sel;
 }
 // Enable/disable Open Left menu choice on context menu
+// 機能: 「開く」メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirOpen(CCmdUI* pCmdUI)
 {
@@ -2202,6 +2275,7 @@ void CDirView::OnUpdateCtxtDirOpen(CCmdUI* pCmdUI)
 }
 
 // Enable/disable Open Left With menu choice on context menu
+// 機能: 「アプリを選んで開く」メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirOpenWith(CCmdUI* pCmdUI)
 {
@@ -2210,6 +2284,7 @@ void CDirView::OnUpdateCtxtDirOpenWith(CCmdUI* pCmdUI)
 }
 
 // Enable/disable Open Parent Folder menu choice on context menu
+// 機能: 「親フォルダを開く」メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirOpenParentFolder(CCmdUI* pCmdUI)
 {
@@ -2229,6 +2304,7 @@ void CDirView::OnUpdateCtxtDirOpenParentFolder(CCmdUI* pCmdUI)
  * @param [in] openableForDir Are items openable if the items are directories?
  * @return Are the selected items comparable?
  */
+// 機能: 選択項目どうしを比較できるかを判定する
 bool CDirView::AreItemsComparable(SELECTIONTYPE selectionType, bool openableForDir /*= true*/)
 {
 	int sel1 = -1, sel2 = -1, sel3 = -1;
@@ -2277,6 +2353,7 @@ bool CDirView::AreItemsComparable(SELECTIONTYPE selectionType, bool openableForD
  * @param [in] openableForDir Are items openable if the items are directories?
  * @return Are the selected items comparable?
  */
+// 機能: 選択項目を個別に比較できるかを判定する
 bool CDirView::AreItemsComparableIndivisually(UINT nID, bool openableForDir)
 {
 	int selected = GetSelectedCount();
@@ -2302,6 +2379,7 @@ bool CDirView::AreItemsComparableIndivisually(UINT nID, bool openableForDir)
  * @param [in] pCmdUI UI component to update.
  * @param [in] openableForDir Are items openable if the items are directories?
  */
+// 機能: 比較メニューの状態を更新する
 void CDirView::DoUpdateOpen(SELECTIONTYPE selectionType, CCmdUI* pCmdUI, bool openableForDir /*= true*/)
 {
 	bool bOn = AreItemsComparable(selectionType, openableForDir);
@@ -2311,6 +2389,7 @@ void CDirView::DoUpdateOpen(SELECTIONTYPE selectionType, CCmdUI* pCmdUI, bool op
 /**
  * @brief Return count of selected items in folder compare.
  */
+// 機能: 選択行の数を返す
 UINT CDirView::GetSelectedCount() const
 {
 	return m_pList->GetSelectedCount();
@@ -2319,6 +2398,7 @@ UINT CDirView::GetSelectedCount() const
 /**
  * @brief Return index of first selected item in folder compare.
  */
+// 機能: 最初の選択行の番号を返す
 int CDirView::GetFirstSelectedInd()
 {
 	return m_pList->GetNextItem(-1, LVNI_SELECTED);
@@ -2327,6 +2407,7 @@ int CDirView::GetFirstSelectedInd()
 // Go to first diff
 // If none or one item selected select found item
 // This is used for scrolling to first diff too
+// 機能: 最初の差分のある項目へ移動する
 void CDirView::OnFirstdiff()
 {
 	DirItemIterator it =
@@ -2335,6 +2416,7 @@ void CDirView::OnFirstdiff()
 		MoveFocus(GetFirstSelectedInd(), it.m_sel, GetSelectedCount());
 }
 
+// 機能: 「最初の差分」メニューの状態を更新する
 void CDirView::OnUpdateFirstdiff(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetFirstDifferentItem() > -1);
@@ -2342,6 +2424,7 @@ void CDirView::OnUpdateFirstdiff(CCmdUI* pCmdUI)
 
 // Go to last diff
 // If none or one item selected select found item
+// 機能: 最後の差分のある項目へ移動する
 void CDirView::OnLastdiff()
 {
 	DirItemIterator it =
@@ -2350,11 +2433,13 @@ void CDirView::OnLastdiff()
 		MoveFocus(GetFirstSelectedInd(), it.m_sel, GetSelectedCount());
 }
 
+// 機能: 「最後の差分」メニューの状態を更新する
 void CDirView::OnUpdateLastdiff(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetFirstDifferentItem() > -1);
 }
 
+// 機能: 次の差分のある項目があるかを判定する
 bool CDirView::HasNextDiff()
 {
 	int lastDiff = GetLastDifferentItem();
@@ -2364,6 +2449,7 @@ bool CDirView::HasNextDiff()
 	return (lastDiff > -1) && (GetFocusedItem() < lastDiff);
 }
 
+// 機能: 前の差分のある項目があるかを判定する
 bool CDirView::HasPrevDiff()
 {
 	int firstDiff = GetFirstDifferentItem();
@@ -2373,6 +2459,7 @@ bool CDirView::HasPrevDiff()
 	return (firstDiff > -1) && (firstDiff < GetFocusedItem());
 }
 
+// 機能: 次の差分のある項目へ移動する
 void CDirView::MoveToNextDiff()
 {
 	int currentInd = GetFocusedItem();
@@ -2383,6 +2470,7 @@ void CDirView::MoveToNextDiff()
 		MoveFocus(currentInd, it.m_sel, GetSelectedCount());
 }
 
+// 機能: 前の差分のある項目へ移動する
 void CDirView::MoveToPrevDiff()
 {
 	int currentInd = GetFocusedItem();
@@ -2395,6 +2483,7 @@ void CDirView::MoveToPrevDiff()
 		MoveFocus(currentInd, it.m_sel, GetSelectedCount());
 }
 
+// 機能: 次の差分のある項目を比較として開く
 void CDirView::OpenNextDiff()
 {
 	MoveToNextDiff();
@@ -2410,6 +2499,7 @@ void CDirView::OpenNextDiff()
 	}
 }
 
+// 機能: 前の差分のある項目を比較として開く
 void CDirView::OpenPrevDiff()
 {
 	MoveToPrevDiff();
@@ -2425,6 +2515,7 @@ void CDirView::OpenPrevDiff()
 	}
 }
 
+// 機能: 最初のファイルを開く
 void CDirView::OpenFirstFile()
 {
 	int currentInd = GetFocusedItem();
@@ -2443,6 +2534,7 @@ void CDirView::OpenFirstFile()
 	}
 }
 
+// 機能: 最初のファイルかを判定する
 bool CDirView::IsFirstFile()
 {
 	int currentInd = GetFocusedItem();
@@ -2462,6 +2554,7 @@ bool CDirView::IsFirstFile()
 	return false;
 }
 
+// 機能: 最後のファイルを開く
 void CDirView::OpenLastFile()
 {
 	const int count = m_pList->GetItemCount();
@@ -2481,6 +2574,7 @@ void CDirView::OpenLastFile()
 	}
 }
 
+// 機能: 最後のファイルかを判定する
 bool CDirView::IsLastFile()
 {
 	const int count = m_pList->GetItemCount();
@@ -2501,6 +2595,7 @@ bool CDirView::IsLastFile()
 	return false;
 }
 
+// 機能: 次のファイルを開く
 void CDirView::OpenNextFile()
 {
 	const int count = m_pList->GetItemCount();
@@ -2522,6 +2617,7 @@ void CDirView::OpenNextFile()
 	}
 }
 
+// 機能: 前のファイルを開く
 void CDirView::OpenPrevFile()
 {
 	int currentInd = GetFocusedItem();
@@ -2542,6 +2638,7 @@ void CDirView::OpenPrevFile()
 	}
 }
 
+// 機能: アクティブな側を設定する
 void CDirView::SetActivePane(int pane)
 {
 	if (m_nActivePane >= 0)
@@ -2552,12 +2649,14 @@ void CDirView::SetActivePane(int pane)
 
 // Go to next diff
 // If none or one item selected select found item
+// 機能: 次の差分のある項目へ移動する
 void CDirView::OnNextdiff()
 {
 	MoveToNextDiff();
 }
 
 
+// 機能: 「次の差分」メニューの状態を更新する
 void CDirView::OnUpdateNextdiff(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(HasNextDiff());
@@ -2565,17 +2664,20 @@ void CDirView::OnUpdateNextdiff(CCmdUI* pCmdUI)
 
 // Go to prev diff
 // If none or one item selected select found item
+// 機能: 前の差分のある項目へ移動する
 void CDirView::OnPrevdiff()
 {
 	MoveToPrevDiff();
 }
 
 
+// 機能: 「前の差分」メニューの状態を更新する
 void CDirView::OnUpdatePrevdiff(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(HasPrevDiff());
 }
 
+// 機能: 現在の項目を表示する
 void CDirView::OnCurdiff()
 {
 	const int count = m_pList->GetItemCount();
@@ -2600,16 +2702,19 @@ void CDirView::OnCurdiff()
 	}
 }
 
+// 機能: 「現在の差分」メニューの状態を更新する
 void CDirView::OnUpdateCurdiff(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetFirstSelectedInd() > -1);
 }
 
+// 機能: フォーカスのある行の番号を返す
 int CDirView::GetFocusedItem()
 {
 	return m_pList->GetNextItem(-1, LVNI_FOCUSED);
 }
 
+// 機能: 最初の差分のある行の番号を返す
 int CDirView::GetFirstDifferentItem()
 {
 	if (!m_firstDiffItem.has_value())
@@ -2621,6 +2726,7 @@ int CDirView::GetFirstDifferentItem()
 	return m_firstDiffItem.value();
 }
 
+// 機能: 最後の差分のある行の番号を返す
 int CDirView::GetLastDifferentItem()
 {
 	if (!m_lastDiffItem.has_value())
@@ -2639,6 +2745,7 @@ int CDirView::GetLastDifferentItem()
  * Additionally, if there are not multiple items selected,
  *  deselects item [currentInd] and selects item [i]
  */
+// 機能: フォーカスを行へ移動する
 void CDirView::MoveFocus(int currentInd, int i, int selCount)
 {
 	if (selCount <= 1)
@@ -2656,11 +2763,13 @@ void CDirView::MoveFocus(int currentInd, int i, int selCount)
 	m_pList->EnsureVisible(i, FALSE);
 }
 
+// 機能: 「保存」メニューを無効にする
 void CDirView::OnUpdateSave(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(FALSE);
 }
 
+// 機能: 親フレームを返す
 CDirFrame * CDirView::GetParentFrame()
 {
 	// can't verify cast without introducing more coupling
@@ -2671,6 +2780,7 @@ CDirFrame * CDirView::GetParentFrame()
 /**
  * @brief Save focus and scroll position to UI state.
  */
+// 機能: 再比較前に選択とスクロール位置を保存する
 DirViewUIState* CDirView::SaveUIState()
 {
 	DirViewUIState *pUIState = new DirViewUIState();
@@ -2689,6 +2799,7 @@ DirViewUIState* CDirView::SaveUIState()
  * @brief Restore focus and scroll position from saved UI state.
  * @param [in] pUIState Saved tree state containing focus and scroll information.
  */
+// 機能: 再比較後に選択とスクロール位置を復元する
 void CDirView::RestoreUIState(const DirViewUIState* pUIState)
 {
 	if (pUIState == nullptr)
@@ -2740,6 +2851,7 @@ void CDirView::RestoreUIState(const DirViewUIState* pUIState)
 	}
 }
 
+// 機能: 再比較する
 void CDirView::OnRefresh()
 {
 	m_pSavedUIState.reset(SaveUIState());
@@ -2747,6 +2859,7 @@ void CDirView::OnRefresh()
 	GetDocument()->Rescan();
 }
 
+// 機能: Enter / ESC などのキー入力を前処理する
 BOOL CDirView::PreTranslateMessage(MSG* pMsg)
 {
 	// Handle special shortcuts here
@@ -2852,6 +2965,7 @@ BOOL CDirView::PreTranslateMessage(MSG* pMsg)
 	return __super::PreTranslateMessage(pMsg);
 }
 
+// 機能: 「再比較」メニューの状態を更新する
 void CDirView::OnUpdateRefresh(CCmdUI* pCmdUI)
 {
 	UINT threadState = GetDocument()->m_diffThread.GetThreadState();
@@ -2863,6 +2977,7 @@ void CDirView::OnUpdateRefresh(CCmdUI* pCmdUI)
  * @note Currently thread asks update after compare is ready
  * or aborted.
  */
+// 機能: 比較スレッドからの進捗通知を処理する
 LRESULT CDirView::OnUpdateUIMessage(WPARAM wParam, LPARAM lParam)
 {
 	UNREFERENCED_PARAMETER(lParam);
@@ -2963,6 +3078,7 @@ LRESULT CDirView::OnUpdateUIMessage(WPARAM wParam, LPARAM lParam)
 	return 0; // return value unused
 }
 
+// 機能: 列見出しの通知を処理する
 BOOL CDirView::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult)
 {
 	NMHDR * hdr = reinterpret_cast<NMHDR *>(lParam);
@@ -2974,6 +3090,7 @@ BOOL CDirView::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult)
 	return __super::OnNotify(wParam, lParam, pResult);
 }
 
+// 機能: 一覧の子通知を処理する
 BOOL CDirView::OnChildNotify(UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT* pResult)
 {
 	if (uMsg == WM_NOTIFY)
@@ -2995,6 +3112,7 @@ BOOL CDirView::OnChildNotify(UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT* p
 /**
  * @brief User is starting to drag a column header
  */
+// 機能: 列のドラッグ開始を処理する
 bool CDirView::OnHeaderBeginDrag(LPNMHEADER hdr, LRESULT* pResult)
 {
 	// save column widths before user reorders them
@@ -3008,6 +3126,7 @@ bool CDirView::OnHeaderBeginDrag(LPNMHEADER hdr, LRESULT* pResult)
 /**
  * @brief User just finished dragging a column header
  */
+// 機能: 列のドラッグ終了で列順を保存する
 bool CDirView::OnHeaderEndDrag(LPNMHEADER hdr, LRESULT* pResult)
 {
 	int src = hdr->iItem;
@@ -3025,6 +3144,7 @@ bool CDirView::OnHeaderEndDrag(LPNMHEADER hdr, LRESULT* pResult)
 /**
  * @brief Remove any windows reordering of columns
  */
+// 機能: 列順を整合させる
 void CDirView::FixReordering()
 {
 	LVCOLUMN lvcol;
@@ -3041,6 +3161,7 @@ void CDirView::FixReordering()
 }
 
 /** @brief Add columns to display, loading width & order from registry. */
+// 機能: 列見出しを作る
 void CDirView::LoadColumnHeaderItems()
 {
 	bool dummyflag = false;
@@ -3068,6 +3189,7 @@ void CDirView::LoadColumnHeaderItems()
 
 }
 
+// 機能: 一覧のフォントを設定する
 void CDirView::SetFont(const LOGFONT & lf)
 {
 	m_font.DeleteObject();
@@ -3076,11 +3198,13 @@ void CDirView::SetFont(const LOGFONT & lf)
 }
 
 /** @brief Fire off a resort of the data, to take place when things stabilize. */
+// 機能: 並べ替えを開始する
 void CDirView::InitiateSort()
 {
 	PostMessage(WM_TIMER, TIMER_ID_COLUMN_REORDER);
 }
 
+// 機能: 遅延処理用のタイマーを処理する
 void CDirView::OnTimer(UINT_PTR nIDEvent)
 {
 	if (nIDEvent == TIMER_ID_COLUMN_REORDER)
@@ -3122,6 +3246,7 @@ void CDirView::OnTimer(UINT_PTR nIDEvent)
 /**
  * @brief Called when the user changes the system settings.
  */
+// 機能: システム設定の変更を反映する
 void CDirView::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 {
 	if (WinMergeDarkMode::IsImmersiveColorSet(lpszSection))
@@ -3140,6 +3265,7 @@ void CDirView::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 /**
  * @brief Change left-side readonly-status
  */
+// 機能: 指定側の読み取り専用を切り替える
 template<SIDE_TYPE stype>
 void CDirView::OnReadOnly()
 {
@@ -3151,6 +3277,7 @@ void CDirView::OnReadOnly()
 /**
  * @brief Update left-readonly menu item
  */
+// 機能: 「読み取り専用」メニューの状態を更新する
 void CDirView::OnUpdateReadOnly(CCmdUI* pCmdUI, SIDE_TYPE stype)
 {
 	const int index = SideToIndex(GetDiffContext(), stype);
@@ -3170,6 +3297,7 @@ void CDirView::OnUpdateReadOnly(CCmdUI* pCmdUI, SIDE_TYPE stype)
 /**
  * @brief Update left-side readonly statusbar item
  */
+// 機能: ステータスバーの左の読み取り専用表示を更新する
 void CDirView::OnUpdateStatusLeftRO(CCmdUI* pCmdUI)
 {
 	bool bROLeft = GetDocument()->GetReadOnly(0);
@@ -3179,6 +3307,7 @@ void CDirView::OnUpdateStatusLeftRO(CCmdUI* pCmdUI)
 /**
  * @brief Update middle readonly statusbar item
  */
+// 機能: ステータスバーの中央の読み取り専用表示を更新する
 void CDirView::OnUpdateStatusMiddleRO(CCmdUI* pCmdUI)
 {
 	bool bROMiddle = GetDocument()->GetReadOnly(1);
@@ -3188,6 +3317,7 @@ void CDirView::OnUpdateStatusMiddleRO(CCmdUI* pCmdUI)
 /**
  * @brief Update right-side readonly statusbar item
  */
+// 機能: ステータスバーの右の読み取り専用表示を更新する
 void CDirView::OnUpdateStatusRightRO(CCmdUI* pCmdUI)
 {
 	bool bRORight = GetDocument()->GetReadOnly(GetDocument()->m_nDirs - 1);
@@ -3197,6 +3327,7 @@ void CDirView::OnUpdateStatusRightRO(CCmdUI* pCmdUI)
 /**
  * @brief Open dialog to customize dirview columns
  */
+// 機能: 表示列の選択ダイアログを開く
 void CDirView::OnCustomizeColumns()
 {
 	// Located in DirViewColHandler.cpp
@@ -3205,6 +3336,7 @@ void CDirView::OnCustomizeColumns()
 	GetOptionsMgr()->SaveOption(keyname, m_pColItems->SaveColumnOrders());
 }
 
+// 機能: アンパッカーを選んで開く
 void CDirView::OnOpenWithUnpacker()
 {
 	int sel = -1;
@@ -3228,6 +3360,7 @@ void CDirView::OnOpenWithUnpacker()
 
 }
 
+// 機能: 「アンパッカーで開く」メニューの状態を更新する
 void CDirView::OnUpdateCtxtOpenWithUnpacker(CCmdUI* pCmdUI)
 {
 	if (!GetOptionsMgr()->GetBool(OPT_PLUGINS_ENABLED))
@@ -3256,6 +3389,7 @@ void CDirView::OnUpdateCtxtOpenWithUnpacker(CCmdUI* pCmdUI)
 /**
  * @brief Fill string list with current dirview column registry key names
  */
+// 機能: 現在の列設定の保存先キーを返す
 std::vector<String> CDirView::GetCurrentColRegKeys()
 {
 	std::vector<String> colKeys;
@@ -3272,8 +3406,11 @@ struct FileCmpReportMsg { String sReportPath; int nIndex = 0; HANDLE hEvent = nu
 
 struct FileCmpReport: public IFileCmpReport
 {
+	// 機能: 選択ファイルの比較レポート作成器を作る
 	explicit FileCmpReport(CDirView *pDirView) : m_pDirView(pDirView) {}
+	// 機能: 比較レポート作成器を破棄する
 	~FileCmpReport() override {}
+	// 機能: 1 ファイル分の比較レポートを作る
 	bool operator()(REPORT_TYPE nReportType, IListCtrl *pList, int nIndex, const String &sDestDir, String &sLinkPath) override
 	{
 		const CDiffContext& ctxt = m_pDirView->GetDiffContext();
@@ -3308,6 +3445,7 @@ private:
 	CDirView *m_pDirView;
 };
 
+// 機能: 選択ファイルの比較レポートを作る
 LRESULT CDirView::OnGenerateFileCmpReport(WPARAM wParam, LPARAM lParam)
 {
 	FileCmpReportMsg* pMsg = reinterpret_cast<FileCmpReportMsg*>(wParam);
@@ -3335,6 +3473,7 @@ LRESULT CDirView::OnGenerateFileCmpReport(WPARAM wParam, LPARAM lParam)
 /**
  * @brief Generate report from dir compare results.
  */
+// 機能: フォルダ比較のレポートを作る
 void CDirView::OnToolsGenerateReport()
 {
 	CDirDoc *pDoc = GetDocument();
@@ -3376,6 +3515,7 @@ void CDirView::OnToolsGenerateReport()
  * active file compare. Files in file compare must be saved before
  * creating a patch.
  */
+// 機能: 選択項目からパッチを作る
 void CDirView::OnToolsGeneratePatch()
 {
 	CPatchTool patcher;
@@ -3407,6 +3547,7 @@ void CDirView::OnToolsGeneratePatch()
  * parent folders.
  * @return number of items added to view
  */
+// 機能: 親フォルダ項目などの特殊な項目を一覧に追加する
 int CDirView::AddSpecialItems()
 {
 	CDirDoc *pDoc = GetDocument();
@@ -3431,11 +3572,13 @@ int CDirView::AddSpecialItems()
 /**
  * @brief Add "Parent folder" ("..") item to directory view
  */
+// 機能: 親フォルダ ("..") の項目を追加する
 void CDirView::AddParentFolderItem(bool bEnable)
 {
 	AddNewItem(0, (DIFFITEM *)SPECIAL_ITEM_POS, bEnable ? DIFFIMG_DIRUP : DIFFIMG_DIRUP_DISABLE, 0);
 }
 
+// 機能: 選択項目を圧縮する
 void CDirView::OnCtxtDirZip(int flag)
 {
 	if (!HasZipSupport())
@@ -3489,6 +3632,7 @@ void CDirView::OnCtxtDirZip(int flag)
 	CompressibleItemEnumerator(std::move(items)).CompressArchive();
 }
 
+// 機能: シェルの右クリックメニューを表示する
 void CDirView::ShowShellContextMenu(UINT id)
 {
 	std::vector<SIDE_TYPE> stypes;
@@ -3553,6 +3697,7 @@ void CDirView::ShowShellContextMenu(UINT id)
 /**
  * @brief Select all visible items in dir compare
  */
+// 機能: 全項目を選択する
 void CDirView::OnSelectAll()
 {
 	// While the user is renaming an item, select all the edited text.
@@ -3578,6 +3723,7 @@ void CDirView::OnSelectAll()
 /**
  * @brief Update "Select All" item
  */
+// 機能: 「全て選択」メニューの状態を更新する
 void CDirView::OnUpdateSelectAll(CCmdUI* pCmdUI)
 {
 	bool bEnable = (!IsLabelEdit()) || (m_pList->GetItemCount() > 0);
@@ -3587,6 +3733,7 @@ void CDirView::OnUpdateSelectAll(CCmdUI* pCmdUI)
 /**
  * @brief Handle clicks in plugin context view in list
  */
+// 機能: プラグイン設定を開く
 void CDirView::OnPluginSettings(UINT nID)
 {
 	bool unpacker = (ID_UNPACKER_SETTINGS_NONE <= nID && nID <= ID_UNPACKER_SETTINGS_SELECT);
@@ -3624,6 +3771,7 @@ void CDirView::OnPluginSettings(UINT nID)
 /**
  * @brief Updates just before displaying plugin context view in list
  */
+// 機能: プラグインのモードメニューの状態を更新する
 void CDirView::OnUpdatePluginMode(CCmdUI* pCmdUI)
 {
 	// 2004-04-03, Perry
@@ -3650,6 +3798,7 @@ void CDirView::OnUpdatePluginMode(CCmdUI* pCmdUI)
 /**
  * @brief Refresh cached options.
  */
+// 機能: 設定 (色、表示など) を読み直す
 void CDirView::RefreshOptions()
 {
 	m_nEscCloses = GetOptionsMgr()->GetInt(OPT_CLOSE_WITH_ESC);
@@ -3663,6 +3812,7 @@ void CDirView::RefreshOptions()
 /**
  * @brief Copy selected item left side paths (containing filenames) to clipboard.
  */
+// 機能: 選択項目のパスをコピーする
 void CDirView::OnCopyPathnames(SIDE_TYPE stype)
 {
 	std::list<String> list;
@@ -3670,6 +3820,7 @@ void CDirView::OnCopyPathnames(SIDE_TYPE stype)
 	ClipboardUtils::Put(strutils::join(list.begin(), list.end(), _T("\r\n")), GetMainFrame()->GetSafeHwnd());
 }
 
+// 機能: 選択項目の両側のパスをコピーする
 void CDirView::OnCopyBothPathnames()
 {
 	std::list<String> list;
@@ -3680,6 +3831,7 @@ void CDirView::OnCopyBothPathnames()
 /**
  * @brief Copy selected item filenames to clipboard.
  */
+// 機能: 選択項目のファイル名をコピーする
 void CDirView::OnCopyFilenames()
 {
 	std::list<String> list;
@@ -3690,6 +3842,7 @@ void CDirView::OnCopyFilenames()
 /**
  * @brief Enable/Disable dirview Copy Filenames context menu item.
  */
+// 機能: 「ファイル名をコピー」メニューの状態を更新する
 void CDirView::OnUpdateCopyFilenames(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(Count(&DirActions::IsItemFile).count > 0);
@@ -3698,6 +3851,7 @@ void CDirView::OnUpdateCopyFilenames(CCmdUI* pCmdUI)
 /**
  * @brief Copy selected item left side to clipboard.
  */
+// 機能: 選択項目をクリップボードへコピーする
 void CDirView::OnCopyToClipboard(SIDE_TYPE stype)
 {
 	std::list<String> list;
@@ -3708,6 +3862,7 @@ void CDirView::OnCopyToClipboard(SIDE_TYPE stype)
 /**
  * @brief Copy selected item both side to clipboard.
  */
+// 機能: 選択項目の両側をクリップボードへコピーする
 void CDirView::OnCopyBothToClipboard()
 {
 	std::list<String> list;
@@ -3718,6 +3873,7 @@ void CDirView::OnCopyBothToClipboard()
 /**
  * @brief Copy all displayed columns of selected items to clipboard.
  */
+// 機能: 表示中の全列をテキストでコピーする
 void CDirView::OnCopyAllDisplayedColumns()
 {
 	int ncols = m_pColItems->GetDispColCount();
@@ -3745,6 +3901,7 @@ void CDirView::OnCopyAllDisplayedColumns()
  * @brief Enable/Disable dirview Copy All Displayed Columns context menu item.
  * @param[in] pCmdUI UI component to update.
  */
+// 機能: 「表示列をコピー」メニューの状態を更新する
 void CDirView::OnUpdateCopyAllDisplayedColumns(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_pList->GetSelectedCount() != 0);
@@ -3754,6 +3911,7 @@ void CDirView::OnUpdateCopyAllDisplayedColumns(CCmdUI* pCmdUI)
  * @brief Rename a selected item on both sides.
  *
  */
+// 機能: 項目の名前変更を開始する
 void CDirView::OnItemRename()
 {
 	ASSERT(1 == m_pList->GetSelectedCount());
@@ -3766,6 +3924,7 @@ void CDirView::OnItemRename()
  * @brief Enable/Disable dirview Rename context menu item.
  *
  */
+// 機能: 「名前変更」メニューの状態を更新する
 void CDirView::OnUpdateItemRename(CCmdUI* pCmdUI)
 {
 	bool bEnabled = (1 == m_pList->GetSelectedCount());
@@ -3780,6 +3939,7 @@ void CDirView::OnUpdateItemRename(CCmdUI* pCmdUI)
 /**
  * @brief hide selected item filenames (removes them from the ListView)
  */
+// 機能: 選択項目を一覧から隠す
 void CDirView::OnHideFilenames()
 {
 	CDiffContext& ctxt = GetDiffContext();
@@ -3804,6 +3964,7 @@ void CDirView::OnHideFilenames()
 /**
  * @brief determine if an item-relative-path is contained in the list of items to hide
  */
+// 機能: 項目を隠す対象かを判定する
 bool CDirView::IsItemToHide(const String& currentItem, const std::vector<String>& ItemsToHide) const
 {
 	return std::find(ItemsToHide.begin(), ItemsToHide.end(), currentItem) != ItemsToHide.end();
@@ -3813,6 +3974,7 @@ bool CDirView::IsItemToHide(const String& currentItem, const std::vector<String>
  * @brief hides items specified in the .winmerge file
  */
 
+// 機能: 項目を一覧から隠す
 void CDirView::HideItems(const std::vector<String>& ItemsToHide)
 {
 	CDiffContext& ctxt = GetDiffContext();
@@ -3846,12 +4008,14 @@ void CDirView::HideItems(const std::vector<String>& ItemsToHide)
 /**
  * @brief update menu item
  */
+// 機能: 「隠す」メニューの状態を更新する
 void CDirView::OnUpdateHideFilenames(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_pList->GetSelectedCount() != 0);
 }
 
 /// User chose (context men) Move from right to left
+// 機能: 選択項目を指定側へ移動する
 template<SIDE_TYPE srctype, SIDE_TYPE dsttype>
 void CDirView::OnCtxtDirMove()
 {
@@ -3859,6 +4023,7 @@ void CDirView::OnCtxtDirMove()
 }
 
 /// User chose (context menu) Move left to...
+// 機能: 選択項目を指定フォルダへ移動する
 template<SIDE_TYPE stype>
 void CDirView::OnCtxtDirMoveTo()
 {
@@ -3866,6 +4031,7 @@ void CDirView::OnCtxtDirMoveTo()
 }
 
 /// Update context menu Move Right to Left item
+// 機能: 移動メニューの状態を更新する
 template<SIDE_TYPE srctype, SIDE_TYPE dsttype>
 void CDirView::OnUpdateCtxtDirMove(CCmdUI* pCmdUI)
 {
@@ -3875,6 +4041,7 @@ void CDirView::OnUpdateCtxtDirMove(CCmdUI* pCmdUI)
 /**
  * @brief Update "Move | Left to..." item
  */
+// 機能: 「指定先へ移動」メニューの状態を更新する
 template<SIDE_TYPE stype>
 void CDirView::OnUpdateCtxtDirMoveTo(CCmdUI* pCmdUI)
 {
@@ -3886,6 +4053,7 @@ void CDirView::OnUpdateCtxtDirMoveTo(CCmdUI* pCmdUI)
 /**
  * @brief Update title after window is resized.
  */
+// 機能: サイズ変更を処理する
 void CDirView::OnSize(UINT nType, int cx, int cy)
 {
 	__super::OnSize(nType, cx, cy);
@@ -3895,6 +4063,7 @@ void CDirView::OnSize(UINT nType, int cx, int cy)
 /**
  * @brief Called when user selects 'Delete' from 'Merge' menu.
  */
+// 機能: 選択項目を削除する
 void CDirView::OnDelete()
 {
 	DoDirAction(&DirActions::DeleteOnEitherOrBoth, _("Deleting files..."));
@@ -3903,6 +4072,7 @@ void CDirView::OnDelete()
 /**
  * @brief Enables/disables 'Delete' item in 'Merge' menu.
  */
+// 機能: 削除メニューの状態を更新する
 void CDirView::OnUpdateDelete(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(Count(&DirActions::IsItemDeletableOnEitherOrBoth).count > 0);
@@ -3913,6 +4083,7 @@ void CDirView::OnUpdateDelete(CCmdUI* pCmdUI)
  *
  * Show count of selected items in statusbar.
  */
+// 機能: 項目の選択変更を処理する
 void CDirView::OnItemChanged(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	NM_LISTVIEW* pNMListView = (NM_LISTVIEW*)pNMHDR;
@@ -3931,6 +4102,7 @@ void CDirView::OnItemChanged(NMHDR* pNMHDR, LRESULT* pResult)
  *
  * Disable label edit if initiated from a user double-click.
  */
+// 機能: 名前変更の開始を処理する
 afx_msg void CDirView::OnBeginLabelEdit(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	Counts counts = Count(&DirActions::IsItemRenamable);
@@ -3978,6 +4150,7 @@ afx_msg void CDirView::OnBeginLabelEdit(NMHDR* pNMHDR, LRESULT* pResult)
  * @brief Called when user done with item label edit.
  *
  */
+// 機能: 名前変更を確定してファイル名を変える
 afx_msg void CDirView::OnEndLabelEdit(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	*pResult = FALSE;
@@ -4051,6 +4224,7 @@ afx_msg void CDirView::OnEndLabelEdit(NMHDR* pNMHDR, LRESULT* pResult)
 	}
 }
 
+// 機能: 仮想リストでの項目検索を処理する
 void CDirView::OnODFindItem(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	NMLVFINDITEM* pFindItem = reinterpret_cast<NMLVFINDITEM*>(pNMHDR);
@@ -4079,6 +4253,7 @@ void CDirView::OnODFindItem(NMHDR* pNMHDR, LRESULT* pResult)
  * @brief Called when item is marked for rescan.
  * This function marks selected items for rescan and rescans them.
  */
+// 機能: 選択項目だけを再比較する
 void CDirView::OnMarkedRescan()
 {
 	std::for_each(SelBegin(), SelEnd(), MarkForRescan);
@@ -4094,6 +4269,7 @@ void CDirView::OnMarkedRescan()
 /**
  * @brief Called to update the item count in the status bar
  */
+// 機能: ステータスバーの項目数表示を更新する
 void CDirView::OnUpdateStatusNum(CCmdUI* pCmdUI)
 {
 	String s; // text to display
@@ -4131,6 +4307,7 @@ void CDirView::OnUpdateStatusNum(CCmdUI* pCmdUI)
 /**
  * @brief Show all hidden items.
  */
+// 機能: 隠した項目の表示を切り替える
 void CDirView::OnViewShowHiddenItems()
 {
 	CDiffContext& ctxt = GetDiffContext();
@@ -4142,6 +4319,7 @@ void CDirView::OnViewShowHiddenItems()
 /**
  * @brief Enable/Disable 'Show hidden items' menuitem.
  */
+// 機能: 「隠した項目を表示」メニューの状態を更新する
 void CDirView::OnUpdateViewShowHiddenItems(CCmdUI* pCmdUI)
 {
 	const CDiffContext& ctxt = GetDiffContext();
@@ -4151,6 +4329,7 @@ void CDirView::OnUpdateViewShowHiddenItems(CCmdUI* pCmdUI)
 /**
  * @brief Toggle Tree Mode
  */
+// 機能: ツリー表示を切り替える
 void CDirView::OnViewTreeMode()
 {
 	m_bTreeMode = !m_bTreeMode;
@@ -4162,6 +4341,7 @@ void CDirView::OnViewTreeMode()
 /**
  * @brief Check/Uncheck 'Tree Mode' menuitem.
  */
+// 機能: 「ツリー表示」メニューの状態を更新する
 void CDirView::OnUpdateViewTreeMode(CCmdUI* pCmdUI)
 {
 	// Don't show Tree Mode as 'checked' if the
@@ -4178,6 +4358,7 @@ void CDirView::OnUpdateViewTreeMode(CCmdUI* pCmdUI)
 /**
  * @brief Toggle Show Empty Folders
  */
+// 機能: 空フォルダの表示を切り替える
 void CDirView::OnViewShowEmptyFolders()
 {
 	m_dirfilter.show_empty_folders = !m_dirfilter.show_empty_folders;
@@ -4188,6 +4369,7 @@ void CDirView::OnViewShowEmptyFolders()
 /**
  * @brief Update 'Show Empty Folders' menuitem.
  */
+// 機能: 「空フォルダを表示」メニューの状態を更新する
 void CDirView::OnUpdateViewShowEmptyFolders(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_dirfilter.show_empty_folders);
@@ -4197,6 +4379,7 @@ void CDirView::OnUpdateViewShowEmptyFolders(CCmdUI* pCmdUI)
 /**
  * @brief Expand all subfolders
  */
+// 機能: 全サブフォルダを展開する
 void CDirView::OnViewExpandAllSubdirs()
 {
 	ExpandAllSubdirs(GetDiffContext());
@@ -4206,6 +4389,7 @@ void CDirView::OnViewExpandAllSubdirs()
 /**
  * @brief Expand different subfolders
  */
+// 機能: 差分のあるサブフォルダを展開する
 void CDirView::OnViewExpandDifferentSubdirs()
 {
 	ExpandDifferentSubdirs(GetDiffContext());
@@ -4215,6 +4399,7 @@ void CDirView::OnViewExpandDifferentSubdirs()
 /**
  * @brief Expand identical subfolders
  */
+// 機能: 同一のサブフォルダを展開する
 void CDirView::OnViewExpandIdenticalSubdirs()
 {
 	ExpandIdenticalSubdirs(GetDiffContext());
@@ -4224,6 +4409,7 @@ void CDirView::OnViewExpandIdenticalSubdirs()
 /**
  * @brief Update "Expand All Subfolders" item
  */
+// 機能: 展開メニューの状態を更新する
 void CDirView::OnUpdateViewExpandSubdirs(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_bTreeMode && GetDiffContext().m_bRecursive);
@@ -4232,6 +4418,7 @@ void CDirView::OnUpdateViewExpandSubdirs(CCmdUI* pCmdUI)
 /**
  * @brief Collapse all subfolders
  */
+// 機能: 全サブフォルダを折りたたむ
 void CDirView::OnViewCollapseAllSubdirs()
 {
 	CollapseAllSubdirs(GetDiffContext());
@@ -4241,17 +4428,20 @@ void CDirView::OnViewCollapseAllSubdirs()
 /**
  * @brief Update "Collapse All Subfolders" item
  */
+// 機能: 「全て折りたたむ」メニューの状態を更新する
 void CDirView::OnUpdateViewCollapseAllSubdirs(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_bTreeMode && GetDiffContext().m_bRecursive);
 }
 
+// 機能: 左右を入れ替える
 void CDirView::OnViewSwapPanes(int pane1, int pane2)
 {
 	GetDocument()->Swap(pane1, pane2);
 	Redisplay();
 }
 
+// 機能: 「左右を入れ替え」メニューの状態を更新する
 void CDirView::OnUpdateViewSwapPanes(CCmdUI* pCmdUI, int pane1, int pane2)
 {
 	pCmdUI->Enable(pane2 < GetDocument()->m_nDirs &&
@@ -4261,6 +4451,7 @@ void CDirView::OnUpdateViewSwapPanes(CCmdUI* pCmdUI, int pane1, int pane2)
 /**
  * @brief Show/Hide different files/directories
  */
+// 機能: 差分のある項目の表示を切り替える
 void CDirView::OnOptionsShowDifferent() 
 {
 	m_dirfilter.show_different = !m_dirfilter.show_different;
@@ -4271,6 +4462,7 @@ void CDirView::OnOptionsShowDifferent()
 /**
  * @brief Show/Hide identical files/directories
  */
+// 機能: 同一の項目の表示を切り替える
 void CDirView::OnOptionsShowIdentical() 
 {
 	m_dirfilter.show_identical = !m_dirfilter.show_identical;
@@ -4281,6 +4473,7 @@ void CDirView::OnOptionsShowIdentical()
 /**
  * @brief Show/Hide left-only files/directories
  */
+// 機能: 左にのみある項目の表示を切り替える
 void CDirView::OnOptionsShowUniqueLeft() 
 {
 	m_dirfilter.show_unique_left = !m_dirfilter.show_unique_left;
@@ -4291,6 +4484,7 @@ void CDirView::OnOptionsShowUniqueLeft()
 /**
  * @brief Show/Hide middle-only files/directories
  */
+// 機能: 中央にのみある項目の表示を切り替える
 void CDirView::OnOptionsShowUniqueMiddle() 
 {
 	m_dirfilter.show_unique_middle = !m_dirfilter.show_unique_middle;
@@ -4301,6 +4495,7 @@ void CDirView::OnOptionsShowUniqueMiddle()
 /**
  * @brief Show/Hide right-only files/directories
  */
+// 機能: 右にのみある項目の表示を切り替える
 void CDirView::OnOptionsShowUniqueRight() 
 {
 	m_dirfilter.show_unique_right = !m_dirfilter.show_unique_right;
@@ -4311,6 +4506,7 @@ void CDirView::OnOptionsShowUniqueRight()
 /**
  * @brief Show/Hide binary files
  */
+// 機能: バイナリファイルの表示を切り替える
 void CDirView::OnOptionsShowBinaries()
 {
 	m_dirfilter.show_binaries = !m_dirfilter.show_binaries;
@@ -4321,6 +4517,7 @@ void CDirView::OnOptionsShowBinaries()
 /**
  * @brief Show/Hide skipped files/directories
  */
+// 機能: 比較を省略した項目の表示を切り替える
 void CDirView::OnOptionsShowSkipped()
 {
 	m_dirfilter.show_skipped = !m_dirfilter.show_skipped;
@@ -4331,6 +4528,7 @@ void CDirView::OnOptionsShowSkipped()
 /**
  * @brief Show/Hide different files/folders (Middle and right are identical)
  */
+// 機能: 左だけが異なる項目の表示を切り替える
 void CDirView::OnOptionsShowDifferentLeftOnly() 
 {
 	m_dirfilter.show_different_left_only = !m_dirfilter.show_different_left_only;
@@ -4341,6 +4539,7 @@ void CDirView::OnOptionsShowDifferentLeftOnly()
 /**
  * @brief Show/Hide different files/folders (Left and right are identical)
  */
+// 機能: 中央だけが異なる項目の表示を切り替える
 void CDirView::OnOptionsShowDifferentMiddleOnly() 
 {
 	m_dirfilter.show_different_middle_only = !m_dirfilter.show_different_middle_only;
@@ -4351,6 +4550,7 @@ void CDirView::OnOptionsShowDifferentMiddleOnly()
 /**
  * @brief Show/Hide different files/folders (Left and middle are identical)
  */
+// 機能: 右だけが異なる項目の表示を切り替える
 void CDirView::OnOptionsShowDifferentRightOnly() 
 {
 	m_dirfilter.show_different_right_only = !m_dirfilter.show_different_right_only;
@@ -4361,6 +4561,7 @@ void CDirView::OnOptionsShowDifferentRightOnly()
 /**
  * @brief Show/Hide missing left only files/folders
  */
+// 機能: 左だけにない項目の表示を切り替える
 void CDirView::OnOptionsShowMissingLeftOnly() 
 {
 	m_dirfilter.show_missing_left_only = !m_dirfilter.show_missing_left_only;
@@ -4371,6 +4572,7 @@ void CDirView::OnOptionsShowMissingLeftOnly()
 /**
  * @brief Show/Hide missing middle only files/folders
  */
+// 機能: 中央だけにない項目の表示を切り替える
 void CDirView::OnOptionsShowMissingMiddleOnly() 
 {
 	m_dirfilter.show_missing_middle_only = !m_dirfilter.show_missing_middle_only;
@@ -4381,6 +4583,7 @@ void CDirView::OnOptionsShowMissingMiddleOnly()
 /**
  * @brief Show/Hide missing right only files/folders
  */
+// 機能: 右だけにない項目の表示を切り替える
 void CDirView::OnOptionsShowMissingRightOnly() 
 {
 	m_dirfilter.show_missing_right_only = !m_dirfilter.show_missing_right_only;
@@ -4388,72 +4591,85 @@ void CDirView::OnOptionsShowMissingRightOnly()
 	Redisplay();
 }
 
+// 機能: 「差分を表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowdifferent(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(m_dirfilter.show_different);
 }
 
+// 機能: 「同一を表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowidentical(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(m_dirfilter.show_identical);
 }
 
+// 機能: 「左のみを表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowuniqueleft(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(m_dirfilter.show_unique_left);
 }
 
+// 機能: 「中央のみを表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowuniquemiddle(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
 	pCmdUI->SetCheck(m_dirfilter.show_unique_middle);
 }
 
+// 機能: 「右のみを表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowuniqueright(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(m_dirfilter.show_unique_right);
 }
 
+// 機能: 「バイナリを表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowBinaries(CCmdUI* pCmdUI) 
 {
 	pCmdUI->SetCheck(m_dirfilter.show_binaries);
 }
 
+// 機能: 「省略を表示」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowSkipped(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_dirfilter.show_skipped);
 }
 
+// 機能: 「左だけ異なる」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowDifferentLeftOnly(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
 	pCmdUI->SetCheck(m_dirfilter.show_different_left_only);
 }
 
+// 機能: 「中央だけ異なる」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowDifferentMiddleOnly(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
 	pCmdUI->SetCheck(m_dirfilter.show_different_middle_only);
 }
 
+// 機能: 「右だけ異なる」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowDifferentRightOnly(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
 	pCmdUI->SetCheck(m_dirfilter.show_different_right_only);
 }
 
+// 機能: 「左だけない」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowMissingLeftOnly(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
 	pCmdUI->SetCheck(m_dirfilter.show_missing_left_only);
 }
 
+// 機能: 「中央だけない」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowMissingMiddleOnly(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
 	pCmdUI->SetCheck(m_dirfilter.show_missing_middle_only);
 }
 
+// 機能: 「右だけない」メニューの状態を更新する
 void CDirView::OnUpdateOptionsShowMissingRightOnly(CCmdUI* pCmdUI) 
 {
 	pCmdUI->Enable(GetDocument()->m_nDirs > 2);
@@ -4467,6 +4683,7 @@ void CDirView::OnUpdateOptionsShowMissingRightOnly(CCmdUI* pCmdUI)
  *
  * @param [in] nID Menu ID of the selected item
  */
+// 機能: 選択項目を比較として開く
 void CDirView::OnMergeCompare(UINT nID)
 {
 	bool openableForDir = !((nID >= ID_MERGE_COMPARE_TEXT && nID <= ID_MERGE_COMPARE_FOLDER) ||
@@ -4489,6 +4706,7 @@ void CDirView::OnMergeCompare(UINT nID)
 	}
 }
 
+// 機能: 名前変更 / 移動の対応を使って比較として開く
 void CDirView::OnMergeCompareWithRenamedMoved()
 {
 	CDirDoc *pDoc = GetDocument();
@@ -4568,6 +4786,7 @@ void CDirView::OnMergeCompareWithRenamedMoved()
 		Open(pDoc, pathContextVec[i], flagsVec[i].data(), encodingVec[i].data());
 }
 
+// 機能: 異なる行の項目どうしを比較として開く
 void CDirView::OnMergeCompareNonHorizontally()
 {
 	int sel1, sel2, sel3;
@@ -4612,6 +4831,7 @@ void CDirView::OnMergeCompareNonHorizontally()
  *
  * @param [in] nID Menu ID of the selected item
  */
+// 機能: 比較の種類を指定して開く
 void CDirView::OnMergeCompareAs(UINT nID)
 {
 	if (nID >= ID_MERGE_COMPARE_TEXT && nID <= ID_MERGE_COMPARE_FOLDER)
@@ -4650,6 +4870,7 @@ void CDirView::OnMergeCompareAs(UINT nID)
  * 
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 比較メニューの状態を更新する
 void CDirView::OnUpdateMergeCompare(CCmdUI *pCmdUI)
 {
 	bool openableForDir = !((pCmdUI->m_nID >= ID_MERGE_COMPARE_TEXT && pCmdUI->m_nID <= ID_MERGE_COMPARE_FOLDER) ||
@@ -4661,6 +4882,7 @@ void CDirView::OnUpdateMergeCompare(CCmdUI *pCmdUI)
 	pCmdUI->Enable(static_cast<BOOL>(bOn));
 }
 
+// 機能: 「アンパッカーなし」メニューの状態を更新する
 void CDirView::OnUpdateNoUnpacker(CCmdUI *pCmdUI)
 {
 	pCmdUI->Enable();
@@ -4675,6 +4897,7 @@ void CDirView::OnUpdateNoUnpacker(CCmdUI *pCmdUI)
 		FileTransform::UnpackerEventNames, PluginMenu::AddAllMenu|PluginMenu::AddSelectMenu, ID_UNPACKERS_FIRST);
 }
 
+// 機能: 比較統計のダイアログを表示する
 void CDirView::OnViewCompareStatistics()
 {
 	CompareStatisticsDlg dlg(GetDocument()->GetCompareStats());
@@ -4690,6 +4913,7 @@ void CDirView::OnViewCompareStatistics()
  *
  * Affected files include all except unicode files
  */
+// 機能: 文字コードダイアログに表示する文字列を作る
 void CDirView::FormatEncodingDialogDisplays(CLoadSaveCodepageDlg * dlg)
 {
 	IntToIntMap currentCodepages = CountCodepages(SelBegin(), SelEnd(), GetDiffContext());
@@ -4714,6 +4938,7 @@ void CDirView::FormatEncodingDialogDisplays(CLoadSaveCodepageDlg * dlg)
  *
  * This handles DirView invocation, so multiple files may be affected
  */
+// 機能: 選択ファイルの文字コード変更ダイアログを表示する
 void CDirView::DoFileEncodingDialog()
 {
 	CLoadSaveCodepageDlg dlg(GetDocument()->m_nDirs);
@@ -4743,12 +4968,14 @@ void CDirView::DoFileEncodingDialog()
 /**
  * @brief Display file encoding dialog & handle user's actions
  */
+// 機能: 文字コードダイアログを開く
 void CDirView::OnFileEncoding()
 {
 	DoFileEncodingDialog();
 }
 
 /** @brief Open help from mainframe when user presses F1*/
+// 機能: ヘルプを開く
 void CDirView::OnHelp()
 {
 	CMergeApp::ShowHelp(DirViewHelpLocation);
@@ -4757,6 +4984,7 @@ void CDirView::OnHelp()
 /**
  * @brief true while user is editing a file name.
  */
+// 機能: 名前変更中かを判定する
 bool CDirView::IsLabelEdit() const
 {
 	return (m_pList->GetEditControl() != nullptr);
@@ -4765,6 +4993,7 @@ bool CDirView::IsLabelEdit() const
 /**
  * @brief Allow edit "Paste" when renaming an item.
  */
+// 機能: 名前変更中の文字列をコピーする
 void CDirView::OnEditCopy()
 {
 	CEdit *pEdit = m_pList->GetEditControl();
@@ -4777,6 +5006,7 @@ void CDirView::OnEditCopy()
 /**
  * @brief Allow edit "Cut" when renaming an item.
  */
+// 機能: 名前変更中の文字列を切り取る
 void CDirView::OnEditCut()
 {
 	CEdit *pEdit = m_pList->GetEditControl();
@@ -4789,6 +5019,7 @@ void CDirView::OnEditCut()
 /**
 * @brief Allow edit "Paste" when renaming an item.
  */
+// 機能: 名前変更中の文字列に貼り付ける
 void CDirView::OnEditPaste()
 {
 	CEdit *pEdit = m_pList->GetEditControl();
@@ -4801,6 +5032,7 @@ void CDirView::OnEditPaste()
 /**
  * @brief Allow edit "Undo" when renaming an item.
  */
+// 機能: 名前変更中の編集を元に戻す
 void CDirView::OnEditUndo()
 {
 	CEdit *pEdit = m_pList->GetEditControl();
@@ -4814,6 +5046,7 @@ void CDirView::OnEditUndo()
  * @brief Update the tool bar's "Undo" icon. It should be enabled when
  * renaming an item and undo is possible.
  */
+// 機能: 「元に戻す」メニューの状態を更新する
 void CDirView::OnUpdateEditUndo(CCmdUI* pCmdUI)
 {
 	CEdit *pEdit = m_pList->GetEditControl();
@@ -4826,6 +5059,7 @@ void CDirView::OnUpdateEditUndo(CCmdUI* pCmdUI)
  * @return Either m_pShellContextMenuLeft, m_pShellContextMenuRight
  *   or `nullptr` if hMenu is not owned by these two.
  */
+// 機能: メニュー ID に対応するシェルメニューを返す
 CShellContextMenu* CDirView::GetCorrespondingShellContextMenu(HMENU hMenu) const
 {
 	CShellContextMenu* pMenu = nullptr;
@@ -4846,6 +5080,7 @@ CShellContextMenu* CDirView::GetCorrespondingShellContextMenu(HMENU hMenu) const
  * for one side to context menu for other side. Here we check whether we need to
  * requery and call ShellContextMenuHandleMenuMessage.
  */
+// 機能: シェルメニューのメッセージを処理する
 LRESULT CDirView::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
 	while (message == WM_INITMENUPOPUP)
@@ -4884,6 +5119,7 @@ LRESULT CDirView::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 /**
  * @brief Implement background item coloring
  */
+// 機能: 項目の比較結果に応じて行の背景色と文字色を描画する
 void CDirView::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult) 
 {
 	if (!m_bUseColors) {
@@ -4919,6 +5155,7 @@ void CDirView::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
 /**
  * @brief Populate colors for items in view, depending on difference status
  */
+// 機能: 項目の比較結果に応じた背景色と文字色を返す
 void CDirView::GetColors (int nRow, int nCol, COLORREF& clrBk, COLORREF& clrText) const
 {
 	const DIFFITEM& di = GetDiffItem (nRow);
@@ -4958,6 +5195,7 @@ void CDirView::GetColors (int nRow, int nCol, COLORREF& clrBk, COLORREF& clrText
 /**
  * @brief Drag files/directories from folder compare listing view.
  */
+// 機能: 項目のドラッグを開始する
 void CDirView::OnBeginDrag(NMHDR* pNMHDR, LRESULT* pResult) 
 {
 	std::list<String> list;
@@ -4978,6 +5216,7 @@ void CDirView::OnBeginDrag(NMHDR* pNMHDR, LRESULT* pResult)
 	*pResult = 0;
 }
 
+// 機能: ステータスバーのクリックを処理する
 void CDirView::OnStatusBarClick(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	*pResult = 0;
@@ -5024,6 +5263,7 @@ void CDirView::OnStatusBarClick(NMHDR* pNMHDR, LRESULT* pResult)
 	}
 }
 
+// 機能: 絞り込みバーの内容を適用する
 void CDirView::OnViewDisplayFilterBarApply()
 {
 	CWaitCursor waitstatus;
@@ -5036,6 +5276,7 @@ void CDirView::OnViewDisplayFilterBarApply()
 	SetFocus();
 }
 
+// 機能: 絞り込みバーの表示を切り替える
 void CDirView::OnViewDisplayFilterBar()
 {
 	CDirFrame* pFrame = GetParentFrame();
@@ -5047,6 +5288,7 @@ void CDirView::OnViewDisplayFilterBar()
 }
 
 /// Assign column name, using string resource & current column ordering
+// 機能: 列見出しの名前を設定する
 void CDirView::NameColumn(const DirColInfo *col, int subitem)
 {
 	int phys = m_pColItems->ColLogToPhys(subitem);
@@ -5061,6 +5303,7 @@ void CDirView::NameColumn(const DirColInfo *col, int subitem)
 }
 
 /// Load column names from string table
+// 機能: 全列見出しの名前を更新する
 void CDirView::UpdateColumnNames()
 {
 	int ncols = m_pColItems->GetColCount();
@@ -5075,6 +5318,7 @@ void CDirView::UpdateColumnNames()
 /**
  * @brief Set alignment of columns.
  */
+// 機能: 列の文字の配置を設定する
 void CDirView::SetColAlignments()
 {
 	int ncols = m_pColItems->GetColCount();
@@ -5091,6 +5335,7 @@ void CDirView::SetColAlignments()
 	}
 }
 
+// 機能: 並べ替え用の比較状態を作る
 CDirView::CompareState::CompareState(const CDiffContext *pCtxt, const DirViewColItems *pColItems, int sortCol, bool bSortAscending, bool bTreeMode)
 : pCtxt(pCtxt)
 , pColItems(pColItems)
@@ -5101,6 +5346,7 @@ CDirView::CompareState::CompareState(const CDiffContext *pCtxt, const DirViewCol
 }
 
 /// Compare two specified rows during a sort operation (windows callback)
+// 機能: 並べ替え用に 2 項目を比較する
 int CALLBACK CDirView::CompareState::CompareFunc(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 {
 	CompareState *pThis = reinterpret_cast<CompareState*>(lParamSort);
@@ -5121,6 +5367,7 @@ int CALLBACK CDirView::CompareState::CompareFunc(LPARAM lParam1, LPARAM lParam2,
 }
 
 /// Add new item to list view
+// 機能: 一覧に行を追加する
 void CDirView::AddNewItem(int i, DIFFITEM *diffpos, int iImage, int iIndent)
 {
 	ListViewOwnerDataItem lvItem;
@@ -5137,6 +5384,7 @@ void CDirView::AddNewItem(int i, DIFFITEM *diffpos, int iImage, int iIndent)
  * @brief Update listview display of details for specified row
  * @note Customising shownd data should be done here
  */
+// 機能: 行の表示を比較項目の状態で更新する
 void CDirView::UpdateDiffItemStatus(UINT nIdx)
 {
 	GetListCtrl().RedrawItems(nIdx, nIdx);
@@ -5171,6 +5419,7 @@ static String rgDispinfoText[2]; // used in function below
  *	latter case, you must not change or delete the string until the corresponding
  *	item text is deleted or two additional LVN_GETDISPINFO messages have been sent.
  */
+// 機能: 一覧の表示文字列用のメモリを確保する
 static tchar_t* NTAPI AllocDispinfoText(const String &s)
 {
 	static int i = 0;
@@ -5182,6 +5431,7 @@ static tchar_t* NTAPI AllocDispinfoText(const String &s)
 /**
  * @brief Respond to LVN_GETDISPINFO message
  */
+// 機能: 仮想リストの表示要求に列の値とアイコンを返す
 void CDirView::ReflectGetdispinfo(NMLVDISPINFO *pParam)
 {
 	int nIdx = pParam->item.iItem;
@@ -5232,6 +5482,7 @@ void CDirView::ReflectGetdispinfo(NMLVDISPINFO *pParam)
 /**
  * @brief User examines & edits which columns are displayed in dirview, and in which order
  */
+// 機能: 列の編集ダイアログを開く
 void CDirView::OnEditColumns()
 {
 	bool bReset = false;
@@ -5324,23 +5575,27 @@ void CDirView::OnEditColumns()
 	Redisplay();
 }
 
+// 機能: ファイル操作の対象判定と実行の補助オブジェクトを作る
 DirActions CDirView::MakeDirActions(DirActions::method_type func) const
 {
 	const CDirDoc *pDoc = GetDocument();
 	return DirActions(pDoc->GetDiffContext(), pDoc->GetReadOnly(), func);
 }
 
+// 機能: ファイル操作の補助オブジェクトを作る (const 版)
 DirActions CDirView::MakeDirActions(DirActions::method_type2 func) const
 {
 	const CDirDoc *pDoc = GetDocument();
 	return DirActions(pDoc->GetDiffContext(), pDoc->GetReadOnly(), nullptr, func);
 }
 
+// 機能: フォルダ比較の状態を返す
 const CDiffContext& CDirView::GetDiffContext() const
 {
 	return GetDocument()->GetDiffContext();
 }
 
+// 機能: フォルダ比較の状態を返す (const 版)
 CDiffContext& CDirView::GetDiffContext()
 {
 	return GetDocument()->GetDiffContext();

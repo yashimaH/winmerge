@@ -28,6 +28,7 @@ using std::vector;
 /**
  * @brief Constructor.
  */
+// 機能: ゴースト行対応のテキストバッファを作る
 CGhostTextBuffer::CGhostTextBuffer()
 {
 }
@@ -39,6 +40,7 @@ CGhostTextBuffer::CGhostTextBuffer()
  * @param [in] nLine Line (apparent/screen) where to insert the ghost line.
  * @return true if the insertion succeeded, false otherwise.
  */
+// 機能: ゴースト行を 1 行挿入する (Undo 記録なし)
 bool CGhostTextBuffer::InternalInsertGhostLine (CCrystalTextView * pSource,
 		int nLine)
 {
@@ -70,6 +72,7 @@ bool CGhostTextBuffer::InternalInsertGhostLine (CCrystalTextView * pSource,
  * @return true if the deletion succeeded, false otherwise.
  * @note @p nLine must be an apparent line number (ghost lines added).
  */
+// 機能: 連続するゴースト行を削除する (Undo 記録なし)
 bool CGhostTextBuffer::InternalDeleteGhostLine (CCrystalTextView * pSource,
 		int nLine, int nCount)
 {
@@ -122,6 +125,7 @@ bool CGhostTextBuffer::InternalDeleteGhostLine (CCrystalTextView * pSource,
  * These two base functions never read the EOL from the line buffer, they
  * use CRLFSTYLE::DOS when nCrlfStyle equals CRLFSTYLE::AUTOMATIC.
  */
+// 機能: ゴースト行を除いて指定範囲のテキストを取得する
 void CGhostTextBuffer::			/* virtual override */
 GetTextWithoutEmptys(int nStartLine, int nStartChar, 
                  int nEndLine, int nEndChar, 
@@ -227,6 +231,7 @@ GetTextWithoutEmptys(int nStartLine, int nStartChar,
  *   variable which is preserved with real line number during Rescan
  *   (m_ptCursorPos, m_ptLastChange for example).
  */
+// 機能: テキストを挿入し、ゴースト行の扱いと実行番号の対応を更新する
 bool CGhostTextBuffer::			/* virtual override */
 InsertText (CCrystalTextView * pSource, int nLine,
 		int nPos, const tchar_t* pszText, size_t cchText, int &nEndLine, int &nEndChar,
@@ -360,6 +365,7 @@ InsertText (CCrystalTextView * pSource, int nLine,
 	return true;
 }
 
+// 機能: 行の変更番号 (リビジョン) を退避する
 std::vector<uint32_t> *CGhostTextBuffer::			/* virtual override */
 CopyRevisionNumbers(int nStartLine, int nEndLine) const
 {
@@ -381,6 +387,7 @@ CopyRevisionNumbers(int nStartLine, int nEndLine) const
 	return paSavedRevisionNumbers;
 }
 
+// 機能: 退避した行の変更番号を戻す
 void CGhostTextBuffer::			/* virtual override */
 RestoreRevisionNumbers(int nStartLine, std::vector<uint32_t> *paSavedRevisionNumbers)
 {
@@ -394,6 +401,7 @@ RestoreRevisionNumbers(int nStartLine, std::vector<uint32_t> *paSavedRevisionNum
 	}
 }
 
+// 機能: テキストを削除し、ゴースト行の扱いと実行番号の対応を更新する
 bool CGhostTextBuffer::			/* virtual override */
 DeleteText2 (CCrystalTextView * pSource, int nStartLine, int nStartChar,
             int nEndLine, int nEndChar, int nAction /*= CE_ACTION_UNKNOWN*/, bool bHistory /*= true*/)
@@ -427,6 +435,7 @@ DeleteText2 (CCrystalTextView * pSource, int nStartLine, int nStartChar,
  * @param [in] Line index (apparent/screen) where to add the ghost line.
  * @return true if the addition succeeded, false otherwise.
  */
+// 機能: ゴースト行を挿入し、ビューにも反映する
 bool CGhostTextBuffer::InsertGhostLine (CCrystalTextView * pSource, int nLine)
 {
 	if (!InternalInsertGhostLine (pSource, nLine))
@@ -445,6 +454,7 @@ bool CGhostTextBuffer::InsertGhostLine (CCrystalTextView * pSource, int nLine)
 /**
  * @brief Remove all the ghost lines from the buffer.
  */
+// 機能: 全ゴースト行を削除する
 void CGhostTextBuffer::RemoveAllGhostLines()
 {
 	int nlines = GetLineCount();
@@ -486,6 +496,7 @@ void CGhostTextBuffer::RemoveAllGhostLines()
  * @brief Get last apparent (screen) line index.
  * @return Last apparent line, or -1 if no lines in the buffer.
  */
+// 機能: 最後の実行に対応する表示上の行番号を返す
 int CGhostTextBuffer::ApparentLastRealLine() const
 {
 	if (m_RealityBlocks.size() == 0)
@@ -503,6 +514,7 @@ int CGhostTextBuffer::ApparentLastRealLine() const
  * @param [in] nApparentLine Apparent line for which to get the real line.
  * @return The real line for the apparent line.
  */
+// 機能: 表示上の行番号を実ファイルの行番号に変換する
 int CGhostTextBuffer::ComputeRealLine(int nApparentLine) const
 {
 	int decToReal;
@@ -515,6 +527,7 @@ int CGhostTextBuffer::ComputeRealLine(int nApparentLine) const
  * @return The apparent line for the real line. If real line is out of bounds
  *   return last valid apparent line + 1.
  */
+// 機能: 実ファイルの行番号を表示上の行番号に変換する
 int CGhostTextBuffer::ComputeApparentLine(int nRealLine) const
 {
 	const int size = static_cast<int>(m_RealityBlocks.size());
@@ -555,6 +568,7 @@ int CGhostTextBuffer::ComputeApparentLine(int nRealLine) const
  * @param [out] decToReal Difference of the apparent and real line.
  * @return The real line for the apparent line.
  */
+// 機能: 表示上の行番号を実行番号と、ゴースト行の場合のずれ量に変換する
 int CGhostTextBuffer::ComputeRealLineAndGhostAdjustment(int nApparentLine,
 		int& decToReal) const
 {
@@ -605,6 +619,7 @@ int CGhostTextBuffer::ComputeRealLineAndGhostAdjustment(int nApparentLine,
  * @return The apparent line for the real line. If real line is out of bounds
  *   return last valid apparent line + 1.
  */
+// 機能: 実行番号とゴースト行のずれ量から表示上の行番号を求める
 int CGhostTextBuffer::ComputeApparentLine(int nRealLine, int decToReal) const
 {
 	int nPreviousBlock;
@@ -670,6 +685,7 @@ limitWithPreviousBlock:
 }
 
 /** Do what we need to do just after we've been reloaded */
+// 機能: 読み込み完了後に実行と表示行の対応表を作り直す
 void CGhostTextBuffer::FinishLoading()
 {
 	if (!m_bInit) return;
@@ -677,6 +693,7 @@ void CGhostTextBuffer::FinishLoading()
 }
 
 /** Recompute the reality mapping (this is fairly naive) */
+// 機能: 実行と表示行の対応表 (reality mapping) を再計算する
 void CGhostTextBuffer::RecomputeRealityMapping()
 {
 	m_RealityBlocks.clear();
@@ -746,6 +763,7 @@ inReality:
 Check all lines, and ASSERT if reality blocks differ from flags. 
 This means that this only has effect in DEBUG build
 */
+// 機能: デバッグ用に行フラグと対応表の整合性を検査する
 void CGhostTextBuffer::checkFlagsFromReality() const
 {
 #ifdef _DEBUG
@@ -765,12 +783,14 @@ void CGhostTextBuffer::checkFlagsFromReality() const
 #endif 
 }
 
+// 機能: 行の編集後に対応表を更新する
 void CGhostTextBuffer::			/* virtual base */
 OnNotifyLineHasBeenEdited(int nLine)
 {
 	return;
 }
 
+// 機能: テキスト中の改行数と最終行の長さを数える
 void CGhostTextBuffer::
 CountEolAndLastLineLength(const CEPoint& ptStartPos, const tchar_t* pszText, size_t cchText, int &nLastLineLength, int &nEol)
 {
@@ -817,6 +837,7 @@ CountEolAndLastLineLength(const CEPoint& ptStartPos, const tchar_t* pszText, siz
 	}
 }
 
+// 機能: ゴースト行の情報を含めた Undo 記録を追加する
 void CGhostTextBuffer::			/* virtual override */
 AddUndoRecord(bool bInsert, const CEPoint & ptStartPos,
 	const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText,
@@ -833,6 +854,7 @@ AddUndoRecord(bool bInsert, const CEPoint & ptStartPos,
 		cchText, nActionType, paSavedRevisionNumbers);
 }
 
+// 機能: 指定番号の Undo 記録を返す
 UndoRecord CGhostTextBuffer::			/* virtual override */
 GetUndoRecord(int nUndoPos) const
 {
@@ -842,6 +864,7 @@ GetUndoRecord(int nUndoPos) const
 	return ur;
 }
 
+// 機能: 挿入の Undo を行い、ゴースト行を復元する
 bool CGhostTextBuffer::		/* virtual override */
 UndoInsert(CCrystalTextView * pSource, CEPoint & ptCursorPos, const CEPoint apparent_ptStartPos, CEPoint const apparent_ptEndPos, const UndoRecord & ur)
 {    

@@ -41,6 +41,7 @@ struct _RxNode
 #ifdef _UNICODE
 #define mytcsnextc(p) (*p)
 #else
+// 機能: 次の文字コードを返す
 __inline unsigned int mytcsnextc(LPCSTR p) {
   int ch = 0;
   if (_ismbblead((unsigned char)*p))
@@ -56,6 +57,7 @@ static int RegCount = 0;
 static void RxDump(int N, RxNode *n);
 #endif
 
+// 機能: 正規表現の構文ノードを作る
 static  RxNode *NewNode(int aWhat) {
     RxNode *N = (RxNode *) malloc(sizeof(RxNode));
 
@@ -66,6 +68,7 @@ static  RxNode *NewNode(int aWhat) {
     return N;
 }
 
+// 機能: 文字ノードを作る
 static RxNode *NewChar(unsigned int Ch) {
     RxNode *A = NewNode(RE_CHAR);
 
@@ -90,6 +93,7 @@ static RxNode *NewChar(unsigned int Ch) {
     return A;
 }
 
+// 機能: エスケープシーケンスのノードを作る
 static RxNode *NewEscape(const tchar_t* *const Regexp) {
     unsigned int Ch = mytcsnextc(*Regexp);
     *Regexp = tc::tcsinc(*Regexp);
@@ -185,6 +189,7 @@ static RxNode *NewEscape(const tchar_t* *const Regexp) {
     } while (0)
 #endif // _UNICODE
 
+// 機能: 文字クラス ([...]) のノードを作る
 static RxNode *NewSet(const tchar_t* * const Regexp) {
 #ifdef _UNICODE
     tchar_t set[NNN];
@@ -381,6 +386,7 @@ static RxNode *NewSet(const tchar_t* * const Regexp) {
     return 0;
 }
 
+// 機能: ノードを連結する
 static int AddNode(RxNode **F, RxNode **N, RxNode *A) {
     if (A) {
         if (*F) {
@@ -396,6 +402,7 @@ static int AddNode(RxNode **F, RxNode **N, RxNode *A) {
     return 0;
 }
 
+// 機能: ノード列が一致する文字数を数える
 static int CountWidth(RxNode *N) {
     int w = 0;
 
@@ -408,6 +415,7 @@ static int CountWidth(RxNode *N) {
     return w;
 }
 
+// 機能: 部分パターンを構文木に変換する
 static int MakeSub(RxNode **F, RxNode **N, tchar_t What) {
     //_tprintf(_T("MakeSub: %c\n", What));
     if (*N) {
@@ -553,6 +561,7 @@ static int MakeSub(RxNode **F, RxNode **N, tchar_t What) {
 
 #define CHECK(n) do { if ((n) == 0) { return 0;} } while (0)
 
+// 機能: 正規表現を構文木にコンパイルする
 static RxNode *RxComp(const tchar_t* *Regexp) {
     RxNode *F = 0;
     RxNode *N = 0;
@@ -602,10 +611,12 @@ static RxNode *RxComp(const tchar_t* *Regexp) {
     return F;
 }
 
+// 機能: 構文木を最適化する
 RxNode *RxOptimize(RxNode *rx) {
     return rx;
 }
 
+// 機能: 正規表現をコンパイルする
 RxNode *RxCompile(const tchar_t* Regexp, unsigned int RxOpt) {
     RxNode *n = 0, *x;
     if (Regexp == 0) return 0;
@@ -620,6 +631,7 @@ RxNode *RxCompile(const tchar_t* Regexp, unsigned int RxOpt) {
     return n;
 }
 
+// 機能: コンパイル済み正規表現を解放する
 void RxFree(RxNode *n) {
     while (n) {
         RxNode *p = n;
@@ -645,6 +657,7 @@ static const tchar_t* eop;
 static int flags = RX_CASE;
 static const tchar_t* rex;
 
+// 機能: 構文木で文字列との一致を判定する
 int RxMatch(RxNode *rx) {
     RxNode *n = rx;
 
@@ -835,6 +848,7 @@ int RxMatch(RxNode *rx) {
     return 0;
 }
 
+// 機能: 指定位置からの一致を試す
 int RxTry(RxNode *rx, const tchar_t* s) {
     int fl = flags;
     rex = s;
@@ -849,6 +863,7 @@ int RxTry(RxNode *rx, const tchar_t* s) {
     return 0;
 }
 
+// 機能: 文字列内で正規表現に一致する位置を探す
 int RxExec(RxNode *Regexp, const tchar_t* Data, size_t Len, const tchar_t* Start, RxMatchRes *Match) {
     tchar_t Ch;
     if (Regexp == 0) return 0;
@@ -908,6 +923,7 @@ int RxExec(RxNode *Regexp, const tchar_t* Data, size_t Len, const tchar_t* Start
 #define FLAG_UP_NEXT     4
 #define FLAG_DOWN_NEXT   8
 
+// 機能: 置換結果に文字列を追加する
 static int add(size_t *len, tchar_t* *s, const tchar_t* a, size_t alen, int &flag) {
     size_t NewLen = *len + alen;
     size_t i;
@@ -960,6 +976,7 @@ static int add(size_t *len, tchar_t* *s, const tchar_t* a, size_t alen, int &fla
     return 0;
 }
 
+// 機能: 一致部分を置換文字列 (後方参照付き) に置き換える
 int RxReplace(const tchar_t* rep, const tchar_t* Src, int /*len*/, RxMatchRes matchres, tchar_t* *Dest, int *Dlen) {
     size_t dlen = 0;
     tchar_t* dest = 0;
@@ -1079,6 +1096,7 @@ int RxReplace(const tchar_t* rep, const tchar_t* Src, int /*len*/, RxMatchRes ma
 
 #if 0
 
+// 機能: デバッグ用に構文木を出力する
 static void RxDump(int N, RxNode *n) {
     while (n) {
         for (int i = 0; i < N; i++) _tprintf(_T("    "));
@@ -1131,6 +1149,7 @@ static void RxDump(int N, RxNode *n) {
     assert(rc == RxExec(a, line, tc::tcslen(line), line, &b)); \
     RxFree(a);
 
+// 機能: テスト用の main
 int main() {
     RxNode *a;
     RxMatchRes b;

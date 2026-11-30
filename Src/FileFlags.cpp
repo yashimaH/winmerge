@@ -17,6 +17,7 @@
 	* shown in the GUI.
 	* @return File flags as a string.
 	*/
+// 機能: ファイル属性を表示文字列にする
 String FileFlags::ToString() const
 {
 	tchar_t sflags[5], *p = sflags;

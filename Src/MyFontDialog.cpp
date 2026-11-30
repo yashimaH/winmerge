@@ -7,6 +7,7 @@
 #include "MyFontDialog.h"
 #include "DarkModeLib.h"
 
+// 機能: フォント選択ダイアログの共通初期化を行う
 static void init(CFontDialog& dlg)
 {
 	if (DarkMode::isEnabled())
@@ -21,12 +22,14 @@ static void init(CFontDialog& dlg)
 	}
 }
 
+// 機能: ダークモード対応のフォント選択ダイアログを作る (LOGFONT 指定)
 CMyFontDialog::CMyFontDialog(LPLOGFONT lplfInitial, DWORD dwFlags, CDC* pdcPrinter, CWnd* pParentWnd)
 	: CFontDialog(lplfInitial, dwFlags, pdcPrinter, pParentWnd)
 {
 	init(*this);
 }
 
+// 機能: ダークモード対応のフォント選択ダイアログを作る (書式指定)
 CMyFontDialog::CMyFontDialog(const CHARFORMAT& charformat, DWORD dwFlags, CDC* pdcPrinter, CWnd* pParentWnd)
 	: CFontDialog(charformat, dwFlags, pdcPrinter, pParentWnd)
 {

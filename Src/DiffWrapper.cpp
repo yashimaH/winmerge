@@ -57,6 +57,7 @@ constexpr char* FILTERED_LINE = "!" "c0d5089f" "-" "3d91" "-" "4d69" "-" "b406" 
  * @brief Default constructor.
  * Initializes members.
  */
+// 機能: 比較エンジンのラッパーを初期化する
 CDiffWrapper::CDiffWrapper()
 : m_pFilterCommentsDef(nullptr)
 , m_bCreatePatchFile(false)
@@ -89,6 +90,7 @@ CDiffWrapper::~CDiffWrapper() = default;
  * @p filename is empty, patch files are disabled.
  * @param [in] filename Filename for patch file, or empty string.
  */
+// 機能: パッチファイル作成の有無と出力先を設定する
 void CDiffWrapper::SetCreatePatchFile(const String &filename)
 {
 	if (filename.empty())
@@ -111,6 +113,7 @@ void CDiffWrapper::SetCreatePatchFile(const String &filename)
  * DiffList pointer is given, compare results are stored into it.
  * @param [in] diffList Pointer to DiffList getting compare results.
  */
+// 機能: 差分リスト (DiffList) 作成の有無と格納先を設定する
 void CDiffWrapper::SetCreateDiffList(DiffList *diffList)
 {
 	if (diffList == nullptr)
@@ -131,6 +134,7 @@ void CDiffWrapper::SetCreateDiffList(DiffList *diffList)
  * format used outside CDiffWrapper and returns them.
  * @param [in,out] options Pointer to structure getting used options.
  */
+// 機能: 現在の比較オプションを DIFFOPTIONS 形式で返す
 void CDiffWrapper::GetOptions(DIFFOPTIONS *options) const
 {
 	assert(options != nullptr);
@@ -145,6 +149,7 @@ void CDiffWrapper::GetOptions(DIFFOPTIONS *options) const
  * internally and stores them.
  * @param [in] options Pointer to structure having new options.
  */
+// 機能: DIFFOPTIONS 形式の比較オプションを設定する
 void CDiffWrapper::SetOptions(const DIFFOPTIONS *options, bool setToDiffutils)
 {
 	assert(options != nullptr);
@@ -154,6 +159,7 @@ void CDiffWrapper::SetOptions(const DIFFOPTIONS *options, bool setToDiffutils)
 		m_options.SetToDiffUtils();
 }
 
+// 機能: 比較前にファイルを変換するプレディフ処理を設定する
 void CDiffWrapper::SetPrediffer(const PrediffingInfo * prediffer /*= nullptr*/)
 {
 	// all flags are set correctly during the construction
@@ -167,6 +173,7 @@ void CDiffWrapper::SetPrediffer(const PrediffingInfo * prediffer /*= nullptr*/)
  * @brief Set options used for patch-file creation.
  * @param [in] options Pointer to structure having new options.
  */
+// 機能: パッチファイル作成時の出力形式などを設定する
 void CDiffWrapper::SetPatchOptions(const PATCHOPTIONS *options)
 {
 	assert(options != nullptr);
@@ -198,6 +205,7 @@ void CDiffWrapper::SetPatchOptions(const PATCHOPTIONS *options)
  * @brief Enables/disables moved block detection.
  * @param [in] bDetectMovedBlocks If true moved blocks are detected.
  */
+// 機能: 移動ブロック検出の有無を設定する
 void CDiffWrapper::SetDetectMovedBlocks(bool bDetectMovedBlocks)
 {
 	if (bDetectMovedBlocks)
@@ -217,6 +225,7 @@ void CDiffWrapper::SetDetectMovedBlocks(bool bDetectMovedBlocks)
 	}
 }
 
+// 機能: バイト列を指定の文字コードで String に変換する
 static String convertToTString(const char* start, const char* end)
 {
 	if (!ucr::CheckForInvalidUtf8(start, end - start))
@@ -241,6 +250,7 @@ static String convertToTString(const char* start, const char* end)
  * @param [in] find A string to search and replace with another (@p replace).
  * @param [in] replace A string used to replace original (@p find).
  */
+// 機能: 文字列中の部分文字列を置換する
 void Replace(std::string &target, const std::string &find, const std::string &replace)
 {
 	const std::string::size_type find_len = find.length();
@@ -259,6 +269,7 @@ void Replace(std::string &target, const std::string &find, const std::string &re
  * @param [in] chars - characters to search for
  * @param [in] rep - String to replace
  */
+// 機能: 指定した文字を別の文字列に置換する
 static void ReplaceChars(std::string & str, const char* chars, const char *rep)
 {
 	std::string::size_type pos = 0;
@@ -278,6 +289,7 @@ static void ReplaceChars(std::string & str, const char* chars, const char *rep)
  * @brief Get the end-of-line (EOL) characters (LF, CR, or CRLF) from the end of a string.
  * @param [in] str - A string from which the EOL characters will be identified.
  */
+// 機能: 文字列末尾の改行コード (LF / CR / CRLF) を返す
 static std::string GetEOL(const std::string& str)
 {
 	if (str.empty())
@@ -291,11 +303,13 @@ static std::string GetEOL(const std::string& str)
 	return "";
 }
 
+// 機能: 文字が改行文字かどうかを判定する
 static bool iseolch(tchar_t ch)
 {
 	return ch == '\n' || ch == '\r';
 }
 
+// 機能: 改行を除いた行の長さを返す
 static size_t linelen(const tchar_t* string, size_t maxlen)
 {
 	const tchar_t* q = string + maxlen;
@@ -306,6 +320,7 @@ static size_t linelen(const tchar_t* string, size_t maxlen)
 	return maxlen;
 }
 
+// 機能: ファイルバッファから行範囲を取り出し、ポストフィルタ用の文字列を作る
 static std::unique_ptr<LangServices::ITextBuffer> CreateTextBuffer(const file_data& fileData)
 {
 	class DiffTextBuffer : public LangServices::ITextBuffer
@@ -356,6 +371,7 @@ static std::unique_ptr<LangServices::ITextBuffer> CreateTextBuffer(const file_da
  * @param [in, out]  thisob	Current change
  * @return Number of trivial diffs inserted
  */
+// 機能: 行フィルタ / 置換フィルタ / コメント無視を差分ブロックに適用し、無視可能な差分を判定する
 int CDiffWrapper::PostFilter(PostFilterContext& ctxt, change* thisob, const file_data *file_data_ary) const
 {
 	const int first0 = thisob->line0;
@@ -749,6 +765,7 @@ int CDiffWrapper::PostFilter(PostFilterContext& ctxt, change* thisob, const file
  * @param [in] files Files to compare
  * @param [in] tempPaths Are given paths temporary (can be deleted)?.
  */
+// 機能: 比較する 2 / 3 ファイルのパスを設定する
 void CDiffWrapper::SetPaths(const PathContext &tFiles,
 		bool tempPaths)
 {
@@ -759,6 +776,7 @@ void CDiffWrapper::SetPaths(const PathContext &tFiles,
 /**
  * @brief Runs diff-engine.
  */
+// 機能: 比較を実行する入口。2 / 3 ファイルの差分計算、フィルタ、移動ブロック検出を行う
 bool CDiffWrapper::RunFileDiff()
 {
 	PathContext aFiles = m_files;
@@ -1005,6 +1023,7 @@ bool CDiffWrapper::RunFileDiff()
 /**
  * @brief Add diff to external diff-list
  */
+// 機能: 差分ブロックを差分リストへ追加する
 void CDiffWrapper::AddDiffRange(DiffList *pDiffList, unsigned begin0, unsigned end0, unsigned begin1, unsigned end1, OP_TYPE op)
 {
 	try
@@ -1026,6 +1045,7 @@ void CDiffWrapper::AddDiffRange(DiffList *pDiffList, unsigned begin0, unsigned e
 	}
 }
 
+// 機能: 差分ブロックを差分リストへ追加する (DIFFRANGE 指定版)
 void CDiffWrapper::AddDiffRange(DiffList *pDiffList, DIFFRANGE &dr)
 {
 	try
@@ -1045,6 +1065,7 @@ void CDiffWrapper::AddDiffRange(DiffList *pDiffList, DIFFRANGE &dr)
  * @param [in] left on which side we have to insert
  * @param [in] bIgnoreBlankLines, if true we always add a new diff and mark as trivial
  */
+// 機能: 末尾の改行の有無の違いを含むよう最後の差分ブロックを 1 行広げる
 void CDiffWrapper::FixLastDiffRange(int nFiles, int bufferLines[], bool bMissingNL[], bool bIgnoreBlankLines)
 {
 	DIFFRANGE dr;
@@ -1084,6 +1105,7 @@ void CDiffWrapper::FixLastDiffRange(int nFiles, int bufferLines[], bool bMissing
 /**
  * @brief Returns status-data from diff-engine last run
  */
+// 機能: 直前の比較の結果状態 (同一 / 差分あり / バイナリなど) を返す
 void CDiffWrapper::GetDiffStatus(DIFFSTATUS *status) const
 {
 	std::memcpy(status, &m_status, sizeof(DIFFSTATUS));
@@ -1092,6 +1114,7 @@ void CDiffWrapper::GetDiffStatus(DIFFSTATUS *status) const
 /**
  * @brief Formats command-line for diff-engine last run (like it was called from command-line)
  */
+// 機能: 直前の比較オプションを diff コマンドの引数形式で返す
 String CDiffWrapper::FormatSwitchString() const
 {
 	String switches;
@@ -1151,6 +1174,7 @@ String CDiffWrapper::FormatSwitchString() const
  * existing file.
  * @param [in] bAppendFiles If true patch will be appended to existing file.
  */
+// 機能: パッチファイルを追記するかどうかを設定する
 void CDiffWrapper::SetAppendFiles(bool bAppendFiles)
 {
 	m_bAppendFiles = bAppendFiles;
@@ -1173,6 +1197,7 @@ void CDiffWrapper::SetAppendFiles(bool bAppendFiles)
  * @note This function is used in file compare, not folder compare. Similar
  * folder compare function is in DiffFileData.cpp.
  */
+// 機能: diffutils または xdiff で 2 ファイルを比較し change スクリプトを得る
 bool CDiffWrapper::Diff2Files(struct change ** diffs, DiffFileData *diffData,
 	int * bin_status, int * bin_file) const
 {
@@ -1204,6 +1229,7 @@ bool CDiffWrapper::Diff2Files(struct change ** diffs, DiffFileData *diffData,
 	return bRet;
 }
 
+// 機能: 差分がない、または全差分が無視可能かどうかを判定する
 bool CDiffWrapper::IsIdenticalOrIgnorable(struct change* script)
 {
 	bool diff = false;
@@ -1220,6 +1246,7 @@ bool CDiffWrapper::IsIdenticalOrIgnorable(struct change* script)
 /**
  * @brief Free script (the diffutils linked list of differences)
  */
+// 機能: diffutils の change スクリプトを解放する
 void
 CDiffWrapper::FreeDiffUtilsScript(struct change * & script)
 {
@@ -1244,6 +1271,7 @@ CDiffWrapper::FreeDiffUtilsScript(struct change * & script)
  * @param [in] FileNo File to match.
  * return true if any of the expressions matches.
  */
+// 機能: 差分ブロックの全行が行フィルタの正規表現に一致するかを判定する
 bool CDiffWrapper::RegExpFilter(std::string& lines) const
 {
 	if (m_pFilterList == nullptr)
@@ -1285,6 +1313,7 @@ bool CDiffWrapper::RegExpFilter(std::string& lines) const
 /**
  * @brief Walk the diff utils change script, building the WinMerge list of diff blocks
  */
+// 機能: 2 ファイル比較の change スクリプトを WinMerge の差分リストに変換する
 void
 CDiffWrapper::LoadWinMergeDiffsFromDiffUtilsScript(struct change * script, const file_data * file_data_ary)
 {
@@ -1448,10 +1477,12 @@ CDiffWrapper::LoadWinMergeDiffsFromDiffUtilsScript(struct change * script, const
 
 struct Comp02Functor
 {
+	// 機能: 3 方向比較で左と右の差分が同一かを判定する関数オブジェクトを作る
 	Comp02Functor(const file_data * inf10, const file_data * inf12) :
 		inf10_(inf10), inf12_(inf12)
 	{
 	}
+	// 機能: 左右の差分ブロックの内容が一致するかを判定する
 	bool operator()(const DiffRangeInfo &dr3)
 	{
 		int line0 = dr3.begin[0];
@@ -1484,6 +1515,7 @@ struct Comp02Functor
  */
 struct SlidingInsertion
 {
+	// 機能: 中央ファイルに対する挿入ブロックをずらすための補助オブジェクトを作る
 	SlidingInsertion(std::vector<DiffRangeInfo>& diffs, const file_data& inf,
 		const MovedLines* pMovedLines, MovedLines::SIDE side)
 		: m_diffs(diffs)
@@ -1495,6 +1527,7 @@ struct SlidingInsertion
 	}
 
 	/** @brief Go to the next inserted block from the current index on. */
+	// 機能: 現在位置以降の次の挿入ブロックを探す
 	bool Find()
 	{
 		for (; m_index < m_diffs.size(); ++m_index)
@@ -1534,6 +1567,7 @@ struct SlidingInsertion
 	}
 
 	/** @brief Move the block to the given position in the middle file. */
+	// 機能: 挿入ブロックを中央ファイル上の指定位置へ移動する
 	void MoveTo(int position)
 	{
 		DiffRangeInfo& dr = m_diffs[m_index];
@@ -1545,8 +1579,10 @@ struct SlidingInsertion
 		}
 	}
 
+	// 機能: 現在の挿入ブロックの中央ファイル上の位置を返す
 	int Position() const { return m_diffs[m_index].begin[0]; }
 
+	// 機能: 2 行が比較オプション上等しいかを判定する
 	bool LinesEqual(int line1, int line2) const
 	{
 		return line_cmp(m_linbuf[line1], m_linbuf[line1 + 1] - m_linbuf[line1],
@@ -1577,6 +1613,7 @@ struct SlidingInsertion
  * Only blocks that can meet are moved, and only to where they meet: no
  * difference that the two comparisons agreed on is pulled apart.
  */
+// 機能: 左右が同じ場所に挿入したブロックの位置を中央ファイル上でそろえる
 static void AlignInsertions(std::vector<DiffRangeInfo>& diff10, const file_data& inf0, const MovedLines* pMovedLines0,
 	std::vector<DiffRangeInfo>& diff12, const file_data& inf2, const MovedLines* pMovedLines2)
 {
@@ -1605,6 +1642,7 @@ static void AlignInsertions(std::vector<DiffRangeInfo>& diff10, const file_data&
 /**
  * @brief Walk the diff utils change script, building the WinMerge list of diff blocks
  */
+// 機能: 3 ファイル比較の change スクリプトを WinMerge の差分リストに変換する
 void
 CDiffWrapper::LoadWinMergeDiffsFromDiffUtilsScript3(
 	struct change * script10, 
@@ -1759,6 +1797,7 @@ CDiffWrapper::LoadWinMergeDiffsFromDiffUtilsScript3(
 		m_pDiffList->GetDiffRangeInfoVector() = InsertMovedBlocks3Way();
 }
 
+// 機能: 3 方向比較の移動ブロック情報を差分リストに反映する
 std::vector<DiffRangeInfo> CDiffWrapper::InsertMovedBlocks3Way()
 {
 	std::vector<DiffRangeInfo> result;
@@ -1814,6 +1853,7 @@ std::vector<DiffRangeInfo> CDiffWrapper::InsertMovedBlocks3Way()
 	return result;
 }
 
+// 機能: パッチファイルの見出しを書き出す
 void CDiffWrapper::WritePatchFileHeader(enum output_style tOutput_style, bool bAppendFiles)
 {
 	outfile = nullptr;
@@ -1853,6 +1893,7 @@ void CDiffWrapper::WritePatchFileHeader(enum output_style tOutput_style, bool bA
 	outfile = nullptr;
 }
 
+// 機能: パッチファイルの終端を書き出す
 void CDiffWrapper::WritePatchFileTerminator(enum output_style tOutput_style)
 {
 	outfile = nullptr;
@@ -1898,6 +1939,7 @@ void CDiffWrapper::WritePatchFileTerminator(enum output_style tOutput_style)
  * @param [in] script list of changes.
  * @param [in] inf file_data table containing filenames
  */
+// 機能: 比較結果からパッチファイルを書き出す
 void CDiffWrapper::WritePatchFile(struct change * script, file_data * inf)
 {
 	file_data inf_patch[2] = { inf[0], inf[1] };
@@ -2015,26 +2057,31 @@ void CDiffWrapper::WritePatchFile(struct change * script, file_data * inf)
 	free((void *)inf_patch[1].name);
 }
 
+// 機能: 行フィルタのリストを返す
 const FilterList* CDiffWrapper::GetFilterList() const
 {
 	return m_pFilterList.get();
 }
 
+// 機能: 行フィルタのリストを設定する
 void CDiffWrapper::SetFilterList(std::shared_ptr<FilterList> pFilterList)
 {
 	m_pFilterList = std::move(pFilterList);
 }
 
+// 機能: 置換フィルタのリストを返す
 const SubstitutionList* CDiffWrapper::GetSubstitutionList() const
 {
 	return m_pSubstitutionList.get();
 }
 
+// 機能: 置換フィルタのリストを設定する
 void CDiffWrapper::SetSubstitutionList(std::shared_ptr<SubstitutionList> pSubstitutionList)
 {
 	m_pSubstitutionList = std::move(pSubstitutionList);
 }
 
+// 機能: コメント無視に使う言語定義をファイル名から設定する
 void CDiffWrapper::SetFilterCommentsSourceDef(const String& ext)
 {
 	m_pFilterCommentsDef = LangServices::GetTextType(ext.c_str());
@@ -2043,6 +2090,7 @@ void CDiffWrapper::SetFilterCommentsSourceDef(const String& ext)
 /**
  * @brief Copy text stat results from diffutils back into the FileTextStats structure
  */
+// 機能: diffutils の行統計 (改行コード数など) を FileTextStats へ写す
 void CopyTextStats(const file_data * inf, FileTextStats * myTextStats)
 {
 	myTextStats->ncrlfs = inf->count_crlfs;
@@ -2054,6 +2102,7 @@ void CopyTextStats(const file_data * inf, FileTextStats * myTextStats)
 /**
  * @brief Copy both left & right text stats results back into the DiffFileData text stats
  */
+// 機能: 2 ファイル分の行統計を DiffFileData へ写す
 void CopyDiffutilTextStats(file_data *inf, DiffFileData * diffData)
 {
 	CopyTextStats(&inf[0], &diffData->m_textStats[0]);

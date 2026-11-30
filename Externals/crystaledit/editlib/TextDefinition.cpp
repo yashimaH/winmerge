@@ -66,6 +66,7 @@ std::array<TextDefinition, static_cast<size_t>(SRC_MAX_ENTRY)> m_SourceDefs =
 	SRC_YAML, _T("YAML"), _T("yaml;yml"), false, SRCOPT_AUTOINDENT | SRCOPT_BRACEANSI, /*2,*/ _T(""), _T(""), _T("#"), (unsigned)-1,
 };
 
+// 機能: ファイル名が拡張子パターンに一致するかを判定する
 static bool
 MatchType(const std::basic_string<tchar_t>& pattern, const tchar_t* lpszExt)
 {
@@ -96,6 +97,7 @@ MatchType(const std::basic_string<tchar_t>& pattern, const tchar_t* lpszExt)
   return false;
 }
 
+// 機能: ファイル名から構文種別の定義を返す
 TextDefinition*
 GetTextType(const tchar_t* pszExt)
 {
@@ -121,6 +123,7 @@ GetTextType(const tchar_t* pszExt)
  * @param [in] index Index of m_SourceDefs
  * @return the text type of the specified index.
  */
+// 機能: 番号から構文種別の定義を返す
 TextDefinition*
 GetTextType(int index)
 {
@@ -129,6 +132,7 @@ GetTextType(int index)
   return &m_SourceDefs[index];
 }
 
+// 機能: 名前から構文種別の定義を返す
 TextDefinition*
 GetTextType(LanguageId type)
 {
@@ -143,6 +147,7 @@ GetTextType(LanguageId type)
  * @param [in] index Index of m_SourceDefs
  * @param [in] exts Extension setting
  */
+// 機能: 構文種別に対応する拡張子を設定する
 void
 SetExtension(int index, const tchar_t* pszExts)
 {

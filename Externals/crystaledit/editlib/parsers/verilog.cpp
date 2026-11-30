@@ -302,18 +302,21 @@ static const tchar_t * s_apszVerilogFunctionList[] =
     _T ("$writeo"),
   };
 
+// 機能: Verilog のキーワードかを判定する
 static bool
 IsVerilogKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORD (s_apszVerilogKeywordList, pszChars, nLength);
 }
 
+// 機能: Verilog のシステム関数かを判定する
 static bool
 IsVerilogFunction (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORD (s_apszVerilogFunctionList, pszChars, nLength);
 }
 
+// 機能: Verilog の数値リテラルかを判定する
 static bool
 IsVerilogNumber (const tchar_t *pszChars, int nLength)
 {
@@ -331,6 +334,7 @@ IsVerilogNumber (const tchar_t *pszChars, int nLength)
   return true;
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I)
 {
@@ -348,6 +352,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: Verilog の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineVerilog (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

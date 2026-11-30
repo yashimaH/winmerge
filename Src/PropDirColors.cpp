@@ -19,6 +19,7 @@
 /** 
  * @brief Default constructor.
  */
+// 機能: フォルダ比較の色の設定ページを初期化する
 PropDirColors::PropDirColors(COptionsMgr *optionsMgr)
  : OptionsPanel(optionsMgr, PropDirColors::IDD)
  , m_bUseColors(false)
@@ -45,6 +46,7 @@ PropDirColors::PropDirColors(COptionsMgr *optionsMgr)
 	BindOption(OPT_DIRCLR_MARGIN, m_clrDirMargin, IDC_DIR_MARGIN_COLOR, DDX_ColorButton);
 }
 
+// 機能: 色ボタンと設定値を交換する
 void PropDirColors::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -72,6 +74,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Let user browse common color dialog, and select a color
  */
+// 機能: 色選択ダイアログで色を選ばせる
 void PropDirColors::BrowseColor(unsigned id)
 {
 	CColorButton& colorButton = (CColorButton&)*GetDlgItem(id);

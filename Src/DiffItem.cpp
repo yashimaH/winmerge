@@ -12,6 +12,7 @@
 DIFFITEM DIFFITEM::emptyitem;
 
 /** @brief DIFFITEM's destructor */
+// 機能: 比較項目と子項目を破棄する
 DIFFITEM::~DIFFITEM()
 {
 	RemoveChildren();
@@ -19,6 +20,7 @@ DIFFITEM::~DIFFITEM()
 }
 
 /** @brief Return path to left/right file, including all but file name */
+// 機能: 指定側のフォルダパス (ファイル名を除く) を返す
 String DIFFITEM::getFilepath(int nIndex, const String &sRoot) const
 {
 	if (diffcode.exists(nIndex))
@@ -29,6 +31,7 @@ String DIFFITEM::getFilepath(int nIndex, const String &sRoot) const
 }
 
 /** @brief Return the relative path to file/folder including the item name*/
+// 機能: 項目名を含む相対パスを返す
 String DIFFITEM::getItemRelativePath() const
 {
 	String resp = _T("");
@@ -45,6 +48,7 @@ String DIFFITEM::getItemRelativePath() const
 	return resp; 
 }
 /** @brief Return depth of path */
+// 機能: 項目の階層の深さを返す
 int DIFFITEM::GetDepth() const
 {
 	const DIFFITEM *cur;
@@ -57,6 +61,7 @@ int DIFFITEM::GetDepth() const
 /**
  * @brief Return whether the specified item is an ancestor of the current item
  */
+// 機能: 指定項目が祖先かを判定する
 bool DIFFITEM::IsAncestor(const DIFFITEM *pdi) const
 {
 	const DIFFITEM *cur;
@@ -71,6 +76,7 @@ bool DIFFITEM::IsAncestor(const DIFFITEM *pdi) const
 /**
  * @brief Return all ancestors of the current item.
  */
+// 機能: 祖先の項目を全て返す
 std::vector<const DIFFITEM*> DIFFITEM::GetAncestors() const
 {
 	int depth = GetDepth();
@@ -87,6 +93,7 @@ std::vector<const DIFFITEM*> DIFFITEM::GetAncestors() const
 }
 
 /** @brief Remove and delete all children DIFFITEM entries */
+// 機能: 子項目を全て削除する
 void DIFFITEM::RemoveChildren()
 {
 	DIFFITEM *pRem = children;
@@ -101,6 +108,7 @@ void DIFFITEM::RemoveChildren()
 }
 
 /** @brief Swap two items in `diffFileInfo[]`.  Used when swapping GUI panes. */
+// 機能: 2 つの側のファイル情報を入れ替える
 void DIFFITEM::Swap(int idx1, int idx2)
 {
 	std::swap(diffFileInfo[idx1], diffFileInfo[idx2]);
@@ -112,6 +120,7 @@ void DIFFITEM::Swap(int idx1, int idx2)
 	}
 }
 
+// 機能: 追加プロパティを全て消去する
 void DIFFITEM::ClearAllAdditionalProperties()
 {
 	const int n = diffcode.isThreeway() ? 3 : 2;
@@ -126,6 +135,7 @@ void DIFFITEM::ClearAllAdditionalProperties()
 }
 
 /* static */
+// 機能: 空の項目を返す
 DIFFITEM *DIFFITEM::GetEmptyItem()  
 { 
 	// TODO: It would be better if there were individual items
@@ -149,6 +159,7 @@ DIFFITEM *DIFFITEM::GetEmptyItem()
 * @brief Add Sibling item
 * @param [in] p The item to be added
 */
+// 機能: 兄弟項目を追加する
 void DIFFITEM::AppendSibling(DIFFITEM *p)
 {
 	assert(parent->children == this);
@@ -174,6 +185,7 @@ void DIFFITEM::AppendSibling(DIFFITEM *p)
 	Blink = p;
 }
 
+// 機能: 子項目を親に追加する
 void DIFFITEM::AddChildToParent(DIFFITEM *p)
 {
 	p->parent = this;
@@ -185,6 +197,7 @@ void DIFFITEM::AddChildToParent(DIFFITEM *p)
 		children->AppendSibling(p);
 }
 
+// 機能: 兄弟項目のつながりから外す
 void DIFFITEM::DelinkFromSiblings()
 {
 	if (parent != nullptr && parent->children != nullptr)
@@ -210,6 +223,7 @@ void DIFFITEM::DelinkFromSiblings()
 	Flink = Blink = nullptr;
 }
 
+// 機能: 比較結果コードの 2 つの側を入れ替える
 void DIFFCODE::swap(int idx1, int idx2)
 {
 	bool e[3] = { false, false, false };

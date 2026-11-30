@@ -8,6 +8,7 @@
 /**
  * @brief Get text with comments filtered out and per-line comment status.
  */
+// 機能: 構文解析器でコメントを除いたテキストと、行ごとのコメント状態を返す
 std::string SyntaxParserHelper::GetCommentsFilteredText(
 	LangServices::ISyntaxParser* pParser,
 	int nStartLine,

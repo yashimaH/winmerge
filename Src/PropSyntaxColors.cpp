@@ -24,6 +24,7 @@ static const unsigned ColorIndices[] = {
 
 IMPLEMENT_DYNAMIC(PropSyntaxColors, CPropertyPage)
 
+// 機能: 構文色の設定ページを初期化する
 PropSyntaxColors::PropSyntaxColors(COptionsMgr *optionsMgr, SyntaxColors *pColors)
 : OptionsPanel(optionsMgr, PropSyntaxColors::IDD)
 , m_nBolds()
@@ -32,6 +33,7 @@ PropSyntaxColors::PropSyntaxColors(COptionsMgr *optionsMgr, SyntaxColors *pColor
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropSyntaxColors::DoDataExchange(CDataExchange* pDX)
 {
 	CPropertyPage::DoDataExchange(pDX);
@@ -81,6 +83,7 @@ END_MESSAGE_MAP()
  * @brief Reads options values from storage to UI.
  * (Property sheet calls this before displaying all property pages)
  */
+// 機能: 設定から画面項目へ構文色を読み込む
 void PropSyntaxColors::ReadOptions()
 {
 	// Set colors for buttons
@@ -95,6 +98,7 @@ void PropSyntaxColors::ReadOptions()
  * @brief Writes options values from UI to storage.
  * (Property sheet calls this after displaying all property pages)
  */
+// 機能: 画面項目の構文色を設定に書き込む
 void PropSyntaxColors::WriteOptions()
 {
 	// User can only change colors via BrowseColorAndSave,
@@ -107,6 +111,7 @@ void PropSyntaxColors::WriteOptions()
 /** 
  * @brief Let user browse common color dialog, and select a color & save to registry
  */
+// 機能: 色選択ダイアログで色を選ばせて保持する
 void PropSyntaxColors::BrowseColorAndSave(unsigned colorIndex)
 {
 	COLORREF currentColor = m_pTempColors->GetColor(colorIndex);
@@ -123,17 +128,20 @@ void PropSyntaxColors::BrowseColorAndSave(unsigned colorIndex)
 	Options::CustomColors::Save(GetOptionsMgr(), m_cCustColors.data());
 }
 
+// 機能: 構文色ボタンのクリックを処理する
 template <unsigned colorIndex>
 void PropSyntaxColors::OnBnClickedEcolor()
 {
 	BrowseColorAndSave(colorIndex);
 }
 
+// 機能: 太字チェックのクリックを処理する
 void PropSyntaxColors::OnBnClickedBoldButton(unsigned ctlId, unsigned colorIndex)
 {
 	m_pTempColors->SetBold(colorIndex, IsDlgButtonChecked(ctlId) == BST_CHECKED);
 }
 
+// 機能: 太字設定をチェック状態の値に変換する
 int PropSyntaxColors::GetCheckVal(UINT nColorIndex)
 {
 	if (m_pTempColors->GetBold(nColorIndex))

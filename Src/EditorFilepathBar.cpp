@@ -43,6 +43,7 @@ END_MESSAGE_MAP()
 /**
  * @brief Constructor.
  */
+// 機能: ファイルパスバーを初期化する
 CEditorFilePathBar::CEditorFilePathBar()
 : m_nPanes(2)
 {
@@ -51,6 +52,7 @@ CEditorFilePathBar::CEditorFilePathBar()
 /**
  * @brief Destructor.
  */
+// 機能: ファイルパスバーを破棄する
 CEditorFilePathBar::~CEditorFilePathBar()
 {
 }
@@ -61,6 +63,7 @@ CEditorFilePathBar::~CEditorFilePathBar()
  * @param [in] pParentWnd Parent window for edit controls.
  * @return TRUE if succeeded, FALSE otherwise.
  */
+// 機能: バーとペインごとのパス表示欄を作る
 BOOL CEditorFilePathBar::Create(CWnd* pParentWnd)
 {
 	if (! __super::Create(pParentWnd, CEditorFilePathBar::IDD, 
@@ -84,6 +87,7 @@ BOOL CEditorFilePathBar::Create(CWnd* pParentWnd)
 	return TRUE;
 };
 
+// 機能: バーの高さを計算する
 CSize CEditorFilePathBar::CalcFixedLayout(BOOL bStretch, BOOL bHorz)
 {
 	TEXTMETRIC tm;
@@ -100,6 +104,7 @@ CSize CEditorFilePathBar::CalcFixedLayout(BOOL bStretch, BOOL bHorz)
 /** 
  * @brief Resize both controls to an equal size.
  */
+// 機能: パス表示欄を均等幅に配置する
 void CEditorFilePathBar::Resize()
 {
 	if (m_hWnd == nullptr)
@@ -121,6 +126,7 @@ void CEditorFilePathBar::Resize()
  * @param [in] leftWidth Left-side control width.
  * @param [in] rightWidth Right-side control width.
  */
+// 機能: パス表示欄を指定の幅に配置する
 void CEditorFilePathBar::Resize(int widths[])
 {
 	if (m_hWnd == nullptr)
@@ -155,6 +161,7 @@ void CEditorFilePathBar::Resize(int widths[])
 		InvalidateRect(nullptr, false);
 }
 
+// 機能: バーを描画する
 void CEditorFilePathBar::DoPaint(CDC* pDC)
 {
 	const int lpx = pDC->GetDeviceCaps(LOGPIXELSX);
@@ -187,6 +194,7 @@ void CEditorFilePathBar::DoPaint(CDC* pDC)
  * @brief Called when tooltip is about to be shown.
  * In this function we set the tooltip text shown.
  */
+// 機能: ツールチップに完全なパスを設定する
 BOOL CEditorFilePathBar::OnToolTipNotify(UINT id, NMHDR * pTTTStruct, LRESULT * pResult)
 {
 	if (m_hWnd == nullptr)
@@ -231,6 +239,7 @@ BOOL CEditorFilePathBar::OnToolTipNotify(UINT id, NMHDR * pTTTStruct, LRESULT * 
 	return FALSE;
 }
 
+// 機能: パス欄がフォーカスを得たときの処理を行う
 void CEditorFilePathBar::OnSetFocusEdit(UINT id)
 {
 	const int pane = id - IDC_STATIC_TITLE_PANE0;
@@ -241,11 +250,13 @@ void CEditorFilePathBar::OnSetFocusEdit(UINT id)
 		m_setFocusCallbackfunc(pane);
 }
 
+// 機能: パス欄がフォーカスを失ったときの処理を行う
 void CEditorFilePathBar::OnKillFocusEdit(UINT id)
 {
 	InvalidateRect(nullptr, false);
 }
 
+// 機能: パス欄の編集を処理する
 void CEditorFilePathBar::OnChangeEdit(UINT id)
 {
 	const int pane = id - IDC_STATIC_TITLE_PANE0;
@@ -260,6 +271,7 @@ void CEditorFilePathBar::OnChangeEdit(UINT id)
 	}
 }
 
+// 機能: パス欄の確定を処理する
 void CEditorFilePathBar::OnSelectEdit(UINT id)
 {
 	const int pane = id - IDC_STATIC_TITLE_PANE0;
@@ -278,6 +290,7 @@ void CEditorFilePathBar::OnSelectEdit(UINT id)
  *
  * @param [in] pane Index (0-based) of pane to update.
  */
+// 機能: 指定ペインの表示文字列を返す
 String CEditorFilePathBar::GetCaption(int pane) const
 {
 	ASSERT (pane >= 0 && pane < static_cast<int>(std::size(m_Edit)));
@@ -297,6 +310,7 @@ String CEditorFilePathBar::GetCaption(int pane) const
  * @param [in] pane Index (0-based) of pane to update.
  * @param [in] lpszString New text for pane.
  */
+// 機能: 指定ペインの表示文字列を設定する
 void CEditorFilePathBar::SetCaption(int pane, const String& sString)
 {
 	ASSERT (pane >= 0 && pane < static_cast<int>(std::size(m_Edit)));
@@ -308,6 +322,7 @@ void CEditorFilePathBar::SetCaption(int pane, const String& sString)
 	m_Edit[pane].SetOriginalText(sString);
 }
 
+// 機能: 指定ペインのパスを返す
 String CEditorFilePathBar::GetPath(int pane) const
 {
 	ASSERT (pane >= 0 && pane < static_cast<int>(std::size(m_Edit)));
@@ -319,6 +334,7 @@ String CEditorFilePathBar::GetPath(int pane) const
 	return m_Edit[pane].GetPath();
 }
 
+// 機能: 指定ペインのパスを設定する
 void CEditorFilePathBar::SetPath(int pane, const String& sString)
 {
 	ASSERT (pane >= 0 && pane < static_cast<int>(std::size(m_Edit)));
@@ -330,6 +346,7 @@ void CEditorFilePathBar::SetPath(int pane, const String& sString)
 	m_Edit[pane].SetPath(sString);
 }
 
+// 機能: アクティブなペインの番号を返す
 int CEditorFilePathBar::GetActive() const
 {
 	for (int pane = 0; pane < m_nPanes; pane++)
@@ -346,6 +363,7 @@ int CEditorFilePathBar::GetActive() const
  * @param [in] pane Index (0-based) of pane to update.
  * @param [in] bActive If `true` activates pane, `false` deactivates.
  */
+// 機能: 指定ペインのパス欄の見た目をアクティブ / 非アクティブにする
 void CEditorFilePathBar::SetActive(int pane, bool bActive)
 {
 	ASSERT (pane >= 0 && pane < static_cast<int>(std::size(m_Edit)));
@@ -359,6 +377,7 @@ void CEditorFilePathBar::SetActive(int pane, bool bActive)
 	m_Edit[pane].SetActive(bActive);
 }
 
+// 機能: ツールチップを初期設定する
 void CEditorFilePathBar::SetToolTipsFirstTime(HWND hTip)
 {
 	if (m_Tips.find(hTip) == m_Tips.end())
@@ -368,6 +387,7 @@ void CEditorFilePathBar::SetToolTipsFirstTime(HWND hTip)
 	}
 }
 
+// 機能: アクティブなペインのパスを編集状態にする
 void CEditorFilePathBar::EditActivePanePath()
 {
 	const int pane = GetActive();
@@ -375,16 +395,19 @@ void CEditorFilePathBar::EditActivePanePath()
 		m_Edit[pane].PostMessage(WM_COMMAND, ID_EDITOR_EDIT_PATH, 0);
 }
 
+// 機能: 最近使った項目を取得するコールバックを設定する
 void CEditorFilePathBar::SetOnGetRecentItemsCallback(const std::function<std::vector<String>(int pane, unsigned maxCount, MruHelper::RecentItemType type)> callbackfunc)
 {
 	m_getRecentItemsCallbackfunc = callbackfunc;
 }
 
+// 機能: クリップボード履歴を取得するコールバックを設定する
 void CEditorFilePathBar::SetOnGetClipboardHistoryCallback(const std::function<std::vector<ClipboardHistory::Item>(unsigned maxCount)> callbackfunc)
 {
 	m_getClipboardHistoryCallbackfunc = callbackfunc;
 }
 
+// 機能: 最近使った項目を取得する
 std::vector<String> CEditorFilePathBar::GetRecentItems(int pane, unsigned maxCount, MruHelper::RecentItemType type) const
 {
 	if (m_getRecentItemsCallbackfunc)
@@ -392,6 +415,7 @@ std::vector<String> CEditorFilePathBar::GetRecentItems(int pane, unsigned maxCou
 	return {};
 }
 
+// 機能: クリップボード履歴を取得する
 std::vector<ClipboardHistory::Item> CEditorFilePathBar::GetClipboardHistory(unsigned maxCount) const
 {
 	if (m_getClipboardHistoryCallbackfunc)
@@ -399,6 +423,7 @@ std::vector<ClipboardHistory::Item> CEditorFilePathBar::GetClipboardHistory(unsi
 	return {};
 }
 
+// 機能: 最近使った項目の選択でファイルを差し替える
 void CEditorFilePathBar::OnRecentItemSelected(int pane, const String& path)
 {
 	bool isFolder = false;
@@ -432,6 +457,7 @@ void CEditorFilePathBar::OnRecentItemSelected(int pane, const String& path)
 	}
 }
 
+// 機能: クリップボード履歴の選択で内容を比較する
 void CEditorFilePathBar::OnClipboardItemSelected(int pane, int itemIndex)
 {
 	// Use cached clipboard items to ensure consistency with displayed menu
@@ -503,6 +529,7 @@ void CEditorFilePathBar::OnClipboardItemSelected(int pane, int itemIndex)
 	}
 }
 
+// 機能: パス欄のメニューの選択を処理する
 void CEditorFilePathBar::OnMenuItemSelected(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {
 	NMMENUITEMSELECTED* pNM = reinterpret_cast<NMMENUITEMSELECTED*>(pNMHDR);
@@ -556,6 +583,7 @@ void CEditorFilePathBar::OnMenuItemSelected(UINT id, NMHDR* pNMHDR, LRESULT* pRe
 	*pResult = 0;
 }
 
+// 機能: パス欄の右クリックメニューに項目を追加する
 void CEditorFilePathBar::OnCustomizeContextMenu(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {
 	NMHEADERBARCONTEXTMENU* pNM = reinterpret_cast<NMHEADERBARCONTEXTMENU*>(pNMHDR);

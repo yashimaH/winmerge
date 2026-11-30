@@ -24,6 +24,7 @@ using Poco::RegularExpression;
 /**
  * @brief Destructor, frees all filters.
  */
+// 機能: 全フィルタを解放する
 FileFilterMgr::~FileFilterMgr()
 {
 	DeleteAllFilters();
@@ -34,6 +35,7 @@ FileFilterMgr::~FileFilterMgr()
  * @param [in] szFilterFile Filter file to load.
  * @return FILTER_OK if succeeded or one of FILTER_RETVALUE values on error.
  */
+// 機能: フィルタファイルを読み込んで一覧に追加する
 int FileFilterMgr::AddFilter(const String& szFilterFile)
 {
 	int errorcode = FILTER_OK;
@@ -49,6 +51,7 @@ int FileFilterMgr::AddFilter(const String& szFilterFile)
  * @param [in] szPattern Pattern for filters to load filters, for example "*.flt".
  * @param [in] szExt File-extension of filter files.
  */
+// 機能: フォルダ内のパターンに一致するフィルタファイルを全て読み込む
 void FileFilterMgr::LoadFromDirectory(const String& dir, const String& szPattern, const String& szExt)
 {
 	try
@@ -86,6 +89,7 @@ void FileFilterMgr::LoadFromDirectory(const String& dir, const String& szPattern
  *
  * @param [in] szFilterFile Filename of filter to remove.
  */
+// 機能: フィルタを一覧から外す
 void FileFilterMgr::RemoveFilter(const String& szFilterFile)
 {
 	// Note that m_filters.GetSize can change during loop
@@ -104,11 +108,13 @@ void FileFilterMgr::RemoveFilter(const String& szFilterFile)
 /**
  * @brief Removes all filters from current list.
  */
+// 機能: 全フィルタを一覧から外す
 void FileFilterMgr::DeleteAllFilters()
 {
 	m_filters.clear();
 }
 
+// 機能: 行からコメントを取り除く
 static bool RemoveComment(String& str)
 {
 	const String& commentLeader = _T("##"); // Starts comment
@@ -138,6 +144,7 @@ static bool RemoveComment(String& str)
  * @param [in] str Temporary variable (ie, it may be altered)
  * @param [in] lineNumber Line number in filter file, used for error reporting.
  */
+// 機能: 正規表現パターンを一覧に追加する
 static void AddFilterPattern(FileFilter* pfilter, vector<FileFilterElementPtr> *filterList, String & str, bool fileFilter, int lineNumber)
 {
 	if (RemoveComment(str))
@@ -153,6 +160,7 @@ static void AddFilterPattern(FileFilter* pfilter, vector<FileFilterElementPtr> *
  * @param [in] str Temporary variable (ie, it may be altered)
  * @param [in] lineNumber Line number in filter file, used for error reporting.
 */
+// 機能: フィルタ式を一覧に追加する
 static void AddFilterExpression(FileFilter* pfilter, vector<FilterExpressionPtr>* filterList, String& str, int lineNumber)
 {
 	if (RemoveComment(str))
@@ -167,6 +175,7 @@ static void AddFilterExpression(FileFilter* pfilter, vector<FilterExpressionPtr>
  * @param [out] error Error-code if loading failed (returned `nullptr`).
  * @return Pointer to new filter, or `nullptr` if error (check error code too).
  */
+// 機能: フィルタファイル (*.flt) を解析してフィルタを作る
 FileFilter * FileFilterMgr::LoadFilterFile(const String& szFilepath, int & error)
 {
 	UniMemFile file;
@@ -302,6 +311,7 @@ FileFilter * FileFilterMgr::LoadFilterFile(const String& szFilepath, int & error
  * @return Pointer to found filefilter or `nullptr`;
  * @note We just do a linear search, because this is seldom called
  */
+// 機能: パスからフィルタを返す
 FileFilter * FileFilterMgr::GetFilterByPath(const String& szFilterPath)
 {
 	vector<FileFilterPtr>::const_iterator iter = m_filters.begin();
@@ -320,6 +330,7 @@ FileFilter * FileFilterMgr::GetFilterByPath(const String& szFilterPath)
  * @param [in] i Index of filter.
  * @return Pointer to filefilter in given index or `nullptr`.
  */
+// 機能: 番号からフィルタを返す
 FileFilter * FileFilterMgr::GetFilterByIndex(int i)
 {
 	if (i < 0 || i >= m_filters.size())
@@ -338,6 +349,7 @@ FileFilter * FileFilterMgr::GetFilterByIndex(int i)
  * @note Given filter (pfilter) is freed and must not be used anymore.
  * @todo Should return new filter.
  */
+// 機能: フィルタをディスクから読み直す
 int FileFilterMgr::ReloadFilterFromDisk(FileFilter * pfilter)
 {
 	int errorcode = FILTER_OK;
@@ -369,6 +381,7 @@ int FileFilterMgr::ReloadFilterFromDisk(FileFilter * pfilter)
  * @param [in] szFullPath Full path to filter file to reload.
  * @return FILTER_OK when succeeds or one of FILTER_RETVALUE values when fails.
  */
+// 機能: パスを指定してフィルタをディスクから読み直す
 int FileFilterMgr::ReloadFilterFromDisk(const String& szFullPath)
 {
 	int errorcode = FILTER_OK;
@@ -386,6 +399,7 @@ int FileFilterMgr::ReloadFilterFromDisk(const String& szFullPath)
  * Current contents in the file filter manager are removed and new contents added from the given file filter manager.
  * @param [in] fileFilterManager File filter manager to clone.
  */
+// 機能: 別のフィルタ管理から設定を複製する
 void FileFilterMgr::CloneFrom(const FileFilterMgr* fileFilterMgr)
 {
 	if (!fileFilterMgr)

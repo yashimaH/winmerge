@@ -8,6 +8,7 @@
 #include "UndoRecord.h"
 #include <cassert>
 
+// 機能: Undo 記録をコピーする
 void UndoRecord::
 Clone(const UndoRecord &src)
   {
@@ -24,6 +25,7 @@ Clone(const UndoRecord &src)
       (*m_paSavedRevisionNumbers)[i] = (*src.m_paSavedRevisionNumbers)[i];
   }
 
+// 機能: Undo 記録にテキストを設定する
 void UndoRecord::
 SetText (const tchar_t* pszText, size_t nLength)
 {
@@ -46,6 +48,7 @@ SetText (const tchar_t* pszText, size_t nLength)
     }
 }
 
+// 機能: Undo 記録のテキストを解放する
 void UndoRecord::
 FreeText ()
 {

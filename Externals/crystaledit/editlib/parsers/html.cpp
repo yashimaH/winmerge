@@ -23,12 +23,14 @@
 #define new DEBUG_NEW
 #endif
 
+// 機能: 埋め込み言語の色ブロックの文字位置を補正する
 static void AdjustCharPosInTextBlocks(std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int startBlock, int endBlock, int offset)
 {
   for (int i = startBlock; i <= endBlock; ++i)
     (*pBuf)[i].m_nCharPos += offset;
 }
 
+// 機能: HTML の 1 行を埋め込み言語 (スクリプト / スタイル) を含めて構文解析する
 unsigned
 CrystalLineParser::ParseLineHtmlEx (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf, LanguageId nEmbeddedLanguage)
 {
@@ -444,6 +446,7 @@ next:
   return dwCookie;
 }
 
+// 機能: HTML の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineHtml (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

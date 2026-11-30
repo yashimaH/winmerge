@@ -14,6 +14,7 @@
 /**
  * @brief Swap diff sides.
  */
+// 機能: 差分ブロックの 2 つの側の行範囲を入れ替える
 void DIFFRANGE::swap_sides(int index1, int index2)
 {
 	std::swap(begin[index1], begin[index2]);
@@ -25,6 +26,7 @@ void DIFFRANGE::swap_sides(int index1, int index2)
  * @brief Initialize DiffMap.
  * @param [in] nlines Lines to add to the list.
  */
+// 機能: 行対応表を指定行数で初期化する
 void DiffMap::InitDiffMap(int nlines)
 {
 	// sentry value so we can check later that we set them all
@@ -35,6 +37,7 @@ void DiffMap::InitDiffMap(int nlines)
 /**
  * @brief Default constructor, initialises difflist to 64 items.
  */
+// 機能: 空の差分リストを作る
 DiffList::DiffList()
 : m_firstSignificant(-1)
 , m_lastSignificant(-1)
@@ -59,6 +62,7 @@ DiffList::DiffList()
 /**
  * @brief Removes all diffs from list.
  */
+// 機能: 差分リストを空にする
 void DiffList::Clear()
 {
 	m_diffs.clear();
@@ -86,6 +90,7 @@ void DiffList::Clear()
  * count doesn't include non-significant diffs.
  * @return Count of significant differences.
  */
+// 機能: 無視されない差分の件数を返す
 int DiffList::GetSignificantDiffs() const
 {
 	int nSignificants = 0;
@@ -109,6 +114,7 @@ int DiffList::GetSignificantDiffs() const
  * or -1 when no diff is selected.
  * @return Counts and the selected diff's zero-based significant index.
  */
+// 機能: 有効な差分と無視された差分の件数、選択中の差分の番号を返す
 DiffList::DiffCounts DiffList::GetDiffCounts(int currentDiff) const
 {
 	DiffCounts counts;
@@ -133,6 +139,7 @@ DiffList::DiffCounts DiffList::GetDiffCounts(int currentDiff) const
  * Adds given difference to end of the list (append).
  * @param [in] di Difference to add.
  */
+// 機能: 差分ブロックを末尾に追加する
 void DiffList::AddDiff(const DIFFRANGE & di)
 {
 	DiffRangeInfo dri(di);
@@ -148,6 +155,7 @@ void DiffList::AddDiff(const DIFFRANGE & di)
  * @param [in] nDiff Index of DIFFRANGE to check.
  * @return true if diff is significant, false if not.
  */
+// 機能: 指定の差分が有効 (無視されない) かどうかを判定する
 bool DiffList::IsDiffSignificant(int nDiff) const
 {
 	const DIFFRANGE * dfi = DiffRangeAt(nDiff);
@@ -164,6 +172,7 @@ bool DiffList::IsDiffSignificant(int nDiff) const
  * @param [in] nDiff Index of difference to check.
  * @return Significant difference index of the diff.
  */
+// 機能: 全差分の番号を有効差分のみの番号に変換する
 int DiffList::GetSignificantIndex(int nDiff) const
 {
 	int significants = -1;
@@ -184,6 +193,7 @@ int DiffList::GetSignificantIndex(int nDiff) const
  * @param [in] nSignificantIndex Zero-based index counting only significant diffs.
  * @return Full diff-list index, or -1 if the index is out of range.
  */
+// 機能: 有効差分の番号を全差分の番号に変換する
 int DiffList::GetDiffFromSignificantIndex(int nSignificantIndex) const
 {
 	if (nSignificantIndex < 0)
@@ -208,6 +218,7 @@ int DiffList::GetDiffFromSignificantIndex(int nSignificantIndex) const
  * @param [out] di DIFFRANGE returned (empty if error)
  * @return true if DIFFRANGE found from given index.
  */
+// 機能: 指定番号の差分ブロックをコピーして返す
 bool DiffList::GetDiff(int nDiff, DIFFRANGE & di) const
 {
 	const DIFFRANGE * dfi = DiffRangeAt(nDiff);
@@ -227,6 +238,7 @@ bool DiffList::GetDiff(int nDiff, DIFFRANGE & di) const
  * @param [in] nDiff Index of DIFFRANGE to return.
  * @return Constant pointer to DIFFRANGE.
  */
+// 機能: 指定番号の差分ブロックへのポインタを返す
 const DIFFRANGE * DiffList::DiffRangeAt(int nDiff) const
 {
 	if (nDiff >= 0 && nDiff < (int) m_diffs.size())
@@ -246,6 +258,7 @@ const DIFFRANGE * DiffList::DiffRangeAt(int nDiff) const
  * @param [in] di Diff to put in list.
  * @return true if index was valid and diff put to list.
  */
+// 機能: 指定番号の差分ブロックを置き換える
 bool DiffList::SetDiff(int nDiff, const DIFFRANGE & di)
 {
 	if (nDiff < (int) m_diffs.size())
@@ -264,6 +277,7 @@ bool DiffList::SetDiff(int nDiff, const DIFFRANGE & di)
  * @return -1 if line is before diff, 0 if line is in diff and
  * 1 if line is after diff.
  */
+// 機能: 行が差分ブロックの前 / 中 / 後のどこにあるかを返す
 int DiffList::LineRelDiff(int nLine, int nDiff) const
 {
 	const DIFFRANGE * dfi = DiffRangeAt(nDiff);
@@ -281,6 +295,7 @@ int DiffList::LineRelDiff(int nLine, int nDiff) const
  * @param [in] nDiff Index to diff table
  * @return true if line is inside given difference.
  */
+// 機能: 行が差分ブロック内にあるかを判定する
 bool DiffList::LineInDiff(int nLine, int nDiff) const
 {
 	const DIFFRANGE * dfi = DiffRangeAt(nDiff);
@@ -295,6 +310,7 @@ bool DiffList::LineInDiff(int nLine, int nDiff) const
  * @param [in] nLine Linenumber, 0-based.
  * @return Index to diff table, -1 if line is not inside any diff.
  */
+// 機能: 行を含む差分ブロックの番号を返す
 int DiffList::LineToDiff(int nLine) const
 {
 	const int nDiffCount = static_cast<int>(m_diffs.size());
@@ -343,6 +359,7 @@ int DiffList::LineToDiff(int nLine) const
  * @param [out] nDiff Index of diff found.
  * @return true if line is inside diff, false otherwise.
  */
+// 機能: 指定行より前の差分の番号を返す
 bool DiffList::GetPrevDiff(int nLine, int & nDiff) const
 {
 	bool bInDiff = true;
@@ -375,6 +392,7 @@ bool DiffList::GetPrevDiff(int nLine, int & nDiff) const
  * @param [out] nDiff Index of diff found.
  * @return true if line is inside diff, false otherwise.
  */
+// 機能: 指定行以降の次の差分の番号を返す
 bool DiffList::GetNextDiff(int nLine, int & nDiff) const
 {
 	bool bInDiff = true;
@@ -403,6 +421,7 @@ bool DiffList::GetNextDiff(int nLine, int & nDiff) const
  * @param [in] nLine First line searched.
  * @return Index for next difference or -1 if no difference is found.
  */
+// 機能: 指定行より前の有効差分の番号を返す
 int DiffList::PrevSignificantDiffFromLine(int nLine) const
 {
 	int nDiff = -1;
@@ -425,6 +444,7 @@ int DiffList::PrevSignificantDiffFromLine(int nLine) const
  * @param [in] nLine First line searched.
  * @return Index for previous difference or -1 if no difference is found.
  */
+// 機能: 指定行以降の有効差分の番号を返す
 int DiffList::NextSignificantDiffFromLine(int nLine) const
 {
 	int nDiff = -1;
@@ -445,6 +465,7 @@ int DiffList::NextSignificantDiffFromLine(int nLine) const
 /**
  * @brief Construct the doubly-linked chain of significant differences
  */
+// 機能: 有効差分どうしの前後リンクを構築する
 void DiffList::ConstructSignificantChain()
 {
 	m_firstSignificant = -1;
@@ -528,6 +549,7 @@ void DiffList::ConstructSignificantChain()
  * @brief Return pointer to first significant diff.
  * @return Constant pointer to first significant difference.
  */
+// 機能: 最初の有効差分を返す
 const DIFFRANGE * DiffList::FirstSignificantDiffRange() const
 {
 	if (m_firstSignificant == -1)
@@ -539,6 +561,7 @@ const DIFFRANGE * DiffList::FirstSignificantDiffRange() const
  * @brief Return pointer to last significant diff.
  * @return Constant pointer to last significant difference.
  */
+// 機能: 最後の有効差分を返す
 const DIFFRANGE * DiffList::LastSignificantDiffRange() const
 {
 	if (m_lastSignificant == -1)
@@ -551,6 +574,7 @@ const DIFFRANGE * DiffList::LastSignificantDiffRange() const
  * @param [in] nLine First line searched.
  * @return Index for next difference or -1 if no difference is found.
  */
+// 機能: 3 方向比較で指定種別の前の有効差分の番号を返す
 int DiffList::PrevSignificant3wayDiffFromLine(int nLine, int nDiffType) const
 {
 	for (int i = static_cast<int>(m_diffs.size()) - 1; i >= 0 ; i--)
@@ -596,6 +620,7 @@ int DiffList::PrevSignificant3wayDiffFromLine(int nLine, int nDiffType) const
  * @param [in] nLine First line searched.
  * @return Index for previous difference or -1 if no difference is found.
  */
+// 機能: 3 方向比較で指定種別の次の有効差分の番号を返す
 int DiffList::NextSignificant3wayDiffFromLine(int nLine, int nDiffType) const
 {
 	const int nDiffCount = static_cast<int>(m_diffs.size());
@@ -642,6 +667,7 @@ int DiffList::NextSignificant3wayDiffFromLine(int nLine, int nDiffType) const
  * @brief Return index to first significant difference.
  * @return Index of first significant difference.
  */
+// 機能: 3 方向比較で指定種別の最初の有効差分の番号を返す
 int DiffList::FirstSignificant3wayDiff(int nDiffType) const
 {
 	switch (nDiffType)
@@ -669,6 +695,7 @@ int DiffList::FirstSignificant3wayDiff(int nDiffType) const
  * @param [in] nDiff Index to start looking for next diff.
  * @return Index of next significant difference.
  */
+// 機能: 3 方向比較で指定種別の次の有効差分の番号を返す
 int DiffList::NextSignificant3wayDiff(int nDiff, int nDiffType) const
 {
 	while (m_diffs[nDiff].next != -1)
@@ -714,6 +741,7 @@ int DiffList::NextSignificant3wayDiff(int nDiff, int nDiffType) const
  * @param [in] nDiff Index to start looking for previous diff.
  * @return Index of previous significant difference.
  */
+// 機能: 3 方向比較で指定種別の前の有効差分の番号を返す
 int DiffList::PrevSignificant3wayDiff(int nDiff, int nDiffType) const
 {
 	while (m_diffs[nDiff].prev != -1)
@@ -758,6 +786,7 @@ int DiffList::PrevSignificant3wayDiff(int nDiff, int nDiffType) const
  * @brief Return index to last significant diff.
  * @return Index of last significant difference.
  */
+// 機能: 3 方向比較で指定種別の最後の有効差分の番号を返す
 int DiffList::LastSignificant3wayDiff(int nDiffType) const
 {
 	switch (nDiffType)
@@ -784,6 +813,7 @@ int DiffList::LastSignificant3wayDiff(int nDiffType) const
  * @brief Return pointer to first significant diff.
  * @return Constant pointer to first significant difference.
  */
+// 機能: 3 方向比較で指定種別の最初の有効差分を返す
 const DIFFRANGE * DiffList::FirstSignificant3wayDiffRange(int nDiffType) const
 {
 	switch (nDiffType)
@@ -817,6 +847,7 @@ const DIFFRANGE * DiffList::FirstSignificant3wayDiffRange(int nDiffType) const
  * @brief Return pointer to last significant diff.
  * @return Constant pointer to last significant difference.
  */
+// 機能: 3 方向比較で指定種別の最後の有効差分を返す
 const DIFFRANGE * DiffList::LastSignificant3wayDiffRange(int nDiffType) const
 {
 	switch (nDiffType)
@@ -849,6 +880,7 @@ const DIFFRANGE * DiffList::LastSignificant3wayDiffRange(int nDiffType) const
 /**
  * @brief Swap sides of diffrange
  */
+// 機能: 全差分ブロックの指定 2 側を入れ替える
 void DiffList::Swap(int index1, int index2)
 {
 	std::vector<DiffRangeInfo>::iterator iter = m_diffs.begin();
@@ -865,6 +897,7 @@ void DiffList::Swap(int index1, int index2)
  * @param [out] nLeftLines Number of lines to add to left side.
  * @param [out] nRightLines Number of lines to add to right side.
  */
+// 機能: 位置合わせのために各側へ追加するゴースト行数を数える
 void DiffList::GetExtraLinesCounts(int nFiles, int extras[3])
 {
 	extras[0]=0;
@@ -893,6 +926,7 @@ void DiffList::GetExtraLinesCounts(int nFiles, int extras[3])
 	}
 }
 
+// 機能: 別の差分リストを行オフセット付きで連結する
 void DiffList::AppendDiffList(const DiffList& list, const int offset[] /*= nullptr*/, int doffset /*= 0*/)
 {
 	for (std::vector<DiffRangeInfo>::const_iterator it = list.m_diffs.begin(); it != list.m_diffs.end(); ++it)
@@ -917,6 +951,7 @@ void DiffList::AppendDiffList(const DiffList& list, const int offset[] /*= nullp
 	}
 }
 
+// 機能: 3 方向比較で差分をマージするときのコピー元ペインを判定する
 int DiffList::GetMergeableSrcIndex(int nDiff, int nDestIndex) const
 {
 	const DIFFRANGE *pdr = DiffRangeAt(nDiff);

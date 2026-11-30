@@ -57,6 +57,7 @@ private:
 	CRITICAL_SECTION m_cs;
 };
 
+// 機能: フォルダ監視の実装を初期化する
 DirWatcher::Impl::Impl()
 	: m_hEventReq(nullptr)
 	, m_hEventResp(nullptr)
@@ -77,6 +78,7 @@ DirWatcher::Impl::Impl()
 	}
 }
 
+// 機能: 監視スレッドを止めて破棄する
 DirWatcher::Impl::~Impl()
 {
 	Clear();
@@ -94,6 +96,7 @@ DirWatcher::Impl::~Impl()
 	DeleteCriticalSection(&m_cs);
 }
 
+// 機能: 監視するフォルダを追加する
 bool DirWatcher::Impl::Add(uintptr_t id, bool dir, const String& path, std::function<void(const String&, ACTION)> callback)
 {
 	EnterCriticalSection(&m_cs);
@@ -113,6 +116,7 @@ bool DirWatcher::Impl::Add(uintptr_t id, bool dir, const String& path, std::func
 	return result;
 }
 
+// 機能: 監視するフォルダを外す
 bool DirWatcher::Impl::Remove(uintptr_t id)
 {
 	EnterCriticalSection(&m_cs);
@@ -133,6 +137,7 @@ bool DirWatcher::Impl::Remove(uintptr_t id)
 	return result;
 }
 
+// 機能: 監視スレッドを起動する
 bool DirWatcher::Impl::startThread()
 {
 	if (m_hThread)
@@ -145,6 +150,7 @@ bool DirWatcher::Impl::startThread()
 	return m_hThread != nullptr;
 }
 
+// 機能: 監視スレッドを止める
 bool DirWatcher::Impl::exitThread()
 {
 	bool result = false;
@@ -169,11 +175,13 @@ bool DirWatcher::Impl::exitThread()
 	return result;
 }
 
+// 機能: 全ての監視を外す
 void DirWatcher::Impl::Clear()
 {
 	Remove(static_cast<uintptr_t>(-1));
 }
 
+// 機能: フォルダの変更を待ってコールバックで通知するスレッド
 unsigned DirWatcher::Impl::DirWatcherThreadProc()
 {
 	std::vector<DirWatchee> watchedDirs;
@@ -340,23 +348,28 @@ unsigned DirWatcher::Impl::DirWatcherThreadProc()
 	return 0;
 }
 
+// 機能: 監視スレッドの入口
 unsigned __stdcall DirWatcher::Impl::DirWatcherThreadProcStatic(void *pvThis)
 {
 	return reinterpret_cast<DirWatcher::Impl *>(pvThis)->DirWatcherThreadProc();
 }
 
+// 機能: フォルダ監視を作る
 DirWatcher::DirWatcher() : m_pimpl(new DirWatcher::Impl()) {}
 DirWatcher::~DirWatcher() = default;
 
+// 機能: 監視するフォルダを追加する
 bool DirWatcher::Add(uintptr_t id, bool dir, const String& path, std::function<void(const String&, ACTION)> callback)
 {
 	return m_pimpl->Add(id, dir, path, callback); 
 }
 
+// 機能: 監視するフォルダを外す
 bool DirWatcher::Remove(uintptr_t id)
 {
 	return m_pimpl->Remove(id); 
 }
+// 機能: 全ての監視を外す
 void DirWatcher::Clear()
 {
 	m_pimpl->Clear(); 

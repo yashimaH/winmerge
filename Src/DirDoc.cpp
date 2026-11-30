@@ -69,6 +69,7 @@ IMPLEMENT_DYNCREATE(CDirDoc, CDocument)
 /**
  * @brief Constructor.
  */
+// 機能: フォルダ比較ドキュメントを初期化する
 CDirDoc::CDirDoc()
 : m_pCtxt(nullptr)
 , m_pDirView(nullptr)
@@ -92,6 +93,7 @@ CDirDoc::CDirDoc()
  *
  * Clears document list and deleted possible archive-temp files.
  */
+// 機能: 開いたテキスト比較の一覧と一時ファイルを解放する
 CDirDoc::~CDirDoc()
 {
 }
@@ -99,6 +101,7 @@ CDirDoc::~CDirDoc()
 /**
  * @brief Called when new dirdoc is created.
  */
+// 機能: 新規ドキュメント作成時の処理を行う
 BOOL CDirDoc::OnNewDocument()
 {
 	if (!CDocument::OnNewDocument())
@@ -110,6 +113,7 @@ BOOL CDirDoc::OnNewDocument()
 /**
  * @brief Called when dirdoc is closed.
  */
+// 機能: 閉じる時に比較スレッドを止め、関連するテキスト比較を閉じる
 void CDirDoc::OnCloseDocument()
 {
 	if (m_pDirView)
@@ -150,6 +154,7 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CDirDoc serialization
 
+// 機能: MFC のシリアライズ (未使用)
 void CDirDoc::Serialize(CArchive& ar)
 {
 	if (ar.IsStoring())
@@ -173,6 +178,7 @@ void CDirDoc::Serialize(CArchive& ar)
  * @param [in] paths Paths to compare
  * @param [in] bRecursive If `true` subdirectories are included to compare.
  */
+// 機能: 比較するフォルダのパスとサブフォルダの扱いを設定する
 void CDirDoc::InitCompare(const PathContext & paths, bool bRecursive, CTempPathContext *pTempPathContext)
 {
 	// Abort previous comparing
@@ -212,6 +218,7 @@ void CDirDoc::InitCompare(const PathContext & paths, bool bRecursive, CTempPathC
  * @brief Load line filters to the compare context.
  * Loads linefilters, converts them to UTF-8 and sets them for compare context.
  */
+// 機能: 行フィルタを比較状態に読み込む
 void CDirDoc::LoadLineFilterList(CDiffContext *pCtxt)
 {
 	ASSERT(pCtxt != nullptr);
@@ -226,6 +233,7 @@ void CDirDoc::LoadLineFilterList(CDiffContext *pCtxt)
 	pCtxt->m_pFilterList = filters;
 }
 
+// 機能: 置換フィルタを比較状態に読み込む
 void CDirDoc::LoadSubstitutionFiltersList(CDiffContext* pCtxt)
 {
 	ASSERT(pCtxt != nullptr);
@@ -240,6 +248,7 @@ void CDirDoc::LoadSubstitutionFiltersList(CDiffContext* pCtxt)
 	pCtxt->m_pSubstitutionList = theApp.m_pSubstitutionFiltersList->MakeSubstitutionList();
 }
 
+// 機能: 比較スレッドからの完了通知を受け取る
 void CDirDoc::DiffThreadCallback(int& state)
 {
 	if (state == CDiffThread::EVENT_COMPARE_COMPLETED)
@@ -247,6 +256,7 @@ void CDirDoc::DiffThreadCallback(int& state)
 	PostMessage(m_pDirView->GetSafeHwnd(), MSG_UI_UPDATE, state, false);
 }
 
+// 機能: 比較状態にオプションとフィルタを設定する
 void CDirDoc::InitDiffContext(CDiffContext *pCtxt)
 {
 	LoadLineFilterList(pCtxt);
@@ -325,6 +335,7 @@ void CDirDoc::InitDiffContext(CDiffContext *pCtxt)
 	CheckFilter();
 }
 
+// 機能: フィルタのエラーを確認して表示する
 void CDirDoc::CheckFilter()
 {
 	if (!m_pCtxt || !m_pCtxt->m_piFilterGlobal)
@@ -355,6 +366,7 @@ void CDirDoc::CheckFilter()
 /**
  * @brief Perform directory comparison again from scratch
  */
+// 機能: フォルダ比較を最初からやり直す (比較スレッドを起動する)
 void CDirDoc::Rescan()
 {
 	if (m_pCtxt == nullptr)
@@ -552,6 +564,7 @@ void CDirDoc::Rescan()
  * @brief Empty & reload listview (of files & columns) with comparison results
  * @todo Better solution for special items ("..")?
  */
+// 機能: 比較結果で一覧を作り直す
 void CDirDoc::Redisplay()
 {
 	if (m_pDirView == nullptr)
@@ -566,6 +579,7 @@ void CDirDoc::Redisplay()
 	m_pDirView->Redisplay();
 }
 
+// 機能: 結果一覧のビューを返す
 CDirView * CDirDoc::GetMainView() const
 {
 	CDirView *pView = nullptr;
@@ -585,6 +599,7 @@ CDirView * CDirDoc::GetMainView() const
  * calls slow DirView functions to get item position and to update GUI.
  * Use UpdateStatusFromDisk() function instead.
  */
+// 機能: 項目の状態をディスクから更新して表示する
 void CDirDoc::ReloadItemStatus(DIFFITEM *diffPos, int idx)
 {
 	// in case just copied (into existence) or modified
@@ -598,6 +613,7 @@ void CDirDoc::ReloadItemStatus(DIFFITEM *diffPos, int idx)
 	}
 }
 
+// 機能: 状態表示用の文字列を用意する
 void CDirDoc::InitStatusStrings()
 {
 
@@ -606,6 +622,7 @@ void CDirDoc::InitStatusStrings()
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CDirDoc::UpdateResources()
 {
 	if (m_pDirView != nullptr)
@@ -619,6 +636,7 @@ void CDirDoc::UpdateResources()
 /**
  * @brief Stash away our view pointer.
  */
+// 機能: 結果一覧のビューを保持する
 void CDirDoc::SetDirView(CDirView * newView)
 {
 	m_pDirView = newView;
@@ -630,6 +648,7 @@ void CDirDoc::SetDirView(CDirView * newView)
 /**
  * @brief A new MergeDoc has been opened.
  */
+// 機能: 開いたテキスト比較を登録する
 void CDirDoc::AddMergeDoc(IMergeDoc * pMergeDoc)
 {
 	ASSERT(pMergeDoc != nullptr);
@@ -639,6 +658,7 @@ void CDirDoc::AddMergeDoc(IMergeDoc * pMergeDoc)
 /**
  * @brief MergeDoc informs us it is closing.
  */
+// 機能: テキスト比較が閉じたことを受け取る
 void CDirDoc::MergeDocClosing(IMergeDoc * pMergeDoc)
 {
 	ASSERT(pMergeDoc != nullptr);
@@ -667,6 +687,7 @@ void CDirDoc::MergeDocClosing(IMergeDoc * pMergeDoc)
  * closes MergeDocs.
  * @return `true` if success, `false` if user canceled or closing failed
  */
+// 機能: 開いたテキスト比較を保存確認しながら閉じる
 bool CDirDoc::CloseMergeDocs()
 {
 	while (!m_MergeDocs.IsEmpty())
@@ -682,6 +703,7 @@ bool CDirDoc::CloseMergeDocs()
  * @param [in] nTrivialDiffs Amount of ignored differences
  * @param [in] bIdentical `true` if files became identical, `false` otherwise.
  */
+// 機能: テキスト比較で変更された項目の比較結果を更新する
 void CDirDoc::UpdateChangedItem(const PathContext &paths,
 	UINT nDiffs, UINT nTrivialDiffs, bool bIdentical)
 {
@@ -727,6 +749,7 @@ void CDirDoc::UpdateChangedItem(const PathContext &paths,
 /**
  * @brief Cleans up after directory compare
  */
+// 機能: 比較完了後の後処理を行う
 void CDirDoc::CompareReady()
 {
 	// Close and destroy the dialog after compare
@@ -740,6 +763,7 @@ void CDirDoc::CompareReady()
  * instead of getting option value every time from OptionsMgr. This
  * function must be called every time options are changed to OptionsMgr.
  */
+// 機能: 比較で使う設定のキャッシュを更新する
 void CDirDoc::RefreshOptions()
 {
 	if (m_pCtxt != nullptr)
@@ -752,6 +776,7 @@ void CDirDoc::RefreshOptions()
  * @brief Write path and filename to headerbar
  * @note SetText() does not repaint unchanged text
  */
+// 機能: ヘッダーバーにパスを表示する
 void CDirDoc::UpdateHeaderPath(int nIndex)
 {
 	CDirFrame *pf = m_pDirView->GetParentFrame();
@@ -773,6 +798,7 @@ void CDirDoc::UpdateHeaderPath(int nIndex)
 /**
  * @brief virtual override called just before document is saved and closed
  */
+// 機能: 閉じる前に保存を確認する
 BOOL CDirDoc::SaveModified() 
 {
 	// Do not allow closing if there is a thread running
@@ -802,6 +828,7 @@ BOOL CDirDoc::SaveModified()
  *
  * @sa CDirCompStateBar::OnStop()
  */
+// 機能: 比較スレッドに中断を指示する
 void CDirDoc::AbortCurrentScan()
 {
 	m_diffThread.Abort();
@@ -810,6 +837,7 @@ void CDirDoc::AbortCurrentScan()
 /**
  * @brief Send signal to thread to pause current scan
  */
+// 機能: 比較スレッドに一時停止を指示する
 void CDirDoc::PauseCurrentScan()
 {
 	m_diffThread.Pause();
@@ -818,6 +846,7 @@ void CDirDoc::PauseCurrentScan()
 /**
  * @brief Send signal to thread to continue current scan
  */
+// 機能: 比較スレッドに再開を指示する
 void CDirDoc::ContinueCurrentScan()
 {
 	m_diffThread.Continue();
@@ -826,6 +855,7 @@ void CDirDoc::ContinueCurrentScan()
 /**
  * @brief Returns true if there is an active scan that hasn't been aborted.
  */
+// 機能: 中断できる比較が実行中かを判定する
 bool CDirDoc::IsCurrentScanAbortable() const
 {
 	return (m_diffThread.GetThreadState() == CDiffThread::THREAD_COMPARING 
@@ -835,6 +865,7 @@ bool CDirDoc::IsCurrentScanAbortable() const
 /**
  * @brief Set directory description texts shown in headerbar
  */
+// 機能: ヘッダーバーに表示する説明文を設定する
 void CDirDoc::SetDescriptions(const String strDesc[])
 {
 	if (strDesc != nullptr)
@@ -849,6 +880,7 @@ void CDirDoc::SetDescriptions(const String strDesc[])
  * file name and folder inside the archive.
  * @param [in, out] sText Path to convert.
  */
+// 機能: 内部のルートパスを表示用のルートパスに置き換える
 void CDirDoc::ApplyDisplayRoot(int nIndex, String &sText)
 {
 	if (m_pTempPathContext != nullptr)
@@ -879,6 +911,7 @@ void CDirDoc::ApplyDisplayRoot(int nIndex, String &sText)
  * is not `nullptr` we use this string, otherwise format caption from
  * actual paths.
  */
+// 機能: ウィンドウタイトルを設定する
 void CDirDoc::SetTitle(LPCTSTR lpszTitle)
 {
 	if (m_pDirView == nullptr)
@@ -915,6 +948,7 @@ void CDirDoc::SetTitle(LPCTSTR lpszTitle)
 /**
  * @brief A string to display as a tooltip for MDITabbar
  */
+// 機能: タブバーに表示するツールチップ文字列を返す
 CString CDirDoc::GetTooltipString() const
 {
 	return MergeTextFormatter::GetTooltipString(m_pCtxt->GetNormalizedPaths(), m_strDesc, nullptr, nullptr).c_str();
@@ -924,6 +958,7 @@ CString CDirDoc::GetTooltipString() const
  * @brief Checks if current folders are opened from archive file.
  * @return true if we are inside archive, false otherwise.
  */
+// 機能: アーカイブを展開したフォルダを比較しているかを判定する
 bool CDirDoc::IsArchiveFolders() const
 {
 	if (m_pTempPathContext != nullptr)
@@ -932,6 +967,7 @@ bool CDirDoc::IsArchiveFolders() const
 		return false;
 }
 
+// 機能: 2 つの側を入れ替える
 void CDirDoc::Swap(int idx1, int idx2)
 {
 	if (m_diffThread.GetThreadState() != CDiffThread::THREAD_COMPLETED)
@@ -947,6 +983,7 @@ void CDirDoc::Swap(int idx1, int idx2)
 	SetTitle(nullptr);
 }
 
+// 機能: 次の差分のある項目へ移動できるかを判定する
 bool CDirDoc::MoveableToNextDiff()
 {
 	if (m_pDirView == nullptr)
@@ -958,6 +995,7 @@ bool CDirDoc::MoveableToNextDiff()
 	return m_pDirView->HasNextDiff();
 }
 
+// 機能: 前の差分のある項目へ移動できるかを判定する
 bool CDirDoc::MoveableToPrevDiff()
 {
 	if (m_pDirView == nullptr)
@@ -969,6 +1007,7 @@ bool CDirDoc::MoveableToPrevDiff()
 	return m_pDirView->HasPrevDiff();
 }
 
+// 機能: 次の差分のある項目を開く
 void CDirDoc::MoveToNextDiff(IMergeDoc *pMergeDoc)
 {
 	if (m_pDirView == nullptr)
@@ -981,6 +1020,7 @@ void CDirDoc::MoveToNextDiff(IMergeDoc *pMergeDoc)
 	}
 }
 
+// 機能: 前の差分のある項目を開く
 void CDirDoc::MoveToPrevDiff(IMergeDoc *pMergeDoc)
 {
 	if (m_pDirView == nullptr)
@@ -993,6 +1033,7 @@ void CDirDoc::MoveToPrevDiff(IMergeDoc *pMergeDoc)
 	}
 }
 
+// 機能: 最初のファイルを開く
 void CDirDoc::MoveToFirstFile(IMergeDoc* pMergeDoc)
 {
 	if (m_pDirView == nullptr)
@@ -1005,6 +1046,7 @@ void CDirDoc::MoveToFirstFile(IMergeDoc* pMergeDoc)
 	}
 }
 
+// 機能: 次のファイルを開く
 void CDirDoc::MoveToNextFile(IMergeDoc* pMergeDoc)
 {
 	if (m_pDirView == nullptr)
@@ -1014,6 +1056,7 @@ void CDirDoc::MoveToNextFile(IMergeDoc* pMergeDoc)
 	GetMainFrame()->OnUpdateFrameTitle(FALSE);
 }
 
+// 機能: 前のファイルを開く
 void CDirDoc::MoveToPrevFile(IMergeDoc* pMergeDoc)
 {
 	if (m_pDirView == nullptr)
@@ -1023,6 +1066,7 @@ void CDirDoc::MoveToPrevFile(IMergeDoc* pMergeDoc)
 	GetMainFrame()->OnUpdateFrameTitle(FALSE);
 }
 
+// 機能: 最後のファイルを開く
 void CDirDoc::MoveToLastFile(IMergeDoc* pMergeDoc)
 {
 	if (m_pDirView == nullptr)
@@ -1035,6 +1079,7 @@ void CDirDoc::MoveToLastFile(IMergeDoc* pMergeDoc)
 	}
 }
 
+// 機能: 最初のファイルかを判定する
 bool CDirDoc::IsFirstFile()
 {
 	if (m_pDirView == nullptr)
@@ -1042,6 +1087,7 @@ bool CDirDoc::IsFirstFile()
 	return m_pDirView->IsFirstFile();
 }
 
+// 機能: 最後のファイルかを判定する
 bool CDirDoc::IsLastFile()
 {
 	if (m_pDirView == nullptr)
@@ -1049,6 +1095,7 @@ bool CDirDoc::IsLastFile()
 	return m_pDirView->IsLastFile();
 }
 
+// 機能: 大きなファイルを開く前に比較方法を確認する
 bool CDirDoc::CompareFilesIfFilesAreLarge(int nFiles, const FileLocation ifileloc[])
 {
 	DIFFITEM di;
@@ -1148,6 +1195,7 @@ bool CDirDoc::CompareFilesIfFilesAreLarge(int nFiles, const FileLocation ifilelo
 	return true;
 }
 
+// 機能: 進捗表示を返す
 DirCompProgressBar* CDirDoc::GetCompProgressBar()
 {
 	CDirFrame *pf = m_pDirView->GetParentFrame();
@@ -1156,6 +1204,7 @@ DirCompProgressBar* CDirDoc::GetCompProgressBar()
 	return pf->GetCompProgressBar();
 }
 
+// 機能: 進捗表示の停止ボタンを処理する
 void CDirDoc::OnBnClickedComparisonStop()
 {
 	auto* pCmpProgressBar = GetCompProgressBar();
@@ -1164,6 +1213,7 @@ void CDirDoc::OnBnClickedComparisonStop()
 	AbortCurrentScan();
 }
 
+// 機能: 進捗表示の一時停止ボタンを処理する
 void CDirDoc::OnBnClickedComparisonPause()
 {
 	auto* pCmpProgressBar = GetCompProgressBar();
@@ -1172,6 +1222,7 @@ void CDirDoc::OnBnClickedComparisonPause()
 	PauseCurrentScan();
 }
 
+// 機能: 進捗表示の再開ボタンを処理する
 void CDirDoc::OnBnClickedComparisonContinue()
 {
 	auto* pCmpProgressBar = GetCompProgressBar();
@@ -1180,6 +1231,7 @@ void CDirDoc::OnBnClickedComparisonContinue()
 	ContinueCurrentScan();
 }
 
+// 機能: 比較に使う CPU コア数の変更を処理する
 void CDirDoc::OnCbnSelChangeCPUCores()
 {
 	auto* pCmpProgressBar = GetCompProgressBar();

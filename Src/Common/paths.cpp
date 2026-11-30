@@ -28,6 +28,7 @@ static bool IsDirName(const String& sDir);
  * @param [in] nPos of char in string to check (0-based index).
  * @return true if char is slash.
  */
+// 機能: 文字がパス区切り (\ または /) かを判定する
 static bool IsSlash(const String& pszStart, size_t nPos)
 {
 	return pszStart[nPos]=='/' || 
@@ -41,6 +42,7 @@ static bool IsSlash(const String& pszStart, size_t nPos)
  * @param [in] s String to check.
  * @return true if last char in string is slash.
  */
+// 機能: 文字列がパス区切りで終わるかを判定する
 bool EndsWithSlash(const String& s)
 {
 	if (size_t len = s.length())
@@ -58,6 +60,7 @@ bool EndsWithSlash(const String& s)
  * - IS_EXISTING_DIR : path points to existing folder
  * - IS_EXISTING_FILE : path points to existing file
  */
+// 機能: パスが存在するか、ファイルかフォルダかを判定する
 PATH_EXISTENCE DoesPathExist(const String& szPath, bool (*IsArchiveFile)(const String&) /*= nullptr*/)
 {
 	if (szPath.empty())
@@ -98,6 +101,7 @@ PATH_EXISTENCE DoesPathExist(const String& szPath, bool (*IsArchiveFile)(const S
  * @param [in] Path
  * @return Filename
  */
+// 機能: パスのファイル名部分の位置を返す
 String FindFileName(const String& path)
 {
 	const tchar_t *filename = path.c_str();
@@ -115,11 +119,13 @@ String FindFileName(const String& path)
  * @param [in] Path
  * @return Filename
  */
+// 機能: パスの拡張子部分の位置を返す
 String FindExtension(const String& path)
 {
 	return ::PathFindExtension(path.c_str());
 }
 
+// 機能: パスから拡張子を取り除く
 String RemoveExtension(const String& path)
 {
 	String ext = FindExtension(path);
@@ -132,6 +138,7 @@ String RemoveExtension(const String& path)
  * case and they are left intact. Since C:\ is a valid path but C: is not.
  * @param [in,out] sPath Path to strip.
  */
+// 機能: 末尾のパス区切りを取り除いて正規化する
 void normalize(String & sPath)
 {
 	size_t len = sPath.length();
@@ -155,6 +162,7 @@ void normalize(String & sPath)
  * @param [in] sDir Folder to handle.
  * @return true the given path is a directory name
  */
+// 機能: パスがフォルダ名の形式かを判定する
 static bool IsDirName(const String& sDir)
 {
 	// FindFirstFile doesn't work for root:
@@ -197,6 +205,7 @@ static bool IsDirName(const String& sDir)
  * @param [in] bExpandEnvs If true environment variables are expanded.
  * @return Converted path.
  */
+// 機能: パスを正規化された長い形式に変換する
 String GetLongPath(const String& szPath, bool bExpandEnvs)
 {
 	String sPath = szPath;
@@ -306,6 +315,7 @@ String GetLongPath(const String& szPath, bool bExpandEnvs)
  * @param [in] sPath Path to check/create.
  * @return true if path exists or if we successfully created it.
  */
+// 機能: フォルダがなければ作る
 bool CreateIfNeeded(const String& szPath)
 {
 	if (szPath.empty())
@@ -388,6 +398,7 @@ bool CreateIfNeeded(const String& szPath)
  *  - IS_EXISTING_FILE : both are files & exist
  *  - DOES_NOT_EXIST : in all other cases
 */
+// 機能: 2 / 3 つのパスが比較可能 (全てファイルか全てフォルダ) かを判定する
 PATH_EXISTENCE GetPairComparability(const PathContext & paths, bool (*IsArchiveFile)(const String&) /*= nullptr*/)
 {
 	// fail if not both specified
@@ -426,6 +437,7 @@ PATH_EXISTENCE GetPairComparability(const PathContext & paths, bool (*IsArchiveF
  * @param [in] inPath Path to check;
  * @return true if the path points to shortcut, false otherwise.
  */
+// 機能: パスがショートカット (.lnk) かを判定する
 bool IsShortcut(const String& inPath)
 {
 	const tchar_t ShortcutExt[] = _T(".lnk");
@@ -437,6 +449,7 @@ bool IsShortcut(const String& inPath)
 		return false;
 }
 
+// 機能: パスがフォルダかを判定する
 bool IsDirectory(const String &path)
 {
 	return !!PathIsDirectory(path.c_str());
@@ -456,6 +469,7 @@ bool IsDirectory(const String &path)
  * @param [in] inFile Shortcut to expand.
  * @return Full path or empty string if error happened.
  */
+// 機能: ショートカットのリンク先を返す
 String ExpandShortcut(const String &inFile)
 {
 	assert(!inFile.empty());
@@ -509,6 +523,7 @@ String ExpandShortcut(const String &inFile)
  * @return Formatted path. If one of arguments is empty then returns
  * non-empty argument. If both argumets are empty empty string is returned.
  */
+// 機能: パスとサブパスを区切りを 1 つにして結合する
 String ConcatPath(const String & path, const String & subpath)
 {
 	if (path.empty())
@@ -539,6 +554,7 @@ String ConcatPath(const String & path, const String & subpath)
  * @param [in] path Path to get parent path for.
  * @return Parent path.
  */
+// 機能: 親フォルダのパスを返す
 String GetParentPath(const String& path)
 {
 	String parentPath(path);
@@ -571,6 +587,7 @@ String GetParentPath(const String& path)
  * @param [in] path Original path.
  * @return Last subdirectory in path.
  */
+// 機能: 最後のサブフォルダ名を返す
 String GetLastSubdir(const String & path)
 {
 	String parentPath(path);
@@ -595,6 +612,7 @@ String GetLastSubdir(const String & path)
  * @param [in] path Path to check.
  * @return true if given path is absolute path.
  */
+// 機能: 絶対パスかを判定する
 bool IsPathAbsolute(const String &path)
 {
 	if (path.length() < 3)
@@ -626,6 +644,7 @@ bool IsPathAbsolute(const String &path)
  * path points to file or folder failed to create returns empty
  * string.
  */
+// 機能: フォルダがなければ作る
 String EnsurePathExist(const String & sPath)
 {
 	int rtn = DoesPathExist(sPath);
@@ -647,6 +666,7 @@ String EnsurePathExist(const String & sPath)
  *
  * begin points to start of string, in case multibyte trail test is needed
  */
+// 機能: 文字がパス区切りかコロンかを判定する
 bool IsSlashOrColon(const tchar_t *pszChar, const tchar_t *begin)
 {
 		return (*pszChar == '/' || *pszChar == ':' || *pszChar == '\\');
@@ -660,6 +680,7 @@ bool IsSlashOrColon(const tchar_t *pszChar, const tchar_t *begin)
  * @param [out] pFile File name part, excluding extension.
  * @param [out] pExt Filename extension part, excluding leading dot.
  */
+// 機能: パスをフォルダ、ファイル名、拡張子に分ける
 void SplitFilename(const String& pathLeft, String* pPath, String* pFile, String* pExt)
 {
 	const tchar_t *pszChar = pathLeft.c_str() + pathLeft.length();
@@ -727,6 +748,7 @@ endSplit:
  * @param [in] fullpath Full path to split.
  * @return Path without filename.
  */
+// 機能: パスからフォルダ部分を返す
 String GetPathOnly(const String& fullpath)
 {
 	if (fullpath.empty()) return _T("");
@@ -735,6 +757,7 @@ String GetPathOnly(const String& fullpath)
 	return spath;
 }
 
+// 機能: URL かを判定する
 bool IsURL(const String& abspath)
 {
 	for (size_t i = 0; i < abspath.length(); ++i)
@@ -751,16 +774,19 @@ bool IsURL(const String& abspath)
 	return false;
 }
 
+// 機能: URL または CLSID かを判定する
 bool IsURLorCLSID(const String& path)
 {
 	return IsURL(path) || path.find(_T("::{")) != String::npos;
 }
 
+// 機能: file: URL かを判定する
 bool isFileURL(const String& path)
 {
 	return UrlIsFileUrl(path.c_str());
 }
 
+// 機能: file: URL をパスに変換する
 String FromURL(const String& url)
 {
 	std::vector<tchar_t> path((std::max)(size_t(MAX_PATH), url.length() + 1));
@@ -770,6 +796,7 @@ String FromURL(const String& url)
 	return ucr::toTString(std::string(result.begin(), result.end()));
 }
 
+// 機能: ファイル名を URL エンコードする
 String urlEncodeFileName(const String& filename)
 {
 	String encoded = filename;
@@ -778,12 +805,14 @@ String urlEncodeFileName(const String& filename)
 	return encoded;
 }
 
+// 機能: パスが別のパスの配下にあるかを判定する
 bool IsDecendant(const String& path, const String& ancestor)
 {
 	return path.length() > ancestor.length() && 
 		   strutils::compare_nocase(String(path.c_str(), path.c_str() + ancestor.length()), ancestor) == 0;
 }
 
+// 機能: 文字列中の文字を置換する
 static void replace_char(tchar_t *s, int target, int repl)
 {
 	tchar_t *p;
@@ -792,6 +821,7 @@ static void replace_char(tchar_t *s, int target, int repl)
 			*p = (tchar_t)repl;
 }
 
+// 機能: パス区切りを \ に変換する
 String ToWindowsPath(const String& path)
 {
 	String winpath = path;
@@ -799,6 +829,7 @@ String ToWindowsPath(const String& path)
 	return winpath;
 }
 
+// 機能: パス区切りを / に変換する
 String ToUnixPath(const String& path)
 {
 	String unixpath = path;
@@ -812,6 +843,7 @@ String ToUnixPath(const String& path)
  * @param [in] name Filename or directory name to check.
  * @return true if the given name can be used as a filename or directory name.
  */
+// 機能: ファイル名 / フォルダ名として使えるかを判定する
 bool IsValidName(const String& name)
 {
 	for (String::const_iterator it = name.begin(); it != name.end(); ++it)
@@ -821,6 +853,7 @@ bool IsValidName(const String& name)
 	return true;
 }
 
+// 機能: NUL デバイス名かを判定する
 bool IsNullDeviceName(const String& name)
 {
 	return (tc::tcsicmp(name.c_str(), NATIVE_NULL_DEVICE_NAME) == 0 ||

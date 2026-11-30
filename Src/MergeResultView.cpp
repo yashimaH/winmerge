@@ -39,6 +39,7 @@
 
 IMPLEMENT_DYNCREATE(CMergeResultView, CGhostTextView)
 
+// 機能: マージ結果ビューを初期化する
 CMergeResultView::CMergeResultView()
 : m_bSyncingCurrentDiff(false)
 {
@@ -47,6 +48,7 @@ CMergeResultView::CMergeResultView()
 	Options::DiffColors::Load(GetOptionsMgr(), m_cachedColors);
 }
 
+// 機能: マージ結果ビューを破棄する
 CMergeResultView::~CMergeResultView()
 {
 	// Make sure the document does not keep a dangling pointer to us
@@ -109,11 +111,13 @@ BEGIN_MESSAGE_MAP(CMergeResultView, CGhostTextView)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
+// 機能: 所属するテキスト比較ドキュメントを返す
 CMergeDoc* CMergeResultView::GetDocument() const
 {
 	return static_cast<CMergeDoc*>(m_pDocument);
 }
 
+// 機能: 構文種別を設定してステータスに表示する
 bool CMergeResultView::DoSetTextType(LangServices::TextDefinition* def)
 {
 	const bool result = __super::DoSetTextType(def);
@@ -122,6 +126,7 @@ bool CMergeResultView::DoSetTextType(LangServices::TextDefinition* def)
 	return result;
 }
 
+// 機能: ステータスバーに構文種別を表示する
 void CMergeResultView::UpdateSyntaxStatus()
 {
 	if (m_pDocument == nullptr || m_CurSourceDef == nullptr)
@@ -131,6 +136,7 @@ void CMergeResultView::UpdateSyntaxStatus()
 			GetOptionsMgr()->GetBool(OPT_SYNTAX_HIGHLIGHT));
 }
 
+// 機能: 構文種別の一覧をポップアップ表示する
 void CMergeResultView::ShowSyntaxTypeMenu(CPoint ptScreen, CFont* pFont)
 {
 	std::vector<int> types;
@@ -158,17 +164,20 @@ void CMergeResultView::ShowSyntaxTypeMenu(CPoint ptScreen, CFont* pFont)
 /**
  * @brief The attached buffer is the document's merge result buffer.
  */
+// 機能: マージ結果バッファを返す
 CCrystalTextBuffer *CMergeResultView::LocateTextBuffer()
 {
 	return GetDocument()->GetMergeResultBuffer();
 }
 
+// 機能: 結果行に対応する差分の番号を返す
 int CMergeResultView::LineToDiff(int nLine) const
 {
 	const MergeResultSegment* pSeg = GetDocument()->GetResultSegmentByLine(nLine);
 	return (pSeg != nullptr) ? pSeg->diffIdx : -1;
 }
 
+// 機能: 結果行以降の次の差分の番号を返す
 int CMergeResultView::NextSignificantDiffFromLine(int nLine) const
 {
 	const CMergeDoc* pDoc = GetDocument();
@@ -189,6 +198,7 @@ int CMergeResultView::NextSignificantDiffFromLine(int nLine) const
 	return nDiff;
 }
 
+// 機能: 結果行より前の差分の番号を返す
 int CMergeResultView::PrevSignificantDiffFromLine(int nLine) const
 {
 	const CMergeDoc* pDoc = GetDocument();
@@ -210,6 +220,7 @@ int CMergeResultView::PrevSignificantDiffFromLine(int nLine) const
 	return nDiff;
 }
 
+// 機能: 3 方向比較で指定種別の次の差分の番号を返す
 int CMergeResultView::NextSignificant3wayDiffFromLine(int line, int nDiffType) const
 {
 	const CMergeDoc* pDoc = GetDocument();
@@ -224,6 +235,7 @@ int CMergeResultView::NextSignificant3wayDiffFromLine(int line, int nDiffType) c
 	return pDoc->m_diffList.NextSignificant3wayDiff(seg->diffIdx, nDiffType);
 }
 
+// 機能: 3 方向比較で指定種別の前の差分の番号を返す
 int CMergeResultView::PrevSignificant3wayDiffFromLine(int line, int nDiffType) const
 {
 	const CMergeDoc* pDoc = GetDocument();
@@ -238,12 +250,14 @@ int CMergeResultView::PrevSignificant3wayDiffFromLine(int line, int nDiffType) c
 	return pDoc->m_diffList.PrevSignificant3wayDiff(seg->diffIdx, nDiffType);
 }
 
+// 機能: 編集可能かを確認する
 bool CMergeResultView::QueryEditable()
 {
 	CCrystalTextBuffer* pBuf = m_pTextBuffer;
 	return pBuf != nullptr && !pBuf->GetReadOnly();
 }
 
+// 機能: 初期表示時にフォントと設定を適用する
 void CMergeResultView::OnInitialUpdate()
 {
 	// Do not attach to the buffer yet: the result buffer is only
@@ -260,6 +274,7 @@ void CMergeResultView::OnInitialUpdate()
 		DarkMode::setDarkScrollBar(hSelf);
 }
 
+// 機能: システム設定の変更を反映する
 void CMergeResultView::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 {
 	if (WinMergeDarkMode::IsImmersiveColorSet(lpszSection))
@@ -267,6 +282,7 @@ void CMergeResultView::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 	__super::OnSettingChange(uFlags, lpszSection);
 }
 
+// 機能: 設定を読み直してビューに反映する
 void CMergeResultView::RefreshOptions()
 {
 	// Apply the same view options as the compare panes. Layout-affecting
@@ -298,6 +314,7 @@ void CMergeResultView::RefreshOptions()
 /**
  * @brief Close the compare window with Esc, like the compare panes do.
  */
+// 機能: ESC で比較ウィンドウを閉じるなどのキー入力を前処理する
 BOOL CMergeResultView::PreTranslateMessage(MSG* pMsg)
 {
 	if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_ESCAPE)
@@ -327,6 +344,7 @@ BOOL CMergeResultView::PreTranslateMessage(MSG* pMsg)
 /**
  * @brief Color result lines by the resolution state of their segment.
  */
+// 機能: 結果行の色をセグメントの解決状態 (解決済み / 衝突 / 未解決) から決める
 void CMergeResultView::GetLineColors(int nLineIndex, CEColor & crBkgnd,
 		CEColor & crText, bool & bDrawWhitespace)
 {
@@ -382,6 +400,7 @@ void CMergeResultView::GetLineColors(int nLineIndex, CEColor & crBkgnd,
  * '1'/'2'/'3' = line taken from that pane (the toolbar button numbers),
  * '?' = unresolved placeholder, 'm' = segment modified by hand.
  */
+// 機能: 余白に結果行の由来マーカー (1 / 2 / 3) を描画する
 void CMergeResultView::DrawMargin(const CRect & rect, int nLineIndex, int nLineNumber)
 {
 	CGhostTextView::DrawMargin(rect, nLineIndex, nLineNumber);
@@ -409,6 +428,7 @@ void CMergeResultView::DrawMargin(const CRect & rect, int nLineIndex, int nLineN
  * The compare panes are not hosted in a control bar, which is why they
  * are not affected.
  */
+// 機能: 全キー入力を受け取るよう要求する
 UINT CMergeResultView::OnGetDlgCode()
 {
 	return DLGC_WANTALLKEYS | DLGC_WANTARROWS | DLGC_WANTCHARS;
@@ -422,6 +442,7 @@ UINT CMergeResultView::OnGetDlgCode()
  * keyboard input keeps going to a (read-only) compare pane and the
  * result cannot be edited by typing. Force activation explicitly.
  */
+// 機能: このビューをフレームのアクティブビューにしてフォーカスを与える
 void CMergeResultView::TakeFocus()
 {
 	CFrameWnd* pFrame = GetParentFrame();
@@ -431,6 +452,7 @@ void CMergeResultView::TakeFocus()
 		SetFocus();
 }
 
+// 機能: カーソルが選択中の差分外なら選択を解除する
 void CMergeResultView::DeselectDiffIfCursorNotInCurrentDiff()
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -455,6 +477,7 @@ void CMergeResultView::DeselectDiffIfCursorNotInCurrentDiff()
  * If button is released outside diffs, current diff
  * is deselected.
  */
+// 機能: 差分外でボタンを離したら差分の選択を解除する
 void CMergeResultView::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	__super::OnLButtonUp(nFlags, point);
@@ -465,6 +488,7 @@ void CMergeResultView::OnLButtonUp(UINT nFlags, CPoint point)
  * @brief Clicking a resolved/conflict segment selects the matching diff
  * in the compare panes.
  */
+// 機能: ダブルクリックしたセグメントに対応する差分を比較ペインで選択する
 void CMergeResultView::OnLButtonDblClk(UINT nFlags, CPoint point)
 {
 	__super::OnLButtonDblClk(nFlags, point);
@@ -491,6 +515,7 @@ void CMergeResultView::OnLButtonDblClk(UINT nFlags, CPoint point)
  * right button + wheel scrolling combination, current diff
  * is deselected.
  */
+// 機能: 右クリック位置が差分外なら選択を解除する
 void CMergeResultView::OnRButtonUp(UINT nFlags, CPoint point)
 {
 	if (!CMouseHook::IsRightWheelScrolling())
@@ -505,6 +530,7 @@ void CMergeResultView::OnRButtonUp(UINT nFlags, CPoint point)
  * The current-diff machinery lives in CMergeEditView; when this view is
  * the active one those commands would otherwise have no handler.
  */
+// 機能: 差分移動コマンドを比較ペインのビューへ転送する
 void CMergeResultView::OnForwardToMergeView(UINT nID)
 {
 	CMergeEditView* pView = GetDocument()->GetActiveMergeView();
@@ -512,6 +538,7 @@ void CMergeResultView::OnForwardToMergeView(UINT nID)
 		pView->SendMessage(WM_COMMAND, nID);
 }
 
+// 機能: 転送する差分移動コマンドの状態を更新する
 void CMergeResultView::OnUpdateForwardToMergeView(CCmdUI* pCmdUI)
 {
 	CMergeEditView* pView = GetDocument()->GetActiveMergeView();
@@ -523,6 +550,7 @@ void CMergeResultView::OnUpdateForwardToMergeView(CCmdUI* pCmdUI)
 /**
  * @brief Show the result pane context menu (merge, edit and save commands).
  */
+// 機能: 結果ペインの右クリックメニューを表示する
 void CMergeResultView::OnContextMenu(CWnd* pWnd, CPoint point)
 {
 	if (CMouseHook::IsRightWheelScrolling())
@@ -549,6 +577,7 @@ void CMergeResultView::OnContextMenu(CWnd* pWnd, CPoint point)
 /**
  * @brief Scroll so the segment belonging to nDiff is visible.
  */
+// 機能: 差分に対応するセグメントが見えるようにスクロールする
 void CMergeResultView::ScrollToDiff(int nDiff)
 {
 	if (m_bSyncingCurrentDiff || m_pTextBuffer == nullptr)
@@ -583,6 +612,7 @@ void CMergeResultView::ScrollToDiff(int nDiff)
 	Invalidate();
 }
 
+// 機能: 選択範囲にかかる差分の最初と最後の番号を返す
 void CMergeResultView::GetSelectedDiffs(int& firstDiff, int& lastDiff)
 {
 	firstDiff = -1;
@@ -621,17 +651,20 @@ void CMergeResultView::GetSelectedDiffs(int& firstDiff, int& lastDiff)
 /**
  * @brief Is the hosting bar visible?
  */
+// 機能: 結果ペインのバーが表示されているかを判定する
 bool CMergeResultView::IsResultPaneVisible() const
 {
 	const CWnd* pParent = GetParent();
 	return pParent != nullptr && !!pParent->IsWindowVisible();
 }
 
+// 機能: 結果ペインのステータスバーを更新する
 void CMergeResultView::UpdateStatusbar()
 {
 	OnUpdateCaret();
 }
 
+// 機能: カーソル移動時にステータスバーを更新する
 void CMergeResultView::OnUpdateCaret()
 {
 	if (m_bCursorHidden || !IsTextBufferInitialized())
@@ -674,30 +707,35 @@ void CMergeResultView::OnUpdateCaret()
 	}
 }
 
+// 機能: 「移動」ダイアログを表示する
 void CMergeResultView::OnWMGoto()
 {
 	CGotoDlg dlg(this);
 	dlg.DoModal();
 }
 
+// 機能: 結果ペインの編集を元に戻す
 void CMergeResultView::OnEditUndo()
 {
 	__super::OnEditUndo();
 	--GetDocument()->curUndo;
 }
 
+// 機能: 「元に戻す」メニューの状態を更新する
 void CMergeResultView::OnUpdateEditUndo(CCmdUI* pCmdUI)
 {
 	bool bCanUndo = m_pTextBuffer != nullptr && m_pTextBuffer->CanUndo();
 	pCmdUI->Enable(bCanUndo);
 }
 
+// 機能: 結果ペインの編集をやり直す
 void CMergeResultView::OnEditRedo()
 {
 	__super::OnEditRedo();
 	++GetDocument()->curUndo;
 }
 
+// 機能: 「やり直し」メニューの状態を更新する
 void CMergeResultView::OnUpdateEditRedo(CCmdUI* pCmdUI)
 {
 	bool bCanRedo = m_pTextBuffer != nullptr && m_pTextBuffer->CanRedo();
@@ -707,6 +745,7 @@ void CMergeResultView::OnUpdateEditRedo(CCmdUI* pCmdUI)
 /**
  * @brief Called when mouse's wheel is scrolled.
  */
+// 機能: マウスホイールを処理する
 BOOL CMergeResultView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
 	if (nFlags == MK_CONTROL)
@@ -727,6 +766,7 @@ BOOL CMergeResultView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 /**
  * @brief Called when mouse's horizontal wheel is scrolled.
  */
+// 機能: 横ホイールを処理する
 void CMergeResultView::OnMouseHWheel(UINT nFlags, short zDelta, CPoint pt)
 {
 	HandleHorizontalScrollWheel(zDelta);
@@ -744,6 +784,7 @@ void CMergeResultView::OnMouseHWheel(UINT nFlags, short zDelta, CPoint pt)
  * @sa CMergeDoc::SetCurrentDiff()
  * @todo Parameter bSelectText is never used?
  */
+// 機能: 番号で差分を選択し、比較ペインも同期する
 void CMergeResultView::SelectDiff(int nDiff, bool bScroll /*= true*/, bool bSelectText /*= true*/)
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -758,6 +799,7 @@ void CMergeResultView::SelectDiff(int nDiff, bool bScroll /*= true*/, bool bSele
 * @param [in] nDiff Number of diff to check.
 * @return true if difference is visible.
 */
+// 機能: 差分が画面内に見えているかを判定する
 bool CMergeResultView::IsDiffVisible(int nDiff)
 {
 	return true;
@@ -768,86 +810,103 @@ bool CMergeResultView::IsDiffVisible(int nDiff)
  * @param [in] nDiff Number of diff to check.
  * @return true if all lines in the diff block are hidden by filter.
  */
+// 機能: 差分が行フィルタで隠されているかを判定する
 bool CMergeResultView::IsDiffFiltered(int nDiff)
 {
 	return false;
 }
 
+// 機能: 現在の差分へ移動する
 void CMergeResultView::OnCurdiff()
 {
 	CMergeDiffNavigation::OnCurdiff(this);
 }
 
+// 機能: 「現在の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdateCurdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateCurdiff(this, pCmdUI);
 }
 
+// 機能: 最初の差分へ移動する
 void CMergeResultView::OnFirstdiff()
 {
 	CMergeDiffNavigation::OnFirstdiff(this);
 }
 
+// 機能: 「最初の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdateFirstdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateFirstdiff(this, pCmdUI);
 }
 
+// 機能: 最後の差分へ移動する
 void CMergeResultView::OnLastdiff()
 {
 	CMergeDiffNavigation::OnLastdiff(this);
 }
 
+// 機能: 「最後の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdateLastdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateLastdiff(this, pCmdUI);
 }
 
+// 機能: 次の差分へ移動する
 void CMergeResultView::OnNextdiff()
 {
 	CMergeDiffNavigation::OnNextdiff(this);
 }
 
+// 機能: 「次の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdateNextdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdateNextdiff(this, pCmdUI);
 }
 
+// 機能: 前の差分へ移動する
 void CMergeResultView::OnPrevdiff()
 {
 	CMergeDiffNavigation::OnPrevdiff(this);
 }
 
+// 機能: 「前の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdatePrevdiff(CCmdUI* pCmdUI)
 {
 	CMergeDiffNavigation::OnUpdatePrevdiff(this, pCmdUI);
 }
 
+// 機能: 次の衝突へ移動する
 void CMergeResultView::OnNextConflict()
 {
 	CMergeConflictNavigation::OnConflict(this, true);
 }
 
+// 機能: 「次の衝突」メニューの状態を更新する
 void CMergeResultView::OnUpdateNextConflict(CCmdUI* pCmdUI)
 {
 	CMergeConflictNavigation::OnUpdateConflict(this, pCmdUI, true);
 }
 
+// 機能: 前の衝突へ移動する
 void CMergeResultView::OnPrevConflict()
 {
 	CMergeConflictNavigation::OnConflict(this, false);
 }
 
+// 機能: 「前の衝突」メニューの状態を更新する
 void CMergeResultView::OnUpdatePrevConflict(CCmdUI* pCmdUI)
 {
 	CMergeConflictNavigation::OnUpdateConflict(this, pCmdUI, false);
 }
 
+// 機能: 3 方向比較で指定種別の次の差分へ移動する
 void CMergeResultView::OnNext3wayDiff(int nDiffType)
 {
 	CMergeDiffNavigation::OnNext3wayDiff(this, nDiffType);
 }
 
+// 機能: 3 方向比較で指定種別の前の差分へ移動する
 void CMergeResultView::OnPrev3wayDiff(int nDiffType)
 {
 	CMergeDiffNavigation::OnPrev3wayDiff(this, nDiffType);
@@ -856,6 +915,7 @@ void CMergeResultView::OnPrev3wayDiff(int nDiffType)
 /**
  * @brief Update "Next 3-way diff" UI items
  */
+// 機能: 3 方向比較の「次の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdateNext3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 {
 	CMergeDoc *pd = GetDocument();
@@ -886,6 +946,7 @@ void CMergeResultView::OnUpdateNext3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 /**
  * @brief Update "Previous diff X and Y" UI items
  */
+// 機能: 3 方向比較の「前の差分」メニューの状態を更新する
 void CMergeResultView::OnUpdatePrev3wayDiff(CCmdUI* pCmdUI, int nDiffType)
 {
 	CMergeDoc *pd = GetDocument();

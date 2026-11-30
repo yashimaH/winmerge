@@ -11,6 +11,7 @@
 /**
  * @brief Constructor, initialise with default colors.
  */
+// 機能: 構文色を既定値で初期化する
 SyntaxColors::SyntaxColors()
 {
 	SetDefaults();
@@ -20,6 +21,7 @@ SyntaxColors::SyntaxColors()
  * @brief Copy constructor.
  * @param [in] pColors Instance to copy.
  */
+// 機能: 構文色をコピーして作る
 SyntaxColors::SyntaxColors(const SyntaxColors *pColors)
 	: m_colors{pColors->m_colors}
 	, m_bolds{pColors->m_bolds}
@@ -30,6 +32,7 @@ SyntaxColors::SyntaxColors(const SyntaxColors *pColors)
  * @brief Copy colors from another instance.
  * @param [in] Instance from which to copy colors.
  */
+// 機能: 別の構文色設定から色をコピーする
 void SyntaxColors::Clone(const SyntaxColors *pColors)
 {
 	m_colors = pColors->m_colors;
@@ -41,6 +44,7 @@ void SyntaxColors::Clone(const SyntaxColors *pColors)
  * @param [in] nColorIndex Index of color to check.
  * @return true if color is themeable, false otherwise.
  */
+// 機能: 色番号がシステム色に追従するかを判定する
 bool SyntaxColors::IsThemeableColorIndex(int nColorIndex) const
 {
 	int temp = 0;
@@ -55,6 +59,7 @@ bool SyntaxColors::IsThemeableColorIndex(int nColorIndex) const
  * @param [out] pSysIndex System color index, if any.
  * @return true if system color index was found, false otherwise.
  */
+// 機能: 色番号に対応するシステム色の番号を返す
 bool SyntaxColors::GetSystemColorIndex(int nColorIndex, int * pSysIndex) const
 {
 	switch (nColorIndex)
@@ -82,6 +87,7 @@ bool SyntaxColors::GetSystemColorIndex(int nColorIndex, int * pSysIndex) const
 /**
  * @brief Set default color values.
  */
+// 機能: 構文色と太字設定を既定値に戻す
 void SyntaxColors::SetDefaults()
 {
 	for (int i = COLORINDEX_NONE; i < COLORINDEX_LAST; i++)
@@ -180,6 +186,7 @@ void SyntaxColors::SetDefaults()
  * @param [in] Index index of color to set (COLORINDEX).
  * @param [in] color New color value.
  */
+// 機能: 色番号の色を設定する
 void SyntaxColors::SetColor(unsigned index, CEColor color)
 {
 	m_colors[index] = color;
@@ -190,6 +197,7 @@ void SyntaxColors::SetColor(unsigned index, CEColor color)
  * @param [in] Index index of color to set (COLORINDEX).
  * @param [in] bold If true bold is enabled.
  */
+// 機能: 色番号の太字設定を変更する
 void SyntaxColors::SetBold(unsigned index, bool bold)
 {
 	m_bolds[index] = bold;

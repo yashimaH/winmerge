@@ -21,6 +21,7 @@
 namespace CompareEngines
 {
 
+// 機能: 内容比較器を初期化する
 FullQuickCompare::FullQuickCompare(CDiffContext& ctxt, int nCompMethod)
 	: m_pCtxt(&ctxt), m_nCompMethod(nCompMethod)
 {
@@ -32,6 +33,7 @@ FullQuickCompare::~FullQuickCompare() = default;
  * @brief Compare two specified files using full or quick content comparison
  * @param [in,out] di Diffitem info. Results are written to di.diffcode.
  */
+// 機能: テキストなら diffutils、それ以外はバイト比較で内容を比較する
 void FullQuickCompare::CompareFiles(DIFFITEM& di) const
 {
 	DiffFileData m_diffFileData;

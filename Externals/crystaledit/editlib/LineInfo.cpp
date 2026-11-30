@@ -12,6 +12,7 @@
 /**
  @brief Constructor.
  */
+// 機能: 空の行を作る
 LineInfo::LineInfo()
 : m_pcLine(nullptr)
 , m_nLength(0)
@@ -22,6 +23,7 @@ LineInfo::LineInfo()
 {
 }
 
+// 機能: 行をコピーして作る
 LineInfo::LineInfo(const tchar_t* pszLine, size_t nLength)
 : m_pcLine(nullptr)
 , m_nLength(0)
@@ -33,6 +35,7 @@ LineInfo::LineInfo(const tchar_t* pszLine, size_t nLength)
   Create(pszLine, nLength);
 }
 
+// 機能: 行をムーブして作る
 LineInfo::LineInfo(const LineInfo& li)
 : m_pcLine(new tchar_t[li.m_nMax])
 , m_nLength(li.m_nLength)
@@ -44,6 +47,7 @@ LineInfo::LineInfo(const LineInfo& li)
   memcpy (m_pcLine, li.m_pcLine, sizeof (tchar_t) * m_nMax);
 }
 
+// 機能: 文字列から行を作る
 LineInfo::LineInfo(LineInfo&& li) noexcept
 : m_pcLine(nullptr)
 , m_nLength(0)
@@ -51,6 +55,7 @@ LineInfo::LineInfo(LineInfo&& li) noexcept
   *this = std::move(li);
 }
 
+// 機能: 行を破棄する
 LineInfo::~LineInfo()
 {
   delete[] m_pcLine;
@@ -87,6 +92,7 @@ LineInfo& LineInfo::operator=(LineInfo&& li) noexcept
  * @brief Clear item.
  * Frees buffer, sets members to initial values.
  */
+// 機能: 行の内容とフラグを初期状態に戻す
 void LineInfo::Clear()
 {
   if (m_pcLine != nullptr)
@@ -105,6 +111,7 @@ void LineInfo::Clear()
  * @brief Free reserved memory.
  * Frees reserved memory, but does not clear flags.
  */
+// 機能: 文字列バッファを解放する
 void LineInfo::FreeBuffer()
 {
   if (m_pcLine != nullptr)
@@ -122,6 +129,7 @@ void LineInfo::FreeBuffer()
  * @param [in] pszLine Line data.
  * @param [in] nLength Line length.
  */
+// 機能: 文字列から行の内容と改行を設定する
 void LineInfo::Create(const tchar_t* pszLine, size_t nLength)
 {
   if (nLength == 0)
@@ -156,6 +164,7 @@ void LineInfo::Create(const tchar_t* pszLine, size_t nLength)
 /**
  * @brief Create an empty line.
  */
+// 機能: 空の行を作る
 void LineInfo::CreateEmpty()
 {
   m_nLength = 0;
@@ -171,6 +180,7 @@ void LineInfo::CreateEmpty()
  * @param [in] pszChars String to append to the line.
  * @param [in] nLength Length of the string to append.
  */
+// 機能: 行に文字列を追加する
 void LineInfo::Append(const tchar_t* pszChars, size_t nLength, bool bDetectEol)
 {
   assert (nLength <= INT_MAX);		// assert "positive int"
@@ -212,6 +222,7 @@ void LineInfo::Append(const tchar_t* pszChars, size_t nLength, bool bDetectEol)
  * @brief Get line's EOL bytes.
  * @return EOL bytes, or `nullptr` if no EOL bytes.
  */
+// 機能: 行の改行文字列を返す
 const tchar_t* LineInfo::GetEol() const
 {
   if (HasEol())
@@ -225,6 +236,7 @@ const tchar_t* LineInfo::GetEol() const
  * @param [in] lpEOL New EOL bytes.
  * @return true if succeeded, false if failed (nothing to change).
  */
+// 機能: 行の改行コードを変更する
 bool LineInfo::ChangeEol(const tchar_t* lpEOL)
 {
   const int nNewEolChars = (int) tc::tcslen(lpEOL);
@@ -258,6 +270,7 @@ bool LineInfo::ChangeEol(const tchar_t* lpEOL)
  * @param [in] nStartChar Start position for removal.
  * @param [in] nEndChar End position for removal.
  */
+// 機能: 行の一部を削除する
 void LineInfo::Delete(size_t nStartChar, size_t nEndChar)
 {
   if (nEndChar < Length() || m_nEolChars)
@@ -287,6 +300,7 @@ void LineInfo::Delete(size_t nStartChar, size_t nEndChar)
  * @brief Delete line contents from given index to the end.
  * @param [in] Index of first character to remove.
  */
+// 機能: 指定位置から行末までを削除する
 void LineInfo::DeleteEnd(size_t nStartChar)
 {
   m_nLength = nStartChar;
@@ -299,6 +313,7 @@ void LineInfo::DeleteEnd(size_t nStartChar)
 /**
  * @brief Remove EOL from line.
  */
+// 機能: 行の改行を取り除く
 void LineInfo::RemoveEol()
 {
   if (HasEol())

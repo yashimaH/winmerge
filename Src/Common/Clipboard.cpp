@@ -12,6 +12,7 @@
 namespace ClipboardUtils
 {
 
+// 機能: String 用のクリップボード形式を返す
 inline CLIPFORMAT GetClipTcharTextFormat() { return (sizeof(tchar_t) == 1 ? CF_TEXT : CF_UNICODETEXT); }
 
 /**
@@ -20,6 +21,7 @@ inline CLIPFORMAT GetClipTcharTextFormat() { return (sizeof(tchar_t) == 1 ? CF_T
  * @param [in] currentWindowHandle Handle to current window.
  * @return `true` if retrieving the clipboard text succeeds, `false` otherwise.
  */
+// 機能: クリップボードから文字列を取得する
 bool Get(String & text)
 {
 	bool bSuccess = false;
@@ -49,6 +51,7 @@ struct ClipboardItem
 
 	ClipboardItem() = default;
 
+	// 機能: クリップボード項目を作る
 	ClipboardItem(CLIPFORMAT fmt, HGLOBAL h)
 		: format(fmt), hData(h)
 	{}
@@ -56,6 +59,7 @@ struct ClipboardItem
 	ClipboardItem(const ClipboardItem&) = delete;
 	ClipboardItem& operator=(const ClipboardItem&) = delete;
 
+	// 機能: クリップボード項目をムーブして作る
 	ClipboardItem(ClipboardItem&& other) noexcept
 		: format(other.format),
 		hData(other.hData)
@@ -77,12 +81,14 @@ struct ClipboardItem
 		return *this;
 	}
 
+	// 機能: クリップボード項目のメモリを解放する
 	~ClipboardItem()
 	{
 		if (hData)
 			GlobalFree(hData);
 	}
 
+	// 機能: クリップボード項目のメモリの所有権を手放す
 	HGLOBAL Detach()
 	{
 		HGLOBAL h = hData;
@@ -91,6 +97,7 @@ struct ClipboardItem
 	}
 };
 
+// 機能: 複数形式の項目をクリップボードに設定する
 bool SetClipboardItemMultiple(HWND hwnd, std::vector<ClipboardItem>&& list)
 {
 	if (!OpenClipboard(hwnd))
@@ -113,6 +120,7 @@ bool SetClipboardItemMultiple(HWND hwnd, std::vector<ClipboardItem>&& list)
 	return true;
 }
 
+// 機能: テキスト形式の項目を作る
 ClipboardItem CreateClipboardText(const String& text)
 {
 	if (text.empty())
@@ -132,6 +140,7 @@ ClipboardItem CreateClipboardText(const String& text)
 	return { GetClipTcharTextFormat(), hData };
 }
 
+// 機能: ファイル一覧形式の項目を作る
 ClipboardItem CreateClipboardHDROP(const String& strPaths)
 {
 	HGLOBAL hDrop = GlobalAlloc(GHND, sizeof(DROPFILES) + sizeof(tchar_t) * strPaths.length());
@@ -152,6 +161,7 @@ ClipboardItem CreateClipboardHDROP(const String& strPaths)
 	return { CF_HDROP, hDrop };
 }
 
+// 機能: ドロップ効果の項目を作る
 ClipboardItem CreateClipboardDropEffect(DWORD dropEffect)
 {
 	HGLOBAL hData = GlobalAlloc(GHND, sizeof(DWORD));
@@ -172,6 +182,7 @@ ClipboardItem CreateClipboardDropEffect(DWORD dropEffect)
 namespace
 {
 	// Case-insensitive substring search. Returns std::string::npos if not found.
+	// 機能: 大小文字を区別せずに部分文字列を探す
 	size_t ifind(const std::string& haystack, const char* needle, size_t startPos = 0)
 	{
 		const size_t needleLen = strlen(needle);
@@ -195,6 +206,7 @@ namespace
 	}
 }
 
+// 機能: HTML 形式の項目を作る
 ClipboardItem CreateClipboardHTML(const String& htmlContent)
 {
 	if (htmlContent.empty())
@@ -302,6 +314,7 @@ ClipboardItem CreateClipboardHTML(const String& htmlContent)
  * @param [in] currentWindowHandle Handle to current window.
  * @return `true` if text copying succeeds, `false` otherwise.
  */
+// 機能: 文字列をクリップボードへ書き込む
 template<>
 bool Put<HWND>(const String& text, HWND currentWindowHandle)
 {
@@ -319,6 +332,7 @@ bool Put<HWND>(const String& text, HWND currentWindowHandle)
 	return SetClipboardItemMultiple(currentWindowHandle, std::move(items));
 }
 
+// 機能: ファイル一覧をクリップボードへ書き込む
 template<>
 void PutFilesInternal<HWND>(const String& strPaths, const String& strPathsSepSpc, HWND currentWindowHandle)
 {
@@ -346,6 +360,7 @@ void PutFilesInternal<HWND>(const String& strPaths, const String& strPathsSepSpc
 	SetClipboardItemMultiple(currentWindowHandle, std::move(items));
 }
 
+// 機能: ファイル一覧とテキストをクリップボードへ書き込む
 template<>
 bool PutFileAndText<HWND>(const String& filename, const String& text, HWND currentWindowHandle)
 {
@@ -376,6 +391,7 @@ bool PutFileAndText<HWND>(const String& filename, const String& text, HWND curre
 	return SetClipboardItemMultiple(currentWindowHandle, std::move(items));
 }
 
+// 機能: ファイル一覧、テキスト、HTML をクリップボードへ書き込む
 template<>
 bool PutFileAndTextAndHTML<HWND>(const String& filename, const String& text, HWND currentWindowHandle)
 {

@@ -44,6 +44,7 @@ static struct msg **msg_chain_end = &msg_chain;
 /* Use when a system call returns non-zero status.
    TEXT should normally be the file name.  */
 
+// 機能: ファイル名付きでシステムエラーを出力する
 void
 perror_with_name (char const *text)
 {
@@ -55,6 +56,7 @@ perror_with_name (char const *text)
 
 /* Use when a system call returns non-zero status and that is fatal.  */
 
+// 機能: ファイル名付きでシステムエラーを出力して終了する
 void
 pfatal_with_name (char const *text)
 {
@@ -70,6 +72,7 @@ pfatal_with_name (char const *text)
 /* Print an error message from the format-string FORMAT
    with args ARG1 and ARG2.  */
 
+// 機能: 書式付きのエラーメッセージを出力する
 void
 error (char const *format, char const *arg, char const *arg1)
 {
@@ -80,6 +83,7 @@ error (char const *format, char const *arg, char const *arg1)
 
 /* Print an error message containing the string TEXT, then exit.  */
 
+// 機能: 致命的エラーメッセージを出力して終了する
 void
 fatal (char const *m)
 {
@@ -92,12 +96,14 @@ fatal (char const *m)
 /* Like printf, except if -l in effect then save the message and print later.
    This is used for things like "binary files differ" and "Only in ...".  */
 
+// 機能: 書式付きメッセージをキューに積む
 void
 message (char const *format, char const *arg1, char const *arg2)
 {
   message5 (format, arg1, arg2, 0, 0);
 }
 
+// 機能: 最大 4 引数のメッセージをキューに積む
 void
 message5 (char const *format, char const *arg1, char const *arg2, char const *arg3, char const *arg4)
 {
@@ -123,6 +129,7 @@ message5 (char const *format, char const *arg1, char const *arg2, char const *ar
 
 /* Output all the messages that were saved up by calls to `message'.  */
 
+// 機能: キューに積まれたメッセージを出力する
 void
 print_message_queue ()
 {
@@ -143,6 +150,7 @@ static char const *current_name0;
 static char const *current_name1;
 static int current_depth;
 
+// 機能: 出力時に使うファイル名と見出しを設定する
 void
 setup_output (char const *name0, char const *name1, int depth)
 {
@@ -154,6 +162,7 @@ setup_output (char const *name0, char const *name1, int depth)
 
 static pid_t pr_pid;
 
+// 機能: 差分出力 (パッチファイルなど) を開始し、見出しを出力する
 void
 begin_output ()
 {
@@ -250,6 +259,7 @@ begin_output ()
 /* Call after the end of output of diffs for one file.
    Close OUTFILE and get rid of the `pr' subfork.  */
 
+// 機能: 差分出力を終了する
 void
 finish_output ()
 {
@@ -295,6 +305,7 @@ ISWSPACE (char ch)
    according to the command line options.
    Return 1 if the lines differ, like `memcmp'.  */
 
+// 機能: 2 行を比較オプション (空白 / 大小文字 / 改行無視) に従って比較する
 int
 line_cmp (char const *s1, size_t len1, char const *s2, size_t len2)
 {
@@ -513,12 +524,14 @@ line_cmp (char const *s1, size_t len1, char const *s2, size_t len2)
 /* Find the consecutive changes at the start of the script START.
    Return the last link before the first gap.  */
 
+// 機能: 次の change を返す (順方向スクリプト用)
 struct change *
 find_change (struct change *start)
 {
   return start;
 }
 
+// 機能: 次の change を返す (逆方向スクリプト用)
 struct change *
 find_reverse_change (struct change *start)
 {
@@ -536,6 +549,7 @@ find_reverse_change (struct change *start)
    PRINTFUN takes a subscript which belongs together (with a null
    link at the end) and prints it.  */
 
+// 機能: change スクリプトをハンク単位に区切って出力関数へ渡す
 void
 print_script (struct change *script, 
 				struct change *(*hunkfun) (struct change *), 
@@ -571,6 +585,7 @@ print_script (struct change *script,
    flagging it with the characters in LINE_FLAG (which say whether
    the line is inserted, deleted, changed, etc.).  */
 
+// 機能: 行 1 行を接頭辞付きで出力する
 void
 print_1_line (char const *line_flag, char const * const *line)
 {
@@ -600,6 +615,7 @@ A version of fwrite which converts any embedded \r or \n or \r\n to \n
 before passing it to fwrite. This is meant to be used with mixed eol mode input
 being written to a text mode stream.
 */
+// 機能: 制御文字を可読形式にしてテキストを書き出す
 static size_t
 fwrite_textify( const void *buffer, size_t size, size_t count, FILE *stream )
 {
@@ -663,6 +679,7 @@ fwrite_textify( const void *buffer, size_t size, size_t count, FILE *stream )
    is nonzero, output it with argument LINE_FLAG after every
    internal carriage return, so that tab stops continue to line up.  */
 
+// 機能: 行の一部をタブ展開などを考慮して出力する
 void
 output_1_line (char const *text, char const *limit, char const *flag_format, char const *line_flag)
 {
@@ -712,6 +729,7 @@ output_1_line (char const *text, char const *limit, char const *flag_format, cha
     }
 }
 
+// 機能: 変更種別 (追加 / 削除 / 変更) を表す文字 a / d / c を返す
 int
 change_letter (int inserts, int deletes)
 {
@@ -730,12 +748,14 @@ change_letter (int inserts, int deletes)
    Internal line numbers count from 0 starting after the prefix.
    Actual line numbers count from 1 within the entire file.  */
 
+// 機能: 内部行番号を出力用の行番号に変換する
 int
 translate_line_number (struct file_data const *file, int lnum)
 {
   return lnum + file->prefix_lines + 1;
 }
 
+// 機能: 内部の行範囲を出力用の行範囲に変換する
 void
 translate_range (struct file_data const *file, int a, int b, int *aptr, int *bptr)
 {
@@ -749,6 +769,7 @@ translate_range (struct file_data const *file, int a, int b, int *aptr, int *bpt
    Args A and B are internal line numbers.
    We print the translated (real) line numbers.  */
 
+// 機能: 行範囲を "a,b" 形式で出力する
 void
 print_number_range (int sepchar, struct file_data *file, int a, int b)
 {
@@ -764,11 +785,13 @@ print_number_range (int sepchar, struct file_data *file, int a, int b)
     fprintf (outfile, "%d", trans_b);
 }
 
+// 機能: 文字が改行文字 (CR / LF) かどうかを判定する
 int iseolch (char ch)
 {
   return ch=='\n' || ch=='\r';
 }
 
+// 機能: 行が空行 (空白のみ) かどうかを判定する
 int is_blank_line (char const *pch, char const *limit)
 {
   while (pch < limit)
@@ -795,6 +818,7 @@ int is_blank_line (char const *pch, char const *limit)
    If only ignorable lines are inserted or deleted, both are
    set to 0.  */
 
+// 機能: ハンクの削除 / 挿入行範囲を求め、無視可能 (空行のみなど) かどうかを判定する
 void
 analyze_hunk (struct change *hunk, 
     int *first0, int *last0, 
@@ -875,6 +899,7 @@ analyze_hunk (struct change *hunk,
 
 /* malloc a block of memory, with fatal error message if we can't do it. */
 
+// 機能: メモリ確保に失敗したら終了する malloc
 VOID *
 xmalloc (size_t size)
 {
@@ -896,6 +921,7 @@ xmalloc (size_t size)
 
 /* realloc a block of memory, with fatal error message if we can't do it. */
 
+// 機能: メモリ確保に失敗したら終了する realloc
 VOID *
 xrealloc (VOID *old, size_t size)
 {
@@ -917,6 +943,7 @@ xrealloc (VOID *old, size_t size)
 
 /* Concatenate three strings, returning a newly malloc'd string.  */
 
+// 機能: 3 つの文字列を連結した新しい文字列を返す
 char *
 concat (char const *s1, char const *s2, char const *s3)
 {
@@ -929,6 +956,7 @@ concat (char const *s1, char const *s2, char const *s3)
 /* Yield the newly malloc'd pathname
    of the file in DIR whose filename is FILE.  */
 
+// 機能: フォルダパスとファイル名を結合する
 char *
 dir_file_pathname (char const *dir, char const *file)
 {
@@ -940,6 +968,7 @@ dir_file_pathname (char const *dir, char const *file)
 #endif /*__MSDOS__||__NT__*/
 }
 
+// 機能: デバッグ用に change スクリプトを出力する
 void
 debug_script (struct change *sp)
 {

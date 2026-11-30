@@ -5,6 +5,7 @@
 #include "DiffList.h"
 
 /* diff3 algorithm. It is almost the same as GNU diff3's algorithm */
+// 機能: 2 組の 2 方向差分 (中央と左、中央と右) から 3 方向差分を組み立てる
 template<typename Element, typename Comp02Func>
 size_t Make3wayDiff(std::vector<Element>& diff3, const std::vector<Element>& diff10, const std::vector<Element>& diff12,
 	Comp02Func cmpfunc, bool has_trivial_diffs)

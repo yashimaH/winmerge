@@ -61,6 +61,7 @@ enum LOCBAR_TYPE
 IMPLEMENT_DYNCREATE(CLocationView, CView)
 
 
+// 機能: ロケーションペインを初期化する
 CLocationView::CLocationView()
 	: m_visibleTop(-1)
 	, m_visibleBottom(-1)
@@ -79,6 +80,7 @@ CLocationView::CLocationView()
 	std::fill_n(m_nSubLineCount, std::size(m_nSubLineCount), 0);
 }
 
+// 機能: ロケーションペインを破棄する
 CLocationView::~CLocationView()
 {
 }
@@ -100,6 +102,7 @@ BEGIN_MESSAGE_MAP(CLocationView, CView)
 END_MESSAGE_MAP()
 
 
+// 機能: 移動ブロックを線で結ぶかを設定する
 void CLocationView::SetConnectMovedBlocks(bool displayMovedBlocks) 
 {
 	if (m_displayMovedBlocks == displayMovedBlocks)
@@ -114,6 +117,7 @@ void CLocationView::SetConnectMovedBlocks(bool displayMovedBlocks)
 /////////////////////////////////////////////////////////////////////////////
 // CLocationView diagnostics
 #ifdef _DEBUG
+// 機能: テキスト比較ドキュメントを返す
 CMergeDoc* CLocationView::GetDocument() // non-debug version is inline
 {
 	ASSERT(m_pDocument->IsKindOf(RUNTIME_CLASS(CMergeDoc)));
@@ -130,6 +134,7 @@ CMergeDoc* CLocationView::GetDocument() // non-debug version is inline
  * then repaint itself. This method bypasses location pane's caching
  * of the diff data.
  */
+// 機能: 差分ブロックの座標を再計算して再描画する
 void CLocationView::ForceRecalculate()
 {
 	m_bRecalculateBlocks = true;
@@ -139,6 +144,7 @@ void CLocationView::ForceRecalculate()
 /** 
  * @brief Update view.
  */
+// 機能: ドキュメント更新時に再描画する
 void CLocationView::OnUpdate( CView* pSender, LPARAM lHint, CObject* pHint )
 {
 	UNREFERENCED_PARAMETER(pSender);
@@ -151,17 +157,20 @@ void CLocationView::OnUpdate( CView* pSender, LPARAM lHint, CObject* pHint )
 /** 
  * @brief Override for CMemDC to work.
  */
+// 機能: 背景消去を抑止する (メモリ DC で描くため)
 BOOL CLocationView::OnEraseBkgnd(CDC* pDC)
 {
 	return FALSE;
 }
 
+// 機能: 色が暗いかを判定する
 static bool IsColorDark(COLORREF clrBackground)
 {
 	return !(GetRValue(clrBackground) >= 0x80 || GetGValue(clrBackground) >= 0x80 || GetBValue(clrBackground) >= 0x80);
 
 }
 
+// 機能: ロケーションペインの背景色を返す
 COLORREF CLocationView::GetBackgroundColor()
 {
 	COLORREF clrBackground = GetDocument()->GetView(0, 0)->GetColor(COLORINDEX_WHITESPACE);
@@ -182,6 +191,7 @@ COLORREF CLocationView::GetBackgroundColor()
  * @brief Draw custom (non-white) background.
  * @param [in] pDC Pointer to draw context.
  */
+// 機能: 背景を描画する
 void CLocationView::DrawBackground(CDC* pDC)
 {
 	// Set brush to desired background color
@@ -201,6 +211,7 @@ void CLocationView::DrawBackground(CDC* pDC)
 /**
  * @brief Calculate bar coordinates and scaling factors.
  */
+// 機能: 各ファイルを表す縦棒の座標と縮尺を計算する
 void CLocationView::CalculateBars()
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -241,6 +252,7 @@ void CLocationView::CalculateBars()
  * numbers are also converted to coordinates in the window. All calculated
  * (and not ignored) differences are added to the new list.
  */
+// 機能: 差分ブロックの開始 / 終了行と縦棒上の座標を計算する
 void CLocationView::CalculateBlocks()
 {
 	// lineposition in pixels.
@@ -323,6 +335,7 @@ void CLocationView::CalculateBlocks()
  * @param [in,out] nEndY   pixel in y  where block ends
 
  */
+// 機能: 差分ブロックの座標をピクセルに変換する
 void CLocationView::CalculateBlocksPixel(int nBlockStart, int nBlockEnd,
 		int &nBeginY, int &nEndY)
 {
@@ -343,6 +356,7 @@ void CLocationView::CalculateBlocksPixel(int nBlockStart, int nBlockEnd,
  * to integers. Rounding causes miscalculation of coords.
  * @sa CLocationView::DrawRect()
  */
+// 機能: ファイル全体の差分位置の地図を描画する
 void CLocationView::OnDraw(CDC* pDC)
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -525,6 +539,7 @@ void CLocationView::OnDraw(CDC* pDC)
  * @param [in] cr Color for rectangle.
  * @param [in] bSelected Is rectangle for selected difference?
  */
+// 機能: 地図上の 1 ブロックを描画する
 void CLocationView::DrawRect(CDC* pDC, const CRect& r, COLORREF cr, bool bSelected /*= false*/)
 {
 	// Draw only colored blocks
@@ -553,6 +568,7 @@ void CLocationView::DrawRect(CDC* pDC, const CRect& r, COLORREF cr, bool bSelect
 /**
  * @brief Capture the mouse target.
  */
+// 機能: クリック位置へ移動し、ドラッグのためにマウスを捕捉する
 void CLocationView::OnLButtonDown(UINT nFlags, CPoint point) 
 {
 	SetCapture();
@@ -568,6 +584,7 @@ void CLocationView::OnLButtonDown(UINT nFlags, CPoint point)
 /**
  * @brief Release the mouse target.
  */
+// 機能: マウスの捕捉を解除する
 void CLocationView::OnLButtonUp(UINT nFlags, CPoint point) 
 {
 	ReleaseCapture();
@@ -581,6 +598,7 @@ void CLocationView::OnLButtonUp(UINT nFlags, CPoint point)
  * Reposition on every dragged movement.
  * The Screen update stress will be similar to a mouse wheeling.:-)
  */
+// 機能: ドラッグに合わせて表示位置を移動する
 void CLocationView::OnMouseMove(UINT nFlags, CPoint point) 
 {
 	if (GetCapture() == this)
@@ -618,11 +636,13 @@ void CLocationView::OnMouseMove(UINT nFlags, CPoint point)
 	CView::OnMouseMove(nFlags, point);
 }
 
+// 機能: クリックでフォーカスを奪わないようにする
 int  CLocationView::OnMouseActivate(CWnd* pDesktopWnd, UINT nHitTest, UINT message)
 {
 	return MA_NOACTIVATE;
 }
 
+// 機能: ホイールを差分表示ビューへ転送する
 BOOL CLocationView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
 	CMergeEditView* pView = GetDocument()->GetActiveMergeView();
@@ -636,6 +656,7 @@ BOOL CLocationView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
  * User left double-clicked mouse
  * @todo We can give alternative action to a double clicking. 
  */
+// 機能: ダブルクリック位置の差分を選択する
 void CLocationView::OnLButtonDblClk(UINT nFlags, CPoint point) 
 {
 	bool bShift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
@@ -658,6 +679,7 @@ void CLocationView::OnLButtonDblClk(UINT nFlags, CPoint point)
  * @param [in] bMoveAnchor if true the anchor is moved to the point
  * @return `true` if succeeds, `false` if point not inside bars.
  */
+// 機能: 指定位置に対応する行へ全ペインをスクロールする
 bool CLocationView::GotoLocation(const CPoint& point, bool bRealLine /*= true*/, bool bMoveAnchor)
 {
 	CRect rc;
@@ -693,6 +715,7 @@ bool CLocationView::GotoLocation(const CPoint& point, bool bRealLine /*= true*/,
  * @brief Handle scroll events sent directly.
  *
  */
+// 機能: スクロールイベントを処理する
 void CLocationView::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 {
 	if (pScrollBar == nullptr)
@@ -710,6 +733,7 @@ void CLocationView::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 /**
  * Show context menu and handle user selection.
  */
+// 機能: 右クリックメニューを表示し、選択を処理する
 void CLocationView::OnContextMenu(CWnd* pWnd, CPoint point) 
 {
 	if (point.x == -1 && point.y == -1)
@@ -811,6 +835,7 @@ void CLocationView::OnContextMenu(CWnd* pWnd, CPoint point)
  * @param [in] bRealLine `true` if real line is returned, `false` for view line
  * @return 0-based index of view/real line in file [0...lines-1]
  */
+// 機能: 縦棒上の Y 座標からファイルの行を求める
 int CLocationView::GetLineFromYPos(int nYCoord, int bar, bool bRealLine /*= true*/)
 {
 	CMergeEditView *pView = GetDocument()->GetActiveMergeGroupView(bar);
@@ -854,6 +879,7 @@ int CLocationView::GetLineFromYPos(int nYCoord, int bar, bool bRealLine /*= true
  * @param pt [in] point we want to check, in client coordinates.
  * @return LOCBAR_TYPE area where point is.
  */
+// 機能: 座標がどの縦棒の内側かを判定する
 int CLocationView::IsInsideBar(const CRect& rc, const POINT& pt)
 {
 	CMergeDoc *pDoc = GetDocument();
@@ -874,6 +900,7 @@ int CLocationView::IsInsideBar(const CRect& rc, const POINT& pt)
  * @param [in] nBottomLine New bottomline for indicator
  * @todo This function duplicates too much DrawRect() code.
  */
+// 機能: 差分表示ビューで見えている範囲を示す枠を描画する
 void CLocationView::DrawVisibleAreaRect(CDC *pClientDC, int nTopLine, int nBottomLine)
 {
 	CMergeDoc* pDoc = GetDocument();
@@ -940,6 +967,7 @@ void CLocationView::DrawVisibleAreaRect(CDC *pClientDC, int nTopLine, int nBotto
  * @param [in] nTopLine New topline for indicator
  * @param [in] nBottomLine New bottomline for indicator
  */
+// 機能: 見えている範囲の表示を更新する
 void CLocationView::UpdateVisiblePos(int nTopLine, int nBottomLine)
 {
 	if (m_bDrawn)
@@ -980,6 +1008,7 @@ void CLocationView::UpdateVisiblePos(int nTopLine, int nBottomLine)
 /**
  * @brief Unset pointers to MergeEditView when location pane is closed.
  */
+// 機能: 差分表示ビューへの参照を解除する
 void CLocationView::OnClose()
 {
 	CView::OnClose();
@@ -988,6 +1017,7 @@ void CLocationView::OnClose()
 /** 
  * @brief Draw lines connecting moved blocks.
  */
+// 機能: 移動ブロックどうしを結ぶ線を描画する
 void CLocationView::DrawConnectLines(CDC* pClientDC)
 {
 	Gdiplus::Graphics graphics(pClientDC->GetSafeHdc());
@@ -1052,6 +1082,7 @@ void CLocationView::DrawConnectLines(CDC* pClientDC)
  * @param [in] cx New panel width.
  * @param [in] cy New panel height.
  */
+// 機能: サイズ変更をフレームに通知して保存させる
 void CLocationView::OnSize(UINT nType, int cx, int cy) 
 {
 	CView::OnSize(nType, cx, cy);
@@ -1081,6 +1112,7 @@ void CLocationView::OnSize(UINT nType, int cx, int cy)
  * @param [in] pDC Pointer to draw context.
  * @param [in] yCoord Y-coord of top of difference, -1 if no difference.
  */
+// 機能: 選択中の差分の位置にマーカーを描画する
 void CLocationView::DrawDiffMarker(CDC* pDC, int yCoord)
 {
 	int nBuffers = GetDocument()->m_nBuffers;

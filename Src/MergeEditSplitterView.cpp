@@ -28,10 +28,12 @@
 
 IMPLEMENT_DYNCREATE(CMergeEditSplitterView, CView)
 
+// 機能: ペイン分割ビューを初期化する
 CMergeEditSplitterView::CMergeEditSplitterView(): m_bDetailView(false)
 {
 }
 
+// 機能: ペイン分割ビューを破棄する
 CMergeEditSplitterView::~CMergeEditSplitterView()
 {
 	auto* pDoc = dynamic_cast<CMergeDoc*>(GetDocument());
@@ -55,6 +57,7 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CMergeEditSplitterView message handlers
 
+// 機能: 分割ウィンドウと各ペインのビューを作る
 BOOL CMergeEditSplitterView::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowName, DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UINT nID, CCreateContext* pContext)
 {
 	if (!CView::Create(lpszClassName, lpszWindowName, dwStyle, rect, pParentWnd, nID, pContext))
@@ -117,21 +120,25 @@ BOOL CMergeEditSplitterView::Create(LPCTSTR lpszClassName, LPCTSTR lpszWindowNam
 	return TRUE;
 }
 
+// 機能: 初期表示を行う
 void CMergeEditSplitterView::OnInitialUpdate()
 {
 	CView::OnInitialUpdate();
 }
 
+// 機能: 描画 (子ウィンドウが描くため何もしない)
 void CMergeEditSplitterView::OnDraw(CDC* pDC)
 {
 }
 
+// 機能: 背景消去を抑止してちらつきを防ぐ
 BOOL CMergeEditSplitterView::OnEraseBkgnd (CDC * pdc)
 {
   UNREFERENCED_PARAMETER(pdc);
   return true;
 }
 
+// 機能: サイズ変更に合わせて分割ウィンドウを広げる
 void CMergeEditSplitterView::OnSize(UINT nType, int cx, int cy)
 {
 	CView::OnSize(nType, cx, cy);

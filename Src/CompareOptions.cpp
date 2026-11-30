@@ -14,6 +14,7 @@ extern DECL_TLS int recursive;
 /**
  * @brief Default constructor.
  */
+// 機能: 比較オプションを既定値で初期化する
 CompareOptions::CompareOptions()
 : m_ignoreWhitespace(WHITESPACE_COMPARE_ALL)
 , m_bIgnoreBlankLines(false)
@@ -29,6 +30,7 @@ CompareOptions::CompareOptions()
  * @brief Sets options from DIFFOPTIONS structure.
  * @param [in] options Diffutils options.
  */
+// 機能: DIFFOPTIONS から比較オプションを設定する
 void CompareOptions::SetFromDiffOptions(const DIFFOPTIONS &options)
 {
 	switch (options.nIgnoreWhitespace)
@@ -57,6 +59,7 @@ void CompareOptions::SetFromDiffOptions(const DIFFOPTIONS &options)
 /**
  * @brief Default constructor.
  */
+// 機能: 簡易比較 (バイト比較) 用オプションを既定値で初期化する
 QuickCompareOptions::QuickCompareOptions()
 : m_bStopAfterFirstDiff(false)
 {
@@ -65,6 +68,7 @@ QuickCompareOptions::QuickCompareOptions()
 /**
  * @brief Default constructor.
  */
+// 機能: diffutils 用オプションを既定値で初期化する
 DiffutilsOptions::DiffutilsOptions()
 : m_outputStyle(DIFF_OUTPUT_NORMAL)
 , m_diffAlgorithm(DIFF_ALGORITHM_DEFAULT)
@@ -79,6 +83,7 @@ DiffutilsOptions::DiffutilsOptions()
  * @brief Constructor cloning CompareOptions.
  * @param [in] options CompareOptions instance to clone.
  */
+// 機能: 汎用の比較オプションから diffutils 用オプションを作る
 DiffutilsOptions::DiffutilsOptions(const CompareOptions& options)
 : CompareOptions(options)
 , m_outputStyle(DIFF_OUTPUT_NORMAL)
@@ -94,6 +99,7 @@ DiffutilsOptions::DiffutilsOptions(const CompareOptions& options)
  * @brief Sets options from DIFFOPTIONS structure.
  * @param [in] options Diffutils options.
  */
+// 機能: DIFFOPTIONS から diffutils 用オプションを設定する
 void DiffutilsOptions::SetFromDiffOptions(const DIFFOPTIONS & options)
 {
 	CompareOptions::SetFromDiffOptions(options);
@@ -129,6 +135,7 @@ void DiffutilsOptions::SetFromDiffOptions(const DIFFOPTIONS & options)
  * values and meanings, with fancy combinations? So not easy to setup. This
  * function maps our easier to handle compare options to diffutils globals.
  */
+// 機能: オプションを diffutils のグローバル変数に反映する
 void DiffutilsOptions::SetToDiffUtils()
 {
 	switch (m_outputStyle)
@@ -182,6 +189,7 @@ void DiffutilsOptions::SetToDiffUtils()
  * @brief Gets options to DIFFOPTIONS structure.
  * @param [out] options Diffutils options.
  */
+// 機能: diffutils 用オプションを DIFFOPTIONS 形式で返す
 void DiffutilsOptions::GetAsDiffOptions(DIFFOPTIONS &options) const
 {
 	options.bCompletelyBlankOutIgnoredChanges = m_bCompletelyBlankOutIgnoredDiffereneces;
@@ -211,6 +219,7 @@ void DiffutilsOptions::GetAsDiffOptions(DIFFOPTIONS &options) const
 	}
 }
 
+// 機能: 汎用の比較オプションから簡易比較用オプションを作る
 QuickCompareOptions::QuickCompareOptions(const CompareOptions& options)
 : CompareOptions(options)
 , m_bStopAfterFirstDiff(false)

@@ -11,6 +11,7 @@
 #include <vector>
 #include <memory>
 
+// 機能: PARGB の画素からビットマップを作る
 static HBITMAP CreateHBITMAPFromPARGB(const BYTE* pPixels, int width, int height, int stride)
 {
 	BITMAPINFO bmi = {};
@@ -39,6 +40,7 @@ static HBITMAP CreateHBITMAPFromPARGB(const BYTE* pPixels, int width, int height
 	return hBitmap;
 }
 
+// 機能: PNG リソースを読み込んでイメージリストに追加する
 bool LoadPngResourceToImageList(HINSTANCE hInstance, int nIDResource, int nIconCount, int nNewWidth, int nNewHeight, CImageList& imageList, CImageList* pGrayscaleImageList)
 {
 	if (nIconCount <= 0 || nNewWidth <= 0 || nNewHeight <= 0)

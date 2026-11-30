@@ -509,6 +509,7 @@ static const tchar_t * s_apszCssExKeywordList[] =
     nullptr
   };
 
+// 機能: キーワード一覧に含まれるかを二分探索で判定する
 static bool
 IsXKeyword (const tchar_t *apszKeywords[], const tchar_t *pszChars, int nLength)
 {
@@ -521,18 +522,21 @@ IsXKeyword (const tchar_t *apszKeywords[], const tchar_t *pszChars, int nLength)
   return false;
 }
 
+// 機能: CSS のキーワードかを判定する
 static bool
 IsCssKeyword(const tchar_t *pszChars, int nLength)
 {
   return IsXKeyword (s_apszCssKeywordList, pszChars, nLength);
 }
 
+// 機能: CSS の拡張キーワードかを判定する
 static bool
 IsCssExKeyword(const tchar_t *pszChars, int nLength)
 {
   return IsXKeyword (s_apszCssExKeywordList, pszChars, nLength);
 }
 
+// 機能: CSS の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineCss (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

@@ -18,6 +18,7 @@ using std::vector;
 /**
  * @brief Standard constructor.
  */
+// 機能: ファイル操作の一覧を初期化する
 FileActionScript::FileActionScript()
 : m_bUseRecycleBin(true)
 , m_bHasCopyOperations(false)
@@ -42,6 +43,7 @@ FileActionScript::~FileActionScript() = default;
  * @brief Remove last action item from the list.
  * @return Item removed from the list.
  */
+// 機能: 最後の操作を一覧から外す
 FileActionItem FileActionScript::RemoveTailActionItem()
 {
 	FileActionItem item = m_actions.back();
@@ -52,6 +54,7 @@ FileActionItem FileActionScript::RemoveTailActionItem()
 /**
  * @brief Removes duplicate entries from a vector of FileActionItem objects.
  */
+// 機能: 重複した操作を取り除く
 void FileActionScript::RemoveDuplicates()
 {
 	auto compare = [](const FileActionItem& a, const FileActionItem& b) {
@@ -82,6 +85,7 @@ void FileActionScript::RemoveDuplicates()
  * type of action.
  * @return One of CreateScriptReturn values.
  */
+// 機能: 操作一覧からシェルのファイル操作を組み立てる
 int FileActionScript::CreateOperationsScripts()
 {
 	UINT operation = 0;
@@ -193,6 +197,7 @@ int FileActionScript::CreateOperationsScripts()
  * @param [out] userCancelled Did user cancel the operation?
  * @return true if the operation succeeded and finished.
  */
+// 機能: 1 組のファイル操作を実行する
 bool FileActionScript::RunOp(ShellFileOperations *oplist, bool & userCancelled)
 {
 	bool fileOpSucceed = false;
@@ -212,6 +217,7 @@ bool FileActionScript::RunOp(ShellFileOperations *oplist, bool & userCancelled)
  * @brief Execute fileoperations.
  * @return `true` if all actions were done successfully, `false` otherwise.
  */
+// 機能: 全てのファイル操作を実行する
 bool FileActionScript::Run()
 {
 	// Now process files/directories that got added to list

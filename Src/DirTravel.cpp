@@ -29,6 +29,7 @@ namespace DirTravel
 /**
  * @brief Load arrays with all directories & files in specified dir
  */
+// 機能: フォルダ内のファイルとサブフォルダを読み込んで並べる
 void LoadAndSortFiles(const String& sDir, DirItemArray* dirs, DirItemArray* files, bool casesensitive)
 {
 	LoadFiles(sDir, dirs, files);
@@ -49,6 +50,7 @@ void LoadAndSortFiles(const String& sDir, DirItemArray* dirs, DirItemArray* file
  * @param [in, out] files Array where file names are stored.
  * @param [in] pattern Pattern for files to load, default is "*.*".
  */
+// 機能: フォルダ内のファイルとサブフォルダを列挙する
 void LoadFiles(const String& sDir, DirItemArray* dirs, DirItemArray* files, const String& pattern)
 {
 	boost::flyweight<String> dir(sDir);
@@ -95,17 +97,20 @@ void LoadFiles(const String& sDir, DirItemArray* dirs, DirItemArray* files, cons
 }
 }
 
+// 機能: ロケールに従って文字列を比較する
 static inline int collate(const String &str1, const String &str2)
 {
 	return tc::tcscoll(str1.c_str(), str2.c_str());
 }
 
+// 機能: ロケールに従って大小文字を区別せずに比較する
 static inline int collate_ignore_case(const String &str1, const String &str2)
 {
 	return tc::tcsicoll(str1.c_str(), str2.c_str());
 }
 
 
+// 機能: 比較関数で DirItem の名前を比較する関数オブジェクト
 template<int (*compfunc)(const tchar_t *, const tchar_t *)>
 struct StringComparer
 {
@@ -118,6 +123,7 @@ struct StringComparer
 /**
  * @brief sort specified array
  */
+// 機能: 項目を名前で並べる
 static void Sort(DirItemArray * dirs, bool casesensitive)
 {
 	if (casesensitive)
@@ -130,6 +136,7 @@ static void Sort(DirItemArray * dirs, bool casesensitive)
  * @brief  Compare (NLS aware) two strings, either case-sensitive or
  * case-insensitive as caller specifies
  */
+// 機能: 大小文字の区別を指定して文字列を比較する
 int collstr(const String & s1, const String & s2, bool casesensitive)
 {
 	if (casesensitive)

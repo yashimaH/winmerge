@@ -14,6 +14,7 @@
 // CEncodingErrorBar dialog
 
 
+// 機能: 文字コードエラーバーを初期化する
 CEncodingErrorBar::CEncodingErrorBar()
 {
 	//{{AFX_DATA_INIT(CEncodingErrorBar)
@@ -22,6 +23,7 @@ CEncodingErrorBar::CEncodingErrorBar()
 }
 
 
+// 機能: ダイアログ項目とデータを交換する
 void CEncodingErrorBar::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogBar::DoDataExchange(pDX);
@@ -40,6 +42,7 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CEncodingErrorBar message handlers
 
+// 機能: エラーバーを作る
 BOOL CEncodingErrorBar::Create(CWnd *pParentWnd) 
 {
 	if (! CTrDialogBar::Create(pParentWnd, CEncodingErrorBar::IDD, 
@@ -50,11 +53,13 @@ BOOL CEncodingErrorBar::Create(CWnd *pParentWnd)
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }
 
+// 機能: プラグインボタンの状態を更新する
 void CEncodingErrorBar::OnUpdateBnClickedPlugin(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetOptionsMgr()->GetBool(OPT_PLUGINS_ENABLED));
 }
 
+// 機能: エラーメッセージを設定する
 void CEncodingErrorBar::SetText(const String& sText)
 {
 	SetDlgItemText((unsigned)IDC_STATIC, sText);

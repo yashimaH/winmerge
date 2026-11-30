@@ -28,6 +28,7 @@ static const int WMCMPBUFF = 32 * KILO;
 /**
  * @brief Default constructor.
  */
+// 機能: バイト比較器を初期化する
 ByteCompare::ByteCompare()
 		: m_pOptions(nullptr)
 		, m_piAbortable(nullptr)
@@ -43,6 +44,7 @@ ByteCompare::~ByteCompare() = default;
  * @brief Set compare options from general compare options.
  * @param [in ]options General compare options.
  */
+// 機能: 比較オプションを設定する
 void ByteCompare::SetCompareOptions(const CompareOptions & options)
 {
 	m_pOptions.reset(new QuickCompareOptions(options));
@@ -52,6 +54,7 @@ void ByteCompare::SetCompareOptions(const CompareOptions & options)
  * @brief Set compare-type specific options.
  * @param [in] stopAfterFirstDiff Do we stop compare after first found diff.
  */
+// 機能: バイト比較固有のオプションを設定する
 void ByteCompare::SetAdditionalOptions(bool stopAfterFirstDiff)
 {
 	m_pOptions->m_bStopAfterFirstDiff = stopAfterFirstDiff;
@@ -61,6 +64,7 @@ void ByteCompare::SetAdditionalOptions(bool stopAfterFirstDiff)
  * @brief Set Abortable-interface.
  * @param [in] piAbortable Pointer to abortable interface.
  */
+// 機能: 中断確認用のインターフェースを設定する
 void ByteCompare::SetAbortable(const IAbortable * piAbortable)
 {
 	m_piAbortable = const_cast<IAbortable*>(piAbortable);
@@ -70,6 +74,7 @@ void ByteCompare::SetAbortable(const IAbortable * piAbortable)
  * @brief Compare two specified files, byte-by-byte
  * @return DIFFCODE
  */
+// 機能: 2 ファイルをバイト単位で比較する (空白 / 改行無視に対応)
 int ByteCompare::CompareFiles(DiffFileData* diffData)
 {
 	diffData->m_textStats[0].clear();

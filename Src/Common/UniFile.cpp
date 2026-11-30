@@ -51,6 +51,7 @@ static void Append(String &strBuffer, const tchar_t *pchTail, size_t cchTail,
 /**
  * @brief The constructor.
  */
+// 機能: ファイルエラー情報を初期化する
 UniFile::UniError::UniError()
 {
 	ClearError();
@@ -61,12 +62,14 @@ UniFile::UniError::UniError()
 /////////////
 
 /** @brief Create disconnected UniLocalFile, but with name */
+// 機能: ファイル名だけを持つ未接続のファイルオブジェクトを作る
 UniLocalFile::UniLocalFile()
 {
 	Clear();
 }
 
 /** @brief Reset all variables to empty */
+// 機能: 状態を初期化する
 void UniLocalFile::Clear()
 {
 	m_statusFetched = 0;
@@ -92,6 +95,7 @@ void UniLocalFile::Clear()
  * also when failing. That is needed so caller doesn't need to waste
  * time checking if file already exists (and ignores return value).
  */
+// 機能: ファイルのサイズと完全パスを取得する
 bool UniLocalFile::DoGetFileStatus()
 {
 	m_statusFetched = -1;
@@ -134,6 +138,7 @@ bool UniLocalFile::DoGetFileStatus()
  * without BOM bytes.
  * @return true if file is an unicode file, false otherwise.
  */
+// 機能: Unicode ファイル (BOM あり) かを判定する
 bool UniLocalFile::IsUnicode()
 {
 	if (!m_bUnicodingChecked)
@@ -142,6 +147,7 @@ bool UniLocalFile::IsUnicode()
 }
 
 /** @brief Record a custom error */
+// 機能: 独自のエラーを記録する
 void UniLocalFile::LastErrorCustom(const String& desc)
 {
 	m_lastError.ClearError();
@@ -153,6 +159,7 @@ void UniLocalFile::LastErrorCustom(const String& desc)
 // UniMemFile
 /////////////
 
+// 機能: メモリマップ読み込み用ファイルを初期化する
 UniMemFile::UniMemFile()
 		: m_hMapping(nullptr)
 		, m_base(nullptr)
@@ -161,6 +168,7 @@ UniMemFile::UniMemFile()
 {
 }
 
+// 機能: メモリマップを解除してファイルを閉じる
 void UniMemFile::Close()
 {
 	Clear();
@@ -175,6 +183,7 @@ void UniMemFile::Close()
 }
 
 /** @brief Get file status into member variables */
+// 機能: ファイルの状態を取得する
 bool UniMemFile::GetFileStatus()
 {
 	if (!IsOpen()) return false;
@@ -182,18 +191,21 @@ bool UniMemFile::GetFileStatus()
 }
 
 /** @brief Open file for generic read-only access */
+// 機能: 読み取り専用で開く
 bool UniMemFile::OpenReadOnly(const String& filename)
 {
 	return Open(filename, AM_READ);
 }
 
 /** @brief Open file for generic read-write access */
+// 機能: 読み書き用で開く
 bool UniMemFile::Open(const String& filename)
 {
 	return Open(filename, AM_WRITE);
 }
 
 /** @brief Open file with specified arguments */
+// 機能: 指定のアクセス方法で開く
 bool UniMemFile::Open(const String& filename, AccessMode mode)
 {
 	// We use an internal workhorse to make it easy to close on any error
@@ -206,6 +218,7 @@ bool UniMemFile::Open(const String& filename, AccessMode mode)
 }
 
 /** @brief Internal implementation of Open */
+// 機能: ファイルを開いてメモリにマップする
 bool UniMemFile::DoOpen(const String& filename, AccessMode mode)
 {
 	Close();
@@ -270,6 +283,7 @@ bool UniMemFile::DoOpen(const String& filename, AccessMode mode)
 	return true;
 }
 
+// 機能: ファイルの状態を取得する
 bool UniMemFile::DoGetFileStatus()
 {
 	m_lastError.ClearError();
@@ -294,6 +308,7 @@ bool UniMemFile::DoGetFileStatus()
  *
  * @note This code only checks for UCS-2LE, UCS-2BE, and UTF-8 BOMs (no UCS-4).
  */
+// 機能: ファイル先頭の BOM を調べて Unicode 種別を判定する
 bool UniMemFile::ReadBom()
 {
 	if (!IsOpen())
@@ -339,12 +354,14 @@ bool UniMemFile::ReadBom()
  * @param [out] lossy `true` if there were lossy encoding.
  * @return `true` if there is more lines to read, `false` when last line is read.
  */
+// 機能: 改行を含めずに 1 行読み込む
 bool UniMemFile::ReadString(String & line, bool * lossy)
 {
 	String eol;
 	return ReadString(line, eol, lossy);
 }
 
+// 機能: 残りの全テキストを読み込む
 bool UniMemFile::ReadStringAll(String& text)
 {
 	text.clear();
@@ -374,6 +391,7 @@ bool UniMemFile::ReadStringAll(String& text)
  * @param [in] cchBufferMin Minimum size for the buffer.
  * @return New length of the string.
  */
+// 機能: 文字列に文字を追加する (領域を倍々に拡張)
 static void Append(String &strBuffer, const tchar_t *pchTail,
 		size_t cchTail, size_t cchBufferMin)
 {
@@ -395,6 +413,7 @@ static void Append(String &strBuffer, const tchar_t *pchTail,
 /**
  * @brief Record occurrence of binary zero to stats
  */
+// 機能: バイナリの 0 の出現を統計に記録する
 static void RecordZero(UniFile::txtstats & txstats, size_t offset)
 {
 	++txstats.nzeros;
@@ -407,6 +426,7 @@ static void RecordZero(UniFile::txtstats & txstats, size_t offset)
  * @param [out] lossy `true` if there were lossy encoding.
  * @return true if there is more lines to read, false when last line is read.
  */
+// 機能: 1 行と改行文字列を読み込み、改行コードの統計を取る
 bool UniMemFile::ReadString(String & line, String & eol, bool * lossy)
 {
 	line.clear();
@@ -667,6 +687,7 @@ bool UniMemFile::ReadString(String & line, String & eol, bool * lossy)
 /**
  * @brief Write one line (doing any needed conversions)
  */
+// 機能: 1 行を書き込む (未対応)
 bool UniMemFile::WriteString(const String & line)
 {
 	assert(false); // unimplemented -- currently cannot write to a UniMemFile!
@@ -677,6 +698,7 @@ bool UniMemFile::WriteString(const String & line)
 // UniStdioFile
 /////////////
 
+// 機能: 標準入出力ベースのファイルを初期化する
 UniStdioFile::UniStdioFile()
 		: m_fp(nullptr)
 		, m_data(0)
@@ -684,11 +706,13 @@ UniStdioFile::UniStdioFile()
 {
 }
 
+// 機能: ファイルを閉じて破棄する
 UniStdioFile::~UniStdioFile()
 {
 	Close();
 }
 
+// 機能: ファイルを閉じる
 void UniStdioFile::Close()
 {
 	if (IsOpen())
@@ -709,6 +733,7 @@ void UniStdioFile::Close()
 }
 
 /** @brief Get file status into member variables */
+// 機能: ファイルの状態を取得する
 bool UniStdioFile::GetFileStatus()
 {
 	if (IsOpen()) return false; // unfortunately we'll hit our lock
@@ -716,14 +741,17 @@ bool UniStdioFile::GetFileStatus()
 	return DoGetFileStatus();
 }
 
+// 機能: 読み取り専用で開く
 bool UniStdioFile::OpenReadOnly(const String& filename)
 {
 	return Open(filename, _T("rb"));
 }
+// 機能: 書き込み用に作成して開く
 bool UniStdioFile::OpenCreate(const String& filename)
 {
 	return Open(filename, _T("w+b"));
 }
+// 機能: UTF-8 で書き込むために作成して開く
 bool UniStdioFile::OpenCreateUtf8(const String& filename)
 {
 	if (!OpenCreate(filename))
@@ -732,6 +760,7 @@ bool UniStdioFile::OpenCreateUtf8(const String& filename)
 	return true;
 
 }
+// 機能: 指定のモードで開く
 bool UniStdioFile::Open(const String& filename, const String& mode)
 {
 	if (!DoOpen(filename, mode))
@@ -742,6 +771,7 @@ bool UniStdioFile::Open(const String& filename, const String& mode)
 	return true;
 }
 
+// 機能: ファイルを開く
 bool UniStdioFile::DoOpen(const String& filename, const String& mode)
 {
 	Close();
@@ -772,6 +802,7 @@ bool UniStdioFile::DoOpen(const String& filename, const String& mode)
 	return true;
 }
 
+// 機能: 入出力バッファを設定する
 bool UniStdioFile::SetVBuf(int mode, size_t size)
 {
 	if (!IsOpen())
@@ -780,6 +811,7 @@ bool UniStdioFile::SetVBuf(int mode, size_t size)
 }
 
 /** @brief Record a custom error */
+// 機能: 独自のエラーを記録する
 void UniStdioFile::LastErrorCustom(const String& desc)
 {
 	m_lastError.ClearError();
@@ -792,6 +824,7 @@ void UniStdioFile::LastErrorCustom(const String& desc)
  *
  * @note This code only checks for UCS-2LE, UCS-2BE, and UTF-8 BOMs (no UCS-4).
  */
+// 機能: ファイル先頭の BOM を調べて Unicode 種別を判定する
 bool UniStdioFile::ReadBom()
 {
 	if (!IsOpen())
@@ -836,18 +869,21 @@ bool UniStdioFile::ReadBom()
 	return unicode;
 }
 
+// 機能: 1 行を読み込む (未対応)
 bool UniStdioFile::ReadString(String & line, bool * lossy)
 {
 	assert(false); // unimplemented -- currently cannot read from a UniStdioFile!
 	return false;
 }
 
+// 機能: 1 行と改行文字列を読み込む (未対応)
 bool UniStdioFile::ReadString(String & line, String & eol, bool * lossy)
 {
 	assert(false); // unimplemented -- currently cannot read from a UniStdioFile!
 	return false;
 }
 
+// 機能: 全テキストを読み込む
 bool UniStdioFile::ReadStringAll(String & line)
 {
 	assert(false); // unimplemented -- currently cannot read from a UniStdioFile!
@@ -855,6 +891,7 @@ bool UniStdioFile::ReadStringAll(String & line)
 }
 
 /** @brief Write BOM (byte order mark) if Unicode file */
+// 機能: Unicode ファイルなら BOM を書き込む
 int UniStdioFile::WriteBom()
 {
 	if (m_unicoding == ucr::UCS2LE && m_bom)
@@ -888,6 +925,7 @@ int UniStdioFile::WriteBom()
 /**
  * @brief Write one line (doing any needed conversions)
  */
+// 機能: 文字列を文字コード変換して書き込む
 bool UniStdioFile::WriteString(const String & line)
 {
 	// shortcut the easy cases
@@ -917,6 +955,7 @@ bool UniStdioFile::WriteString(const String & line)
 	return true;
 }
 
+// 機能: 現在の書き込み位置を返す
 int64_t UniStdioFile::GetPosition() const
 {
 	if (!IsOpen()) return 0;

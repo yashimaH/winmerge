@@ -5,6 +5,7 @@ extern "C" {
 #include "../Externals/xdiff/xinclude.h"
 }
 
+// 機能: WinMerge の比較オプションを xdiff のフラグに変換する
 unsigned long make_xdl_flags(const DiffutilsOptions& options)
 {
 	unsigned long xdl_flags = 0;
@@ -49,11 +50,13 @@ unsigned long make_xdl_flags(const DiffutilsOptions& options)
 	return xdl_flags;
 }
 
+// 機能: xdiff のハンク 1 件を GNU diff の change リストへ追加するコールバック
 static int hunk_func(long start_a, long count_a, long start_b, long count_b, void *cb_data)
 {
 	return 0;
 }
 
+// 機能: 2 つのメモリバッファを xdiff で比較し、GNU diff 互換の change スクリプトを返す
 struct change* diff_2_buffers_xdiff(const char* ptr1, size_t size1, const char* ptr2, size_t size2, unsigned xdl_flags)
 {
 	change *script = nullptr;
@@ -102,6 +105,7 @@ abort:
 	return nullptr;
 }
 
+// 機能: 2 ファイルを読み込み、xdiff で比較して GNU diff 互換の change スクリプトを返す
 struct change * diff_2_files_xdiff (struct file_data filevec[], int* bin_status, int bMoved_blocks_flag, int* bin_file, unsigned xdl_flags)
 {
 	change *script = nullptr;

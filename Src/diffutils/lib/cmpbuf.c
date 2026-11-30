@@ -20,6 +20,7 @@
 
 /* Least common multiple of two buffer sizes A and B.  */
 
+// 機能: 2 つのバッファサイズの最小公倍数を上限付きで求める
 size_t
 buffer_lcm (size_t a, size_t b)
 {

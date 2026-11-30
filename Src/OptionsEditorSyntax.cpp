@@ -14,6 +14,7 @@ const tchar_t Section[] = _T("FileTypes");
  * @param [in] pOptionsMgr Pointer to OptionsMgr
  * @param [out] pExtension Default value for extension settings
  */
+// 機能: 構文種別ごとの拡張子の既定値を返す
 void GetDefaults(COptionsMgr* pOptionsMgr, String* pExtension)
 {
 	if (pOptionsMgr == nullptr || pExtension == nullptr)
@@ -37,6 +38,7 @@ void GetDefaults(COptionsMgr* pOptionsMgr, String* pExtension)
  * Register the settings read from the registry in CrystalLineParser.
  * @param [in] pOptionsMgr Pointer to OptionsMgr
  */
+// 機能: 構文種別ごとの拡張子設定を登録する
 void Init(COptionsMgr *pOptionsMgr)
 {
 	if (pOptionsMgr == nullptr)
@@ -63,6 +65,7 @@ void Init(COptionsMgr *pOptionsMgr)
  * @param [in] pOptionsMgr Pointer to OptionsMgr
  * @param [out] pExtension Loaded extension settings
  */
+// 機能: 拡張子設定を設定から読み込む
 void Load(COptionsMgr *pOptionsMgr, String* pExtension)
 {
 	if (pOptionsMgr == nullptr || pExtension == nullptr)
@@ -85,6 +88,7 @@ void Load(COptionsMgr *pOptionsMgr, String* pExtension)
  * @param [in] pOptionsMgr Pointer to OptionsMgr
  * @param [in] pExtension Extension settings
  */
+// 機能: 拡張子設定を設定に保存し、構文解析器に反映する
 void Save(COptionsMgr* pOptionsMgr, const String* const pExtension)
 {
 	if (pOptionsMgr == nullptr || pExtension == nullptr)

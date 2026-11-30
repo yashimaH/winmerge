@@ -31,6 +31,7 @@
 #include <Poco/Glob.h>
 
 
+// 機能: 評価結果を真偽値として解釈する
 static std::optional<bool> evalAsBool(const ValueType& val)
 {
 	auto boolVal = std::get_if<bool>(&val);
@@ -48,6 +49,7 @@ static std::optional<bool> evalAsBool(const ValueType& val)
 	return std::nullopt;
 }
 
+// 機能: 値を文字列として取り出す
 static std::optional<std::string> getAsString(const ValueType& val)
 {
 	if (auto str = std::get_if<std::string>(&val))
@@ -57,6 +59,7 @@ static std::optional<std::string> getAsString(const ValueType& val)
 	return ToStringValue(val);
 }
 
+// 機能: 文字列を正規表現でエスケープする
 static std::string escapeRegex(const std::string& str)
 {
 	std::string result;
@@ -75,12 +78,14 @@ static std::string escapeRegex(const std::string& str)
 }
 
 // Helper to create a regex with proper flags
+// 機能: 大小文字の扱いから正規表現のフラグを返す
 static inline int getRegexFlags(bool caseSensitive)
 {
 	return Poco::RegularExpression::RE_UTF8 | (!caseSensitive ? Poco::RegularExpression::RE_CASELESS : 0);
 }
 
 // Helper to create a regex object safely
+// 機能: 正規表現オブジェクトを作る
 static std::shared_ptr<Poco::RegularExpression> createRegex(const std::string& pattern, bool caseSensitive)
 {
 	try
@@ -94,6 +99,7 @@ static std::shared_ptr<Poco::RegularExpression> createRegex(const std::string& p
 }
 
 // Helper to perform regex match operations
+// 機能: 文字列が正規表現に一致するかを判定する
 static bool regexMatch(const std::string& str, const std::string& pattern, bool caseSensitive, bool fullMatch = false)
 {
 	try
@@ -111,6 +117,7 @@ static bool regexMatch(const std::string& str, const std::string& pattern, bool 
 }
 
 // Helper to perform regex match with precompiled regex
+// 機能: 文字列が正規表現に一致するかを判定する
 static bool regexMatch(const std::string& str, const Poco::RegularExpression& regex, bool fullMatch = false)
 {
 	try
@@ -127,6 +134,7 @@ static bool regexMatch(const std::string& str, const Poco::RegularExpression& re
 }
 
 // Helper to perform regex substitution
+// 機能: 正規表現で文字列を置換する
 static bool regexSubst(std::string& str, const std::string& pattern, const std::string& replacement, bool caseSensitive)
 {
 	try
@@ -142,6 +150,7 @@ static bool regexSubst(std::string& str, const std::string& pattern, const std::
 }
 
 // Helper to perform regex substitution with precompiled regex
+// 機能: 正規表現で文字列を置換する
 static bool regexSubst(std::string& str, const Poco::RegularExpression& regex, const std::string& replacement)
 {
 	try
@@ -156,6 +165,7 @@ static bool regexSubst(std::string& str, const Poco::RegularExpression& regex, c
 }
 
 // Helper template to replace FunctionNode with a literal result
+// 機能: 定数に評価できる関数呼び出しをリテラルに置き換える
 template<typename T>
 static ExprNode* ReplaceFunctionWithLiteral(FunctionNode* func, T&& value)
 {
@@ -181,6 +191,7 @@ static ExprNode* ReplaceFunctionWithLiteral(FunctionNode* func, T&& value)
 }
 
 // Helper to check if all arguments are constant literals
+// 機能: 配列の要素が全て定数かを判定する
 static bool IsArrayConst(const std::vector<ExprNode*>* args)
 {
 	if (!args) return false;
@@ -199,6 +210,7 @@ static bool IsArrayConst(const std::vector<ExprNode*>* args)
 }
 
 // Helper to convert ExprNode to ValueType2
+// 機能: 式ノードを値に変換する
 static ValueType2 ExprNodeToValueType2(ExprNode* arg)
 {
 	if (auto intLit = dynamic_cast<IntLiteral*>(arg))
@@ -215,6 +227,7 @@ static ValueType2 ExprNodeToValueType2(ExprNode* arg)
 }
 
 // Helper to create literal from array element
+// 機能: 配列要素からリテラルノードを作る
 static ExprNode* CreateLiteralFromArrayElement(FunctionNode* func, const ValueType& val)
 {
 	if (auto strVal = std::get_if<std::string>(&val))
@@ -231,6 +244,7 @@ static ExprNode* CreateLiteralFromArrayElement(FunctionNode* func, const ValueTy
 }
 
 // Helper to optimize regex pattern argument
+// 機能: 正規表現の引数を事前にコンパイルして最適化する
 static bool OptimizeRegexArg(std::vector<ExprNode*>* args, size_t index, bool caseSensitive, bool useEscapedPattern = false)
 {
 	if (!args || args->size() <= index || !dynamic_cast<StringLiteral*>((*args)[index]))
@@ -251,6 +265,7 @@ static bool OptimizeRegexArg(std::vector<ExprNode*>* args, size_t index, bool ca
 	}
 }
 
+// 機能: OR 式を最適化する
 ExprNode* OrNode::Optimize()
 {
 	if (!left || !right)
@@ -268,6 +283,7 @@ ExprNode* OrNode::Optimize()
 	return this;
 }
 
+// 機能: OR 式を評価する
 ValueType OrNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	auto lval = left->Evaluate(ectxt);
@@ -282,6 +298,7 @@ ValueType OrNode::Evaluate(const FilterEvalContext& ectxt) const
 	return std::monostate{};
 }
 
+// 機能: AND 式を最適化する
 ExprNode* AndNode::Optimize()
 {
 	if (!left || !right)
@@ -299,6 +316,7 @@ ExprNode* AndNode::Optimize()
 	return this;
 }
 
+// 機能: AND 式を評価する
 ValueType AndNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	auto lval = left->Evaluate(ectxt);
@@ -313,6 +331,7 @@ ValueType AndNode::Evaluate(const FilterEvalContext& ectxt) const
 	return true;
 }
 
+// 機能: NOT 式を最適化する
 ExprNode* NotNode::Optimize()
 {
 	if (!right)
@@ -328,6 +347,7 @@ ExprNode* NotNode::Optimize()
 	return this;
 }
 
+// 機能: NOT 式を評価する
 ValueType NotNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	auto val = right->Evaluate(ectxt);
@@ -336,6 +356,7 @@ ValueType NotNode::Evaluate(const FilterEvalContext& ectxt) const
 	return !*boolVal;
 }
 
+// 機能: 定数ノードの整数値を返す
 static std::optional<int64_t> getConstIntValue(const ExprNode* node)
 {
 	if (auto intNode = dynamic_cast<const IntLiteral*>(node))
@@ -361,6 +382,7 @@ static std::optional<int64_t> getConstIntValue(const ExprNode* node)
  * @param right The right-hand side expression node.
  * @return A new ExprNode representing the folded constant, or nullptr if folding is not possible.
  */
+// 機能: 定数どうしの演算を事前に計算する
 static ExprNode* TryFoldConstants(ExprNode* left, int op, ExprNode* right, bool caseSensitive)
 {
 	// If both nodes are constants, attempt to fold them.
@@ -556,6 +578,7 @@ static ExprNode* TryFoldConstants(ExprNode* left, int op, ExprNode* right, bool 
 	return nullptr;
 }
 
+// 機能: 二項演算式を最適化する
 ExprNode* BinaryOpNode::Optimize()
 {
 	if (!left || !right)
@@ -578,6 +601,7 @@ ExprNode* BinaryOpNode::Optimize()
 	return this;
 }
 
+// 機能: 二項演算 (比較、算術、文字列一致など) を計算する
 static auto compute(int op, const ValueType& lval, const ValueType& rval, bool caseSensitive) -> ValueType
 {
 	auto lvalArray = std::get_if<std::shared_ptr<std::vector<ValueType2>>>(&lval);
@@ -844,6 +868,7 @@ static auto compute(int op, const ValueType& lval, const ValueType& rval, bool c
 	}
 }
 
+// 機能: 二項演算式を評価する
 ValueType BinaryOpNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	auto lval = left->Evaluate(ectxt);
@@ -851,6 +876,7 @@ ValueType BinaryOpNode::Evaluate(const FilterEvalContext& ectxt) const
 	return compute(op, lval, rval, ctxt->caseSensitive);
 }
 
+// 機能: 符号反転式を最適化する
 ExprNode* NegateNode::Optimize()
 {
 	if (!right)
@@ -872,6 +898,7 @@ ExprNode* NegateNode::Optimize()
 	return this;
 }
 
+// 機能: 符号反転式を評価する
 ValueType NegateNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	auto rval = right->Evaluate(ectxt);
@@ -882,21 +909,25 @@ ValueType NegateNode::Evaluate(const FilterEvalContext& ectxt) const
 	return std::monostate{};
 }
 
+// 機能: フィルタ式のフィールド FileExists の値を比較項目または行から取り出す
 static auto FileExistsField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	return ectxt.di->diffcode.exists(index);
 }
 
+// 機能: フィルタ式のフィールド FileMissing の値を比較項目または行から取り出す
 static auto FileMissingField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	return !ectxt.di->diffcode.exists(index);
 }
 
+// 機能: フィルタ式のフィールド IsFolder の値を比較項目または行から取り出す
 static auto IsFolderField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	return ectxt.di->diffcode.isDirectory();
 }
 
+// 機能: フィルタ式のフィールド FolderStat の値を比較項目または行から取り出す
 template<typename Func>
 static auto FolderStatField(int index, const FilterEvalContext& ectxt, Func func, bool recursive) -> ValueType
 {
@@ -909,35 +940,42 @@ static auto FolderStatField(int index, const FilterEvalContext& ectxt, Func func
 	return func(stats);
 }
 
+// 機能: フィルタ式のフィールド Files の値を比較項目または行から取り出す
 static auto FilesField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	return FolderStatField(index, ectxt, [](const FolderStats::FolderStatsResult& s) { return static_cast<int64_t>(s.fileCount); }, false);
 }
 
+// 機能: フィルタ式のフィールド RecursiveFiles の値を比較項目または行から取り出す
 static auto RecursiveFilesField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	return FolderStatField(index, ectxt, [](const FolderStats::FolderStatsResult& s) { return static_cast<int64_t>(s.fileCount); }, true);
 }
 
+// 機能: フィルタ式のフィールド Items の値を比較項目または行から取り出す
 static auto ItemsField(int index, const FilterEvalContext& ectxt) -> ValueType {
 	return FolderStatField(index, ectxt, [](const FolderStats::FolderStatsResult& s) { return static_cast<int64_t>(s.itemCount); }, false);
 }
 
+// 機能: フィルタ式のフィールド RecursiveItems の値を比較項目または行から取り出す
 static auto RecursiveItemsField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	return FolderStatField(index, ectxt, [](const FolderStats::FolderStatsResult& s) { return static_cast<int64_t>(s.itemCount); }, true);
 }
 
+// 機能: フィルタ式のフィールド TotalSize の値を比較項目または行から取り出す
 static auto TotalSizeField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	return FolderStatField(index, ectxt, [](const FolderStats::FolderStatsResult& s) { return s.totalSize; }, false);
 }
 
+// 機能: フィルタ式のフィールド RecursiveTotalSize の値を比較項目または行から取り出す
 static auto RecursiveTotalSizeField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	return FolderStatField(index, ectxt, [](const FolderStats::FolderStatsResult& s) { return s.totalSize; }, true);
 }
 
+// 機能: フィルタ式のフィールド Name の値を比較項目または行から取り出す
 static auto NameField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -945,6 +983,7 @@ static auto NameField(int index, const FilterEvalContext& ectxt)-> ValueType
 	return ucr::toUTF8(ectxt.di->diffFileInfo[index].filename.get());
 }
 
+// 機能: フィルタ式のフィールド BaseName の値を比較項目または行から取り出す
 static auto BaseNameField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -952,6 +991,7 @@ static auto BaseNameField(int index, const FilterEvalContext& ectxt)-> ValueType
 	return ucr::toUTF8(paths::RemoveExtension(ectxt.di->diffFileInfo[index].filename.get()));
 }
 
+// 機能: フィルタ式のフィールド Extension の値を比較項目または行から取り出す
 static auto ExtensionField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -961,6 +1001,7 @@ static auto ExtensionField(int index, const FilterEvalContext& ectxt)-> ValueTyp
 }
 
 // Helper function to determine EOL style from FileTextStats
+// 機能: 改行コードの統計から改行形式を求める
 static unsigned GetEOLStyleFromStats(const FileTextStats& stats)
 {
 	// Check if file has more than one EOL type (mixed)
@@ -982,6 +1023,7 @@ static unsigned GetEOLStyleFromStats(const FileTextStats& stats)
 	return ILineDataProvider::EOL_NONE;
 }
 
+// 機能: フィルタ式のフィールド FileEOL の値を比較項目または行から取り出す
 static auto FileEOLField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -989,6 +1031,7 @@ static auto FileEOLField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return static_cast<int64_t>(GetEOLStyleFromStats(ectxt.di->diffFileInfo[index].m_textStats));
 }
 
+// 機能: 改行形式の表示文字列を返す
 static std::string EOLStr(unsigned eolFlags)
 {
 	switch (eolFlags)
@@ -1001,6 +1044,7 @@ static std::string EOLStr(unsigned eolFlags)
 	}
 }
 
+// 機能: フィルタ式のフィールド FileEOLStr の値を比較項目または行から取り出す
 static auto FileEOLStrField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1009,6 +1053,7 @@ static auto FileEOLStrField(int index, const FilterEvalContext& ectxt) -> ValueT
 }
 
 // Helper function to parse date/time strings with multiple format support
+// 機能: 日時の文字列を解析する
 static std::optional<Poco::Timestamp> ParseDateTime(const std::string& str)
 {
 	static const std::vector<std::string> formats = {
@@ -1046,11 +1091,13 @@ static std::optional<Poco::Timestamp> ParseDateTime(const std::string& str)
 	return std::nullopt;
 }
 
+// 機能: フィルタ式のフィールド Folder の値を比較項目または行から取り出す
 static auto FolderField(int index, const FilterEvalContext& ectxt)-> ValueType
 {
 	return ucr::toUTF8(ectxt.di->diffFileInfo[index].path.get());
 }
 
+// 機能: フィルタ式のフィールド Size の値を比較項目または行から取り出す
 static auto SizeField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1058,6 +1105,7 @@ static auto SizeField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return static_cast<int64_t>(ectxt.di->diffFileInfo[index].size);
 }
 
+// 機能: フィルタ式のフィールド Date の値を比較項目または行から取り出す
 static auto DateField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1065,6 +1113,7 @@ static auto DateField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return ectxt.di->diffFileInfo[index].mtime;
 }
 
+// 機能: フィルタ式のフィールド DateStr の値を比較項目または行から取り出す
 static auto DateStrField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1073,6 +1122,7 @@ static auto DateStrField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return Poco::DateTimeFormatter::format(ldt, "%Y-%m-%d");
 }
 
+// 機能: フィルタ式のフィールド CreationTime の値を比較項目または行から取り出す
 static auto CreationTimeField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1080,6 +1130,7 @@ static auto CreationTimeField(int index, const FilterEvalContext& ectxt) -> Valu
 	return ectxt.di->diffFileInfo[index].ctime;
 }
 
+// 機能: フィルタ式のフィールド FileVersion の値を比較項目または行から取り出す
 static auto FileVersionField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1089,6 +1140,7 @@ static auto FileVersionField(int index, const FilterEvalContext& ectxt) -> Value
 	return static_cast<int64_t>(ectxt.di->diffFileInfo[index].version.GetFileVersionQWORD());
 }
 
+// 機能: フィルタ式のフィールド Attributes の値を比較項目または行から取り出す
 static auto AttributesField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1096,6 +1148,7 @@ static auto AttributesField(int index, const FilterEvalContext& ectxt) -> ValueT
 	return static_cast<int64_t>(ectxt.di->diffFileInfo[index].flags.attributes);
 }
 
+// 機能: フィルタ式のフィールド AttrStr の値を比較項目または行から取り出す
 static auto AttrStrField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1103,6 +1156,7 @@ static auto AttrStrField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return ucr::toUTF8(ectxt.di->diffFileInfo[index].flags.ToString());
 }
 
+// 機能: フィルタ式のフィールド Codepage の値を比較項目または行から取り出す
 static auto CodepageField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1110,41 +1164,49 @@ static auto CodepageField(int index, const FilterEvalContext& ectxt) -> ValueTyp
 	return static_cast<int64_t>(ectxt.di->diffFileInfo[index].encoding.m_codepage);
 }
 
+// 機能: フィルタ式のフィールド DiffCode の値を比較項目または行から取り出す
 static auto DiffCodeField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return static_cast<int64_t>(ectxt.di->diffcode.diffcode);
 }
 
+// 機能: フィルタ式のフィールド Differences の値を比較項目または行から取り出す
 static auto DifferencesField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return static_cast<int64_t>(ectxt.di->nsdiffs);
 }
 
+// 機能: フィルタ式のフィールド IgnoredDiffs の値を比較項目または行から取り出す
 static auto IgnoredDiffsField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return static_cast<int64_t>(ectxt.di->nidiffs);
 }
 
+// 機能: フィルタ式のフィールド FileIdentical の値を比較項目または行から取り出す
 static auto FileIdenticalField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return ectxt.di->diffcode.isResultSame();
 }
 
+// 機能: フィルタ式のフィールド FileDifferent の値を比較項目または行から取り出す
 static auto FileDifferentField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return ectxt.di->diffcode.isResultDiff();
 }
 
+// 機能: フィルタ式のフィールド Skipped の値を比較項目または行から取り出す
 static auto SkippedField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return ectxt.di->diffcode.isResultFiltered();
 }
 
+// 機能: フィルタ式のフィールド FileMoved の値を比較項目または行から取り出す
 static auto FileMovedField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	return ectxt.di->renameMoveGroupId != -1;
 }
 
+// 機能: フィルタ式のフィールド Encoding の値を比較項目または行から取り出す
 static auto EncodingField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1152,6 +1214,7 @@ static auto EncodingField(int index, const FilterEvalContext& ectxt) -> ValueTyp
 	return ucr::toUTF8(ectxt.di->diffFileInfo[index].encoding.GetName());
 }
 
+// 機能: フィルタ式のフィールド HasBOM の値を比較項目または行から取り出す
 static auto HasBOMField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1159,6 +1222,7 @@ static auto HasBOMField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return ectxt.di->diffFileInfo[index].encoding.m_bom;
 }
 
+// 機能: フィルタ式のフィールド Binary の値を比較項目または行から取り出す
 static auto BinaryField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1168,6 +1232,7 @@ static auto BinaryField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return (diffcode & binarySide) != 0;
 }
 
+// 機能: フィルタ式のフィールド FileDifferentLeftMiddle の値を比較項目または行から取り出す
 static auto FileDifferentLeftMiddleField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (ectxt.expr->ctxt->GetCompareDirs() < 3)
@@ -1175,6 +1240,7 @@ static auto FileDifferentLeftMiddleField(int index, const FilterEvalContext& ect
 	return (ectxt.di->diffcode.diffcode & DIFFCODE::DIFF1STONLY) != 0;
 }
 
+// 機能: フィルタ式のフィールド FileDifferentMiddleRight の値を比較項目または行から取り出す
 static auto FileDifferentMiddleRightField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (ectxt.expr->ctxt->GetCompareDirs() < 3)
@@ -1182,6 +1248,7 @@ static auto FileDifferentMiddleRightField(int index, const FilterEvalContext& ec
 	return (ectxt.di->diffcode.diffcode & DIFFCODE::DIFF2NDONLY) != 0;
 }
 
+// 機能: フィルタ式のフィールド FileDifferentLeftRight の値を比較項目または行から取り出す
 static auto FileDifferentLeftRightField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (ectxt.expr->ctxt->GetCompareDirs() >= 3)
@@ -1190,6 +1257,7 @@ static auto FileDifferentLeftRightField(int index, const FilterEvalContext& ectx
 		return ectxt.di->diffcode.existAll() && ectxt.di->diffcode.isResultDiff();
 }
 
+// 機能: フィルタ式のフィールド RelPath の値を比較項目または行から取り出す
 static auto RelPathField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1198,6 +1266,7 @@ static auto RelPathField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return ucr::toUTF8(relpath);
 }
 
+// 機能: フィルタ式のフィールド FullPath の値を比較項目または行から取り出す
 static auto FullPathField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1206,6 +1275,7 @@ static auto FullPathField(int index, const FilterEvalContext& ectxt) -> ValueTyp
 	return ucr::toUTF8(paths::ConcatPath(ectxt.expr->ctxt->GetPath(index), relpath));
 }
 
+// 機能: フィルタ式のフィールド Content の値を比較項目または行から取り出す
 static auto ContentField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.di->diffcode.exists(index))
@@ -1222,6 +1292,7 @@ static auto ContentField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return content;
 }
 
+// 機能: フィルタ式のフィールド Unpacker の値を比較項目または行から取り出す
 static auto UnpackerField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (ectxt.di->diffcode.isDirectory())
@@ -1233,6 +1304,7 @@ static auto UnpackerField(int, const FilterEvalContext& ectxt) -> ValueType
 	return pInfoUnpacker ? ucr::toUTF8(pInfoUnpacker->GetPluginPipeline()) : std::string("");
 }
 
+// 機能: フィルタ式のフィールド Prediffer の値を比較項目または行から取り出す
 static auto PredifferField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (ectxt.di->diffcode.isDirectory())
@@ -1244,6 +1316,7 @@ static auto PredifferField(int, const FilterEvalContext& ectxt) -> ValueType
 	return pInfoPrediffer ? ucr::toUTF8(pInfoPrediffer->GetPluginPipeline()) : std::string("");
 }
 
+// 機能: フィルタ式のフィールド Line の値を比較項目または行から取り出す
 static auto LineField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1254,6 +1327,7 @@ static auto LineField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return line;
 }
 
+// 機能: フィルタ式のフィールド LineLength の値を比較項目または行から取り出す
 static auto LineLengthField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1264,6 +1338,7 @@ static auto LineLengthField(int index, const FilterEvalContext& ectxt) -> ValueT
 	return static_cast<int64_t>(ucr::stringlen_of_utf8(line.data(), line.length()));
 }
 
+// 機能: フィルタ式のフィールド LineNumber の値を比較項目または行から取り出す
 static auto LineNumberField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1273,11 +1348,13 @@ static auto LineNumberField(int index, const FilterEvalContext& ectxt) -> ValueT
 	return static_cast<int64_t>(ectxt.provider->GetRealLineNumber(index, ectxt.lineIndex) + 1);
 }
 
+// 機能: フィルタ式のフィールド ViewLineNumber の値を比較項目または行から取り出す
 static auto ViewLineNumberField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	return static_cast<int64_t>(ectxt.lineIndex + 1);
 }
 
+// 機能: フィルタ式のフィールド LineEOL の値を比較項目または行から取り出す
 static auto LineEOLField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1287,6 +1364,7 @@ static auto LineEOLField(int index, const FilterEvalContext& ectxt) -> ValueType
 	return static_cast<int64_t>(ectxt.provider->GetLineEol(index, ectxt.lineIndex));
 }
 
+// 機能: フィルタ式のフィールド LineEOLStr の値を比較項目または行から取り出す
 static auto LineEOLStrField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1296,6 +1374,7 @@ static auto LineEOLStrField(int index, const FilterEvalContext& ectxt) -> ValueT
 	return EOLStr(ectxt.provider->GetLineEol(index, ectxt.lineIndex));
 }
 
+// 機能: フィルタ式のフィールド LineExists の値を比較項目または行から取り出す
 static auto LineExistsField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1303,6 +1382,7 @@ static auto LineExistsField(int index, const FilterEvalContext& ectxt) -> ValueT
 	return (ectxt.provider->GetLineFlags(index, ectxt.lineIndex) & ILineDataProvider::LF_GHOST) == 0;
 }
 
+// 機能: フィルタ式のフィールド LineMissing の値を比較項目または行から取り出す
 static auto LineMissingField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1310,6 +1390,7 @@ static auto LineMissingField(int index, const FilterEvalContext& ectxt) -> Value
 	return (ectxt.provider->GetLineFlags(index, ectxt.lineIndex) & ILineDataProvider::LF_GHOST) != 0;
 }
 
+// 機能: フィルタ式のフィールド LineMoved の値を比較項目または行から取り出す
 static auto LineMovedField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1317,6 +1398,7 @@ static auto LineMovedField(int index, const FilterEvalContext& ectxt) -> ValueTy
 	return (ectxt.provider->GetLineFlags(index, ectxt.lineIndex) & ILineDataProvider::LF_MOVED) != 0;
 }
 
+// 機能: フィルタ式のフィールド LineBookmarked の値を比較項目または行から取り出す
 static auto LineBookmarkedField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1324,6 +1406,7 @@ static auto LineBookmarkedField(int index, const FilterEvalContext& ectxt) -> Va
 	return (ectxt.provider->GetLineFlags(index, ectxt.lineIndex) & ILineDataProvider::LF_BOOKMARKS) != 0;
 }
 
+// 機能: フィルタ式のフィールド LineIdentical の値を比較項目または行から取り出す
 static auto LineIdenticalField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1331,6 +1414,7 @@ static auto LineIdenticalField(int, const FilterEvalContext& ectxt) -> ValueType
 	return (ectxt.provider->GetLineFlags(0, ectxt.lineIndex) & (ILineDataProvider::LF_DIFF | ILineDataProvider::LF_GHOST)) == 0;
 }
 
+// 機能: フィルタ式のフィールド LineDifferent の値を比較項目または行から取り出す
 static auto LineDifferentField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1346,6 +1430,7 @@ static auto LineDifferentField(int, const FilterEvalContext& ectxt) -> ValueType
 	return false;
 }
 
+// 機能: フィルタ式のフィールド LineDifferentLeftMiddle の値を比較項目または行から取り出す
 static auto LineDifferentLeftMiddleField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider || ectxt.expr->ctxt->GetCompareDirs() < 3)
@@ -1359,6 +1444,7 @@ static auto LineDifferentLeftMiddleField(int, const FilterEvalContext& ectxt) ->
 		((middleflags & (ILineDataProvider::LF_DIFF | ILineDataProvider::LF_GHOST)) != 0);
 }
 
+// 機能: フィルタ式のフィールド LineDifferentMiddleRight の値を比較項目または行から取り出す
 static auto LineDifferentMiddleRightField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider || ectxt.expr->ctxt->GetCompareDirs() < 3)
@@ -1372,6 +1458,7 @@ static auto LineDifferentMiddleRightField(int, const FilterEvalContext& ectxt) -
 		((rightflags & (ILineDataProvider::LF_DIFF | ILineDataProvider::LF_GHOST)) != 0);
 }
 
+// 機能: フィルタ式のフィールド LineDifferentLeftRight の値を比較項目または行から取り出す
 static auto LineDifferentLeftRightField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1392,6 +1479,7 @@ static auto LineDifferentLeftRightField(int, const FilterEvalContext& ectxt) -> 
 		(rightflags & (ILineDataProvider::LF_DIFF | ILineDataProvider::LF_GHOST)) != 0 && ((rightflags & ILineDataProvider::LF_TRIVIAL) == 0);
 }
 
+// 機能: フィルタ式のフィールド LineTrivial の値を比較項目または行から取り出す
 static auto LineTrivialField(int, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1405,6 +1493,7 @@ static auto LineTrivialField(int, const FilterEvalContext& ectxt) -> ValueType
 	return false;
 }
 
+// 機能: 列名から列番号を返す
 static int GetColumnIndexByName(int index, const std::string& columnName, const FilterEvalContext& ectxt)
 {
 	if (!ectxt.provider || ectxt.provider->GetLineCount() == 0)
@@ -1423,6 +1512,7 @@ static int GetColumnIndexByName(int index, const std::string& columnName, const 
 	return -1;
 }
 
+// 機能: フィルタ式のフィールド Column の値を比較項目または行から取り出す
 static auto ColumnField(int index, int columnIndex, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1432,6 +1522,7 @@ static auto ColumnField(int index, int columnIndex, const FilterEvalContext& ect
 	return ectxt.provider->GetColumn(index, ectxt.lineIndex, columnIndex);
 }
 
+// 機能: フィルタ式で列名を指定して表形式の列の値を取り出す
 static auto ColumnFieldByName(int index, const std::string& columnName, const FilterEvalContext& ectxt) -> ValueType
 {
 	int columnIndex = GetColumnIndexByName(index, columnName, ectxt);
@@ -1440,6 +1531,7 @@ static auto ColumnFieldByName(int index, const std::string& columnName, const Fi
 	return ColumnField(index, columnIndex, ectxt);
 }
 
+// 機能: フィルタ式のフィールド ColumnCount の値を比較項目または行から取り出す
 static auto ColumnCountField(int index, const FilterEvalContext& ectxt) -> ValueType
 {
 	if (!ectxt.provider)
@@ -1447,6 +1539,7 @@ static auto ColumnCountField(int index, const FilterEvalContext& ectxt) -> Value
 	return static_cast<int64_t>(ectxt.provider->GetColumnCount(index, ectxt.lineIndex));
 }
 
+// 機能: 行から一致範囲までの距離を求める
 static std::pair<int, int> GetDistancesToRanges(int line, const std::vector<RangeInfo>& ranges)
 {
 	int prevEnd = -1;
@@ -1474,6 +1567,7 @@ static std::pair<int, int> GetDistancesToRanges(int line, const std::vector<Rang
 	return { -1, -1 };
 }
 
+// 機能: 一致した行の範囲を取り出す
 template <typename Predicate>
 std::vector<std::pair<int, int>> ExtractRanges(int count, Predicate pred)
 {
@@ -1506,6 +1600,7 @@ std::vector<std::pair<int, int>> ExtractRanges(int count, Predicate pred)
 
 struct AttrParseResult { int side; int prefixLen; };
 
+// 機能: 属性名を解析する
 AttrParseResult ParseAttributeName(std::string_view name)
 {
 	if (name.compare(0, 4, "left") == 0)
@@ -1591,6 +1686,7 @@ static constexpr FieldInfo fieldTable[] = {
 static constexpr size_t fieldTableSize = sizeof(fieldTable) / sizeof(fieldTable[0]);
 
 // Binary search in sorted array - O(log n)
+// 機能: フィールド名から値を取り出す関数を探す
 static const FieldInfo* findField(const char* name)
 {
 	auto it = std::lower_bound(std::begin(fieldTable), std::end(fieldTable), name,
@@ -1605,6 +1701,7 @@ static const FieldInfo* findField(const char* name)
 	return nullptr;
 }
 
+// 機能: フィールド参照ノードを作る
 FieldNode::FieldNode(const FilterExpression* ctxt, const std::string& v) : ctxt(ctxt), field(v)
 {
 	std::string vl = Poco::toLower(v);
@@ -1676,11 +1773,13 @@ FieldNode::FieldNode(const FilterExpression* ctxt, const std::string& v) : ctxt(
 	}
 }
 
+// 機能: フィールドの値を比較項目または行から取り出す
 ValueType FieldNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	return func(ectxt);
 }
 
+// 機能: 日時をローカル時刻に変換する
 inline static std::optional<Poco::LocalDateTime> toLocalDateTime(const ValueType& val)
 {
 	if (auto ts = std::get_if<Poco::Timestamp>(&val))
@@ -1690,6 +1789,7 @@ inline static std::optional<Poco::LocalDateTime> toLocalDateTime(const ValueType
 	return std::nullopt;
 }
 
+// 機能: 値またはその配列の各要素に関数を適用する
 template <typename Func>
 inline static ValueType applyToScalarOrArray(const ValueType& arg, Func func)
 {
@@ -1703,6 +1803,7 @@ inline static ValueType applyToScalarOrArray(const ValueType& arg, Func func)
 	return func(arg);
 }
 
+// 機能: フィルタ式の関数 Abs を評価する
 static auto AbsFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto absFn = [](const ValueType& val)->ValueType
@@ -1717,6 +1818,7 @@ static auto AbsFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args
 	return applyToScalarOrArray(arg, absFn);
 }
 
+// 機能: フィルタ式の関数 AnyOf を評価する
 static auto AnyOfFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto arg1 = (*args)[0]->Evaluate(ectxt);
@@ -1733,6 +1835,7 @@ static auto AnyOfFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* ar
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 AllOf を評価する
 static auto AllOfFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto arg1 = (*args)[0]->Evaluate(ectxt);
@@ -1749,6 +1852,7 @@ static auto AllOfFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* ar
 	return std::monostate{};
 }
 
+// 機能: 2 つの値が等しいかを判定する
 static bool valueEquals(const ValueType& a, const ValueType& b)
 {
 	if (a.index() != b.index())
@@ -1772,6 +1876,7 @@ static bool valueEquals(const ValueType& a, const ValueType& b)
 	return a == b;
 }
 
+// 機能: フィルタ式の関数 AllEqual を評価する
 static auto AllEqualFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType first = args->at(0)->Evaluate(ectxt);
@@ -1800,6 +1905,7 @@ static auto AllEqualFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	}
 }
 
+// 機能: フィルタ式の関数 Array を評価する
 static auto ArrayFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto result = std::make_shared<std::vector<ValueType2>>();
@@ -1814,6 +1920,7 @@ static auto ArrayFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* ar
 	return result;
 }
 
+// 機能: フィルタ式の関数 At を評価する
 static auto AtFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg1 = args->at(0)->Evaluate(ectxt);
@@ -1833,6 +1940,7 @@ static auto AtFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args)
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 Strlen を評価する
 static auto StrlenFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto strlenFn = [](const ValueType& val)->ValueType
@@ -1848,6 +1956,7 @@ static auto StrlenFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* a
 	return applyToScalarOrArray(arg, strlenFn);
 }
 
+// 機能: フィルタ式の関数 Len を評価する
 static auto LenFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto arg = (*args)[0]->Evaluate(ectxt);
@@ -1868,6 +1977,7 @@ static auto LenFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args
 	return static_cast<int64_t>(1);
 }
 
+// 機能: フィルタ式の関数 Substr を評価する
 static auto SubstrFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 2 || args->size() > 3)
@@ -1910,6 +2020,7 @@ static auto SubstrFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* a
 	return applyToScalarOrArray(argStr, substrFn);
 }
 
+// 機能: フィルタ式の関数 LineCount を評価する
 static auto LineCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto lineCountFn = [](const ValueType& val) -> ValueType
@@ -1922,6 +2033,7 @@ static auto LineCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>
 	return applyToScalarOrArray(arg, lineCountFn);
 }
 
+// 機能: フィルタ式の関数 Sublines を評価する
 static auto SublinesFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 2 || args->size() > 3)
@@ -1949,6 +2061,7 @@ static auto SublinesFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	return applyToScalarOrArray(argContentRef, sublinesFn);
 }
 
+// 機能: フィルタ式の関数 Replace を評価する
 static auto ReplaceFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() != 3)
@@ -1993,6 +2106,7 @@ static auto ReplaceFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return applyToScalarOrArray(argStr, replaceFn);
 }
 
+// 機能: フィルタ式の関数 RegexReplaceWithList を評価する
 static auto RegexReplaceWithListFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() != 2)
@@ -2043,6 +2157,7 @@ static auto RegexReplaceWithListFunc(const FilterEvalContext& ectxt, std::vector
 	return applyToScalarOrArray(argStr, regexReplaceWithListFn);
 }
 
+// 機能: フィルタ式の関数 ReplaceWithList を評価する
 static auto ReplaceWithListFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() != 2)
@@ -2090,16 +2205,19 @@ static auto ReplaceWithListFunc(const FilterEvalContext& ectxt, std::vector<Expr
 	return applyToScalarOrArray(argStr, replaceWithListFn);
 }
 
+// 機能: フィルタ式の関数 Today を評価する
 static auto TodayFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return *ectxt.expr->today;
 }
 
+// 機能: フィルタ式の関数 Now を評価する
 static auto NowFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return *ectxt.expr->now;
 }
 
+// 機能: フィルタ式の関数 StartOfWeek を評価する
 static auto StartOfWeekFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto startOfWeek = [](const ValueType& val) -> ValueType
@@ -2116,6 +2234,7 @@ static auto StartOfWeekFunc(const FilterEvalContext& ectxt, std::vector<ExprNode
 	return applyToScalarOrArray(arg, startOfWeek);
 }
 
+// 機能: フィルタ式の関数 StartOfMonth を評価する
 static auto StartOfMonthFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto startOfMonth = [](const ValueType& val) -> ValueType
@@ -2129,6 +2248,7 @@ static auto StartOfMonthFunc(const FilterEvalContext& ectxt, std::vector<ExprNod
 	return applyToScalarOrArray(arg, startOfMonth);
 }
 
+// 機能: フィルタ式の関数 StartOfYear を評価する
 static auto StartOfYearFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto startOfYear = [](const ValueType& val) -> ValueType
@@ -2142,6 +2262,7 @@ static auto StartOfYearFunc(const FilterEvalContext& ectxt, std::vector<ExprNode
 	return applyToScalarOrArray(arg, startOfYear);
 }
 
+// 機能: フィルタ式の関数 ToDateStr を評価する
 static auto ToDateStrFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto toDateStr = [](const ValueType& val) -> ValueType
@@ -2154,6 +2275,7 @@ static auto ToDateStrFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>
 	return applyToScalarOrArray(arg, toDateStr);
 }
 
+// 機能: フィルタ式の関数 IsWithin を評価する
 static auto IsWithinFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg2 = args->at(1)->Evaluate(ectxt);
@@ -2233,6 +2355,7 @@ static auto IsWithinFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	return applyToScalarOrArray(arg1, isWithinFn);
 }
 
+// 機能: フィルタ式の関数 InRange を評価する
 static auto InRangeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg2 = args->at(1)->Evaluate(ectxt);
@@ -2312,6 +2435,7 @@ static auto InRangeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return applyToScalarOrArray(arg1, inRangeFn);
 }
 
+// 機能: 値を文字列に変換する
 std::string ToStringValue(const ValueType& val)
 {
 	if (auto intVal = std::get_if<int64_t>(&val))
@@ -2356,6 +2480,7 @@ std::string ToStringValue(const ValueType& val)
 	return "<unknown>";
 }
 
+// 機能: フィルタ式の関数 RegexReplace を評価する
 static auto RegexReplaceFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() != 3)
@@ -2395,6 +2520,7 @@ static auto RegexReplaceFunc(const FilterEvalContext& ectxt, std::vector<ExprNod
 	return applyToScalarOrArray(argStr, regexReplaceFn);
 }
 
+// 機能: フィルタ式の関数 Log を評価する
 static auto LogFunc(int level, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType val;
@@ -2415,21 +2541,25 @@ static auto LogFunc(int level, const FilterEvalContext& ectxt, std::vector<ExprN
 	return val;
 }
 
+// 機能: フィルタ式の関数 LogError を評価する
 static auto LogErrorFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return LogFunc(0, ectxt, args);
 }
 
+// 機能: フィルタ式の関数 LogWarn を評価する
 static auto LogWarnFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return LogFunc(1, ectxt, args);
 }
 
+// 機能: フィルタ式の関数 LogInfo を評価する
 static auto LogInfoFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return LogFunc(2, ectxt, args);
 }
 
+// 機能: フィルタ式の関数 If を評価する
 static auto IfFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType condition = args->at(0)->Evaluate(ectxt);
@@ -2440,6 +2570,7 @@ static auto IfFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args)
 		return args->at(2)->Evaluate(ectxt);
 }
 
+// 機能: フィルタ式の関数 IfEach を評価する
 static auto IfEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType argCond = args->at(0)->Evaluate(ectxt);
@@ -2468,6 +2599,7 @@ static auto IfEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* a
 	return applyToScalarOrArray(argCond, selectValue);
 }
 
+// 機能: フィルタ式の関数 Choose を評価する
 static auto ChooseFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 2)
@@ -2490,6 +2622,7 @@ static auto ChooseFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* a
 	return args->at(choiceIdx)->Evaluate(ectxt);
 }
 
+// 機能: フィルタ式の関数 ChooseEach を評価する
 static auto ChooseEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 2)
@@ -2517,6 +2650,7 @@ static auto ChooseEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*
 	return applyToScalarOrArray(indexVal, selectFromIndex);
 }
 
+// 機能: 数字の文字列から桁区切りのカンマを取り除く
 static std::string removeCommas(const std::string& str)
 {
 	std::string result;
@@ -2529,6 +2663,7 @@ static std::string removeCommas(const std::string& str)
 	return result;
 }
 
+// 機能: フィルタ式の関数 ToNumber を評価する
 static auto ToNumberFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 1)
@@ -2573,6 +2708,7 @@ static auto ToNumberFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	return applyToScalarOrArray(argVal, convertToNumber);
 }
 
+// 機能: フィルタ式の関数 ToInt を評価する
 static auto ToIntFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 1)
@@ -2606,6 +2742,7 @@ static auto ToIntFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* ar
 	return applyToScalarOrArray(argVal, convertToInt);
 }
 
+// 機能: フィルタ式の関数 ToDouble を評価する
 static auto ToDoubleFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 1)
@@ -2639,6 +2776,7 @@ static auto ToDoubleFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	return applyToScalarOrArray(argVal, convertToDouble);
 }
 
+// 機能: フィルタ式の関数 ToDateTime を評価する
 static auto ToDateTimeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (args->size() < 1)
@@ -2659,6 +2797,7 @@ static auto ToDateTimeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*
 	return applyToScalarOrArray(argVal, convertToDate);
 }
 
+// 機能: 配列の要素ごとに論理演算を行う共通処理
 template<typename BinaryOp>
 static auto BinaryLogicalEachFunc(const ValueType& arg1, const ValueType& arg2, BinaryOp op) -> ValueType
 {
@@ -2721,6 +2860,7 @@ static auto BinaryLogicalEachFunc(const ValueType& arg1, const ValueType& arg2, 
 	return result;
 }
 
+// 機能: フィルタ式の関数 AndEach を評価する
 static auto AndEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg1 = args->at(0)->Evaluate(ectxt);
@@ -2728,6 +2868,7 @@ static auto AndEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return BinaryLogicalEachFunc(arg1, arg2, [](bool a, bool b) { return a && b; });
 }
 
+// 機能: フィルタ式の関数 OrEach を評価する
 static auto OrEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg1 = args->at(0)->Evaluate(ectxt);
@@ -2735,6 +2876,7 @@ static auto OrEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* a
 	return BinaryLogicalEachFunc(arg1, arg2, [](bool a, bool b) { return a || b; });
 }
 
+// 機能: フィルタ式の関数 NotEach を評価する
 static auto NotEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg = args->at(0)->Evaluate(ectxt);
@@ -2750,6 +2892,7 @@ static auto NotEachFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return applyToScalarOrArray(arg, notFunc);
 }
 
+// 機能: フィルタ式の関数 NormalizeUnicode を評価する
 static auto NormalizeUnicodeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	// Default normalization form: NFC (Normalization Form C)
@@ -2805,6 +2948,7 @@ static auto NormalizeUnicodeFunc(const FilterEvalContext& ectxt, std::vector<Exp
 	return applyToScalarOrArray(arg, normalizeUnicodeFunc);
 }
 
+// 機能: 文字列変換関数 (大文字化など) を評価する共通処理
 static auto ToXFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args, String (*func)(const String&)) -> ValueType
 {
 	ValueType arg = args->at(0)->Evaluate(ectxt);
@@ -2819,46 +2963,55 @@ static auto ToXFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args
 	return applyToScalarOrArray(arg, toXFunc);
 }
 
+// 機能: フィルタ式の関数 ToLower を評価する
 static auto ToLowerFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toLower);
 }
 
+// 機能: フィルタ式の関数 ToUpper を評価する
 static auto ToUpperFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toUpper);
 }
 
+// 機能: フィルタ式の関数 ToHalfWidth を評価する
 static auto ToHalfWidthFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toHalfWidth);
 }
 
+// 機能: フィルタ式の関数 ToFullWidth を評価する
 static auto ToFullWidthFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toFullWidth);
 }
 
+// 機能: フィルタ式の関数 ToHiragana を評価する
 static auto ToHiraganaFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toHiragana);
 }
 
+// 機能: フィルタ式の関数 ToKatakana を評価する
 static auto ToKatakanaFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toKatakana);
 }
 
+// 機能: フィルタ式の関数 ToSimplifiedChinese を評価する
 static auto ToSimplifiedChineseFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toSimplifiedChinese);
 }
 
+// 機能: フィルタ式の関数 ToTraditionalChinese を評価する
 static auto ToTraditionalChineseFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return ToXFunc(ectxt, args, ucr::toTraditionalChinese);
 }
 
+// 機能: フィルタ式の関数 Trim を評価する
 static auto TrimFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg = args->at(0)->Evaluate(ectxt);
@@ -2880,6 +3033,7 @@ static auto TrimFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* arg
 	return applyToScalarOrArray(arg, trimFunc);
 }
 
+// 機能: フィルタ式の関数 TrimLeft を評価する
 static auto TrimLeftFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg = args->at(0)->Evaluate(ectxt);
@@ -2900,6 +3054,7 @@ static auto TrimLeftFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	return applyToScalarOrArray(arg, trimLeftFunc);
 }
 
+// 機能: フィルタ式の関数 TrimRight を評価する
 static auto TrimRightFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	ValueType arg = args->at(0)->Evaluate(ectxt);
@@ -2920,6 +3075,7 @@ static auto TrimRightFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>
 	return applyToScalarOrArray(arg, trimRightFunc);
 }
 
+// 機能: フィルタ式の関数 StrCount を評価する
 static auto StrCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() != 2)
@@ -2967,6 +3123,7 @@ static auto StrCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>*
 	return applyToScalarOrArray(argStr, strCountFn);
 }
 
+// 機能: フィルタ式の関数 StrFind を評価する
 static auto StrFindFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() < 2 || args->size() > 3)
@@ -3030,6 +3187,7 @@ static auto StrFindFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return applyToScalarOrArray(argStr, strFindFn);
 }
 
+// 機能: フィルタ式の関数 RegexFind を評価する
 static auto RegexFindFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() < 2 || args->size() > 4)
@@ -3103,6 +3261,7 @@ static auto RegexFindFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>
 	return applyToScalarOrArray(argStr, regexFindFn);
 }
 
+// 機能: フィルタ式の関数 RegexCount を評価する
 static auto RegexCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() != 2)
@@ -3145,6 +3304,7 @@ static auto RegexCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*
 	return applyToScalarOrArray(argStr, regexCountFn);
 }
 
+// 機能: フィルタ式の関数 RegexExtract を評価する
 static auto RegexExtractFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!args || args->size() < 2 || args->size() > 4)
@@ -3218,6 +3378,7 @@ static auto RegexExtractFunc(const FilterEvalContext& ectxt, std::vector<ExprNod
 	return applyToScalarOrArray(argStr, regexExtractFn);
 }
 
+// 機能: 一致範囲のキャッシュを取得または作成する
 static const auto& GetOrCreateMatchRanges(const FilterEvalContext& ectxt, ExprNode* expr)
 {
 	auto& matchRanges = ectxt.sharedContext->matchRanges;
@@ -3253,6 +3414,7 @@ static const auto& GetOrCreateMatchRanges(const FilterEvalContext& ectxt, ExprNo
 	return it->second;
 }
 
+// 機能: 範囲内判定のキャッシュを取得または作成する
 static const auto& GetOrCreateInsideRanges(const FilterEvalContext& ectxt, ExprNode* beginExpr, ExprNode* endExpr)
 {
 	auto& cache = ectxt.sharedContext->insideRanges;
@@ -3311,6 +3473,7 @@ static const auto& GetOrCreateInsideRanges(const FilterEvalContext& ectxt, ExprN
 	return it->second;
 }
 
+// 機能: フィルタ式の関数 LineMatchContext を評価する
 static auto LineMatchContextFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3331,6 +3494,7 @@ static auto LineMatchContextFunc(const FilterEvalContext& ectxt, std::vector<Exp
 	return false;
 }
 
+// 機能: フィルタ式の関数 MatchCount を評価する
 static auto MatchCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3345,6 +3509,7 @@ static auto MatchCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*
 	return matchCount;
 }
 
+// 機能: フィルタ式の関数 LineMatchNumber を評価する
 static auto LineMatchNumberFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3363,6 +3528,7 @@ static auto LineMatchNumberFunc(const FilterEvalContext& ectxt, std::vector<Expr
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 LineMatchDistanceEx を評価する
 static auto LineMatchDistanceExFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args, int direction) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3392,21 +3558,25 @@ static auto LineMatchDistanceExFunc(const FilterEvalContext& ectxt, std::vector<
 	return static_cast<int64_t>((std::min)(distances.first, distances.second));
 }
 
+// 機能: フィルタ式の関数 LineMatchDistance を評価する
 static auto LineMatchDistanceFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return LineMatchDistanceExFunc(ectxt, args, 0);
 }
 
+// 機能: フィルタ式の関数 LineMatchDistanceBefore を評価する
 static auto LineMatchDistanceBeforeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return LineMatchDistanceExFunc(ectxt, args, -1);
 }
 
+// 機能: フィルタ式の関数 LineMatchDistanceAfter を評価する
 static auto LineMatchDistanceAfterFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	return LineMatchDistanceExFunc(ectxt, args, 1);
 }
 
+// 機能: フィルタ式の関数 LineMatchInside を評価する
 static auto LineMatchInsideFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3424,6 +3594,7 @@ static auto LineMatchInsideFunc(const FilterEvalContext& ectxt, std::vector<Expr
 }
 
 // Helper lambda to process a single value and update statistics
+// 機能: 統計関数用に値を集計する
 static auto ProcessValueForStatistics(
 	const ValueType& result,
 	const FilterEvalContext& ectxt,
@@ -3503,6 +3674,7 @@ static auto ProcessValueForStatistics(
 	}
 };
 
+// 機能: 統計のキャッシュを取得または作成する
 static const StatisticsResult& GetOrCreateStatistics(const FilterEvalContext& ectxt, ExprNode* expr, ExprNode* conditionExpr = nullptr)
 {
 	auto& statsCache = ectxt.sharedContext->statistics;
@@ -3602,6 +3774,7 @@ static const StatisticsResult& GetOrCreateStatistics(const FilterEvalContext& ec
 	return it->second;
 }
 
+// 機能: フィルタ式の関数 Average を評価する
 static auto AverageFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3621,6 +3794,7 @@ static auto AverageFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 Maximum を評価する
 static auto MaximumFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3655,6 +3829,7 @@ static auto MaximumFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 Minimum を評価する
 static auto MinimumFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3689,6 +3864,7 @@ static auto MinimumFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* 
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 Sum を評価する
 static auto SumFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3715,6 +3891,7 @@ static auto SumFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args
 	return std::monostate{};
 }
 
+// 機能: フィルタ式の関数 MatchBlockNumber を評価する
 static auto MatchBlockNumberFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3732,6 +3909,7 @@ static auto MatchBlockNumberFunc(const FilterEvalContext& ectxt, std::vector<Exp
 	return std::monostate{}; // Line is not in any block
 }
 
+// 機能: フィルタ式の関数 MatchBlockCount を評価する
 static auto MatchBlockCountFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3741,6 +3919,7 @@ static auto MatchBlockCountFunc(const FilterEvalContext& ectxt, std::vector<Expr
 	return static_cast<int64_t>(ranges.size());
 }
 
+// 機能: フィルタ式の関数 MatchBlockSize を評価する
 static auto MatchBlockSizeFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3758,6 +3937,7 @@ static auto MatchBlockSizeFunc(const FilterEvalContext& ectxt, std::vector<ExprN
 	return std::monostate{}; // Line is not in any block
 }
 
+// 機能: フィルタ式の関数 MatchBlockOffset を評価する
 static auto MatchBlockOffsetFunc(const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3860,6 +4040,7 @@ static constexpr FunctionInfo functionTable[] = {
 static constexpr size_t functionTableSize = sizeof(functionTable) / sizeof(functionTable[0]);
 
 // Binary search in sorted array - O(log n)
+// 機能: 関数名から実装を探す
 static const FunctionInfo* findFunction(const std::string& name)
 {
 	auto it = std::lower_bound(std::begin(functionTable), std::end(functionTable), name,
@@ -3874,6 +4055,7 @@ static const FunctionInfo* findFunction(const std::string& name)
 	return nullptr;
 }
 
+// 機能: 相対位置の行の値を返す
 static auto lineAt(int index, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3888,6 +4070,7 @@ static auto lineAt(int index, const FilterEvalContext& ectxt, std::vector<ExprNo
 	return ectxt.provider->GetLine(index, lineNumber - 1);
 }
 
+// 機能: 行オフセットを指定して行の値を返す
 static auto lineOffsetAt(int index, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -3909,6 +4092,7 @@ struct ColumnRange
 	bool excluded;
 };
 
+// 機能: 列番号の指定を解析する
 static int ParseColumnNumber(const std::string& text, size_t& pos)
 {
 	const size_t begin = pos;
@@ -3930,6 +4114,7 @@ static int ParseColumnNumber(const std::string& text, size_t& pos)
 	}
 }
 
+// 機能: 列範囲の指定を解析する
 static std::vector<ColumnRange> ParseColumnRanges(const std::string& text)
 {
 	std::vector<ColumnRange> ranges;
@@ -3974,6 +4159,7 @@ static std::vector<ColumnRange> ParseColumnRanges(const std::string& text)
 	}
 }
 
+// 機能: 列の値を返す
 static auto columnFunc(int index, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto argColumnSpec = (*args)[0]->Evaluate(ectxt);
@@ -3989,6 +4175,7 @@ static auto columnFunc(int index, const FilterEvalContext& ectxt, std::vector<Ex
 	throw InvalidArgumentError("invalid column specification");
 }
 
+// 機能: 列範囲の値を返す
 static auto columnRangeFunc(int index, const FilterEvalContext& ectxt,
 	const std::vector<ColumnRange>& ranges) -> ValueType
 {
@@ -4039,6 +4226,7 @@ static auto columnRangeFunc(int index, const FilterEvalContext& ectxt,
 	return ectxt.provider ? ectxt.provider->GetColumns(index, ectxt.lineIndex, columns) : std::string{};
 }
 
+// 機能: 列範囲の値を返す
 static auto columnRangeFunc(int index, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	auto argColumnSpec = (*args)[0]->Evaluate(ectxt);
@@ -4049,6 +4237,7 @@ static auto columnRangeFunc(int index, const FilterEvalContext& ectxt, std::vect
 	return columnRangeFunc(index, ectxt, ranges);
 }
 
+// 機能: 相対位置の行の列の値を返す
 static auto columnAt(int index, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -4089,6 +4278,7 @@ static auto columnAt(int index, const FilterEvalContext& ectxt, std::vector<Expr
 	return std::monostate{};
 }
 
+// 機能: 行オフセットを指定して列の値を返す
 static auto columnOffsetAt(int index, const FilterEvalContext& ectxt, std::vector<ExprNode*>* args) -> ValueType
 {
 	if (!ectxt.provider)
@@ -4129,6 +4319,7 @@ static auto columnOffsetAt(int index, const FilterEvalContext& ectxt, std::vecto
 	return std::monostate{};
 }
 
+// 機能: 行参照関数を設定する
 void FunctionNode::SetLineAtFunc(int side, int prefixlen, bool singlePane, ValueType (*proc)(int, const FilterEvalContext&, std::vector<ExprNode*>*))
 {
 	if (!args || args->size() != 1)
@@ -4147,6 +4338,7 @@ void FunctionNode::SetLineAtFunc(int side, int prefixlen, bool singlePane, Value
 			{ return proc((side < 0) ? (ectxt.expr->ctxt->GetCompareDirs() - 1) : side, ectxt, args); };
 }
 
+// 機能: 列参照関数を設定する
 void FunctionNode::SetColumnFunc(int side, int prefixlen, bool singlePane)
 {
 	if (!args || args->size() != 1)
@@ -4165,6 +4357,7 @@ void FunctionNode::SetColumnFunc(int side, int prefixlen, bool singlePane)
 			{ return columnFunc((side < 0) ? (ectxt.expr->ctxt->GetCompareDirs() - 1) : side, ectxt, args); };
 }
 
+// 機能: 列範囲参照関数を作る
 static auto MakeColumnRangeFunc(int side, int prefixlen, bool singlePane,
 	std::shared_ptr<const std::vector<ColumnRange>> ranges)
 	-> std::function<ValueType(const FilterEvalContext&, std::vector<ExprNode*>*)>
@@ -4182,6 +4375,7 @@ static auto MakeColumnRangeFunc(int side, int prefixlen, bool singlePane,
 		{ return columnRangeFunc((side < 0) ? (ectxt.expr->ctxt->GetCompareDirs() - 1) : side, ectxt, *ranges); };
 }
 
+// 機能: 列範囲参照関数を設定する
 void FunctionNode::SetColumnRangeFunc(int side, int prefixlen, bool singlePane)
 {
 	if (!args || args->size() != 1)
@@ -4200,6 +4394,7 @@ void FunctionNode::SetColumnRangeFunc(int side, int prefixlen, bool singlePane)
 			{ return columnRangeFunc((side < 0) ? (ectxt.expr->ctxt->GetCompareDirs() - 1) : side, ectxt, args); };
 }
 
+// 機能: 相対行の列参照関数を設定する
 void FunctionNode::SetColumnAtFunc(int side, int prefixlen, bool singlePane, ValueType (*proc)(int, const FilterEvalContext&, std::vector<ExprNode*>*))
 {
 	if (!args || args->size() != 2)
@@ -4218,6 +4413,7 @@ void FunctionNode::SetColumnAtFunc(int side, int prefixlen, bool singlePane, Val
 			{ return proc((side < 0) ? (ectxt.expr->ctxt->GetCompareDirs() - 1) : side, ectxt, args); };
 }
 
+// 機能: 関数呼び出しノードを関数名と引数から作る
 FunctionNode::FunctionNode(const FilterExpression* ctxt, const std::string& name, std::vector<ExprNode*>* args)
 	: ctxt(ctxt), functionName(Poco::toLower(name)), args(args)
 {
@@ -4282,6 +4478,7 @@ FunctionNode::FunctionNode(const FilterExpression* ctxt, const std::string& name
 	func = info->func;
 }
 
+// 機能: 関数呼び出しノードを破棄する
 FunctionNode::~FunctionNode()
 {
 	if (args)
@@ -4294,6 +4491,7 @@ FunctionNode::~FunctionNode()
 	delete args;
 }
 
+// 機能: 関数呼び出しノードを最適化する
 ExprNode* FunctionNode::Optimize()
 {
 	DIFFITEM di;
@@ -4487,11 +4685,13 @@ ExprNode* FunctionNode::Optimize()
 	return this;
 }
 
+// 機能: 関数を呼び出して評価する
 ValueType FunctionNode::Evaluate(const FilterEvalContext& ectxt) const
 {
 	return func(ectxt, args);
 }
 
+// 機能: サイズのリテラル (1MB など) を解析して作る
 SizeLiteral::SizeLiteral(const std::string& v)
 {
 	size_t pos = 0;
@@ -4521,6 +4721,7 @@ SizeLiteral::SizeLiteral(const std::string& v)
 		value = static_cast<int64_t>(number);
 }
 
+// 機能: 日時のリテラルを解析して作る
 DateTimeLiteral::DateTimeLiteral(const std::string& v)
 {
 	auto timestamp = ParseDateTime(v);
@@ -4529,6 +4730,7 @@ DateTimeLiteral::DateTimeLiteral(const std::string& v)
 	value = *timestamp;
 }
 
+// 機能: 期間のリテラル (1 week など) を解析して作る
 DurationLiteral::DurationLiteral(const std::string& v)
 {
 	size_t pos = 0;
@@ -4560,6 +4762,7 @@ DurationLiteral::DurationLiteral(const std::string& v)
 		value = static_cast<int64_t>(number);
 }
 
+// 機能: バージョンのリテラルを解析して作る
 VersionLiteral::VersionLiteral(const std::string& v)
 {
 	int major = 0, minor = 0, build = 0, revision = 0;
@@ -4567,6 +4770,7 @@ VersionLiteral::VersionLiteral(const std::string& v)
 	value = (static_cast<int64_t>(major) << 48) + (static_cast<int64_t>(minor) << 32) + (static_cast<int64_t>(build) << 16) + revision;
 }
 
+// 機能: 正規表現のリテラルを作る
 RegularExpressionLiteral::RegularExpressionLiteral(const std::string& v, bool caseSensitive)
 {
 	const int flags = Poco::RegularExpression::RE_UTF8 | (!caseSensitive ? Poco::RegularExpression::RE_CASELESS : 0);

@@ -13,6 +13,7 @@
 #include <Poco/FileStream.h>
 #include <Poco/Exception.h>
 
+// 機能: ファイルの文字コードを推定する
 static void GuessEncoding(UniMemFile& file, const String& path)
 {
 	file.ReadBom();
@@ -63,6 +64,7 @@ bool FileContentRef::operator==(const FileContentRef& other) const
 	}
 }
 
+// 機能: ファイル内容に文字列が含まれるかを判定する
 bool FileContentRef::Contains(const std::string& str, bool caseSensitive) const
 {
 	UniMemFile file;
@@ -98,6 +100,7 @@ bool FileContentRef::Contains(const std::string& str, bool caseSensitive) const
 	return false;
 }
 
+// 機能: ファイル内容に正規表現の一致があるかを判定する
 bool FileContentRef::REContains(const Poco::RegularExpression& regexp) const
 {
 	UniMemFile file;
@@ -128,6 +131,7 @@ bool FileContentRef::REContains(const Poco::RegularExpression& regexp) const
 	return found;
 }
 
+// 機能: ファイルの指定行範囲を返す
 std::string FileContentRef::Sublines(ptrdiff_t start, ptrdiff_t len) const
 {
 	UniMemFile file;
@@ -177,6 +181,7 @@ std::string FileContentRef::Sublines(ptrdiff_t start, ptrdiff_t len) const
 	return ucr::toUTF8(strutils::join(lines.begin() + start, lines.begin() + start + len, _T("")));
 }
 
+// 機能: ファイルの行数を返す
 size_t FileContentRef::LineCount() const
 {
 	UniMemFile file;

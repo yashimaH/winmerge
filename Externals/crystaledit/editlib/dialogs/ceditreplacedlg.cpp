@@ -51,6 +51,7 @@
 // CEditReplaceDlg dialog
 
 
+// 機能: 置換ダイアログを初期化する
 CEditReplaceDlg::CEditReplaceDlg (CCrystalEditView * pBuddy)
 : CDialog (CEditReplaceDlg::IDD, nullptr)
 , m_pBuddy(pBuddy)
@@ -68,6 +69,7 @@ CEditReplaceDlg::CEditReplaceDlg (CCrystalEditView * pBuddy)
   ASSERT (pBuddy != nullptr);
 }
 
+// 機能: 正規表現の指定に応じて単語単位の指定を切り替える
 void CEditReplaceDlg::
 UpdateRegExp ()
 {
@@ -82,6 +84,7 @@ UpdateRegExp ()
     }
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CEditReplaceDlg::
 DoDataExchange (CDataExchange * pDX)
 {
@@ -113,6 +116,7 @@ ON_BN_CLICKED (IDC_EDIT_REGEXP, OnRegExp)
 //}}AFX_MSG_MAP
 END_MESSAGE_MAP ()
 
+// 機能: キー入力を前処理する
 BOOL CEditReplaceDlg::PreTranslateMessage(MSG* pMsg)
 {
   if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN)
@@ -134,12 +138,14 @@ BOOL CEditReplaceDlg::PreTranslateMessage(MSG* pMsg)
 /////////////////////////////////////////////////////////////////////////////
 // CEditReplaceDlg message handlers
 
+// 機能: 検索文字列の変更を処理する
 void CEditReplaceDlg::OnChangeEditText ()
 {
   UpdateData();
   UpdateControls();
   m_bFound = false;
 }
+// 機能: 履歴からの選択を処理する
 void CEditReplaceDlg::OnChangeSelected ()
 {
   int sel = m_ctlFindText.GetCurSel();
@@ -152,6 +158,7 @@ void CEditReplaceDlg::OnChangeSelected ()
   m_bFound = false;
 }
 
+// 機能: ダイアログを閉じる
 void CEditReplaceDlg::
 OnCancel ()
 {
@@ -167,6 +174,7 @@ OnCancel ()
   m_pBuddy->m_bSelectionPushed = false;
 }
 
+// 機能: ダイアログを初期化する
 BOOL CEditReplaceDlg::
 OnInitDialog ()
 {
@@ -201,12 +209,14 @@ OnInitDialog ()
   return true;
 }
 
+// 機能: 前回の検索条件を返す
 LastSearchInfos * CEditReplaceDlg::
 GetLastSearchInfos() 
 {
   return &lastSearch;
 }
 
+// 機能: 検索文字列を探して選択する
 bool CEditReplaceDlg::
 DoHighlightText ( bool bNotifyIfNotFound, bool bUpdateView/*=true*/)
 {
@@ -251,6 +261,7 @@ DoHighlightText ( bool bNotifyIfNotFound, bool bUpdateView/*=true*/)
   return true;
 }
 
+// 機能: 選択中の一致部分を置換する
 bool CEditReplaceDlg::
 DoReplaceText (const tchar_t* /*pszNewText*/, findtext_flags_t dwSearchFlags)
 {
@@ -283,6 +294,7 @@ DoReplaceText (const tchar_t* /*pszNewText*/, findtext_flags_t dwSearchFlags)
   return true;
 }
 
+// 機能: 検索開始位置を調整する
 bool CEditReplaceDlg::
 AdjustSearchPos (CEPoint& ptFoundAt) const
 {
@@ -320,6 +332,7 @@ AdjustSearchPos (CEPoint& ptFoundAt) const
   return true;
 }
 
+// 機能: 次 / 前の一致を探す
 void CEditReplaceDlg::
 FindNextPrev (bool bNext)
 {
@@ -374,18 +387,21 @@ FindNextPrev (bool bNext)
     }
 }
 
+// 機能: 置換せずに次を探す
 void CEditReplaceDlg::
 OnEditSkip ()
 {
   FindNextPrev (true);
 }
 
+// 機能: 前を探す
 void CEditReplaceDlg::
 OnEditFindPrev ()
 {
   FindNextPrev (false);
 }
 
+// 機能: 1 か所を置換する
 void CEditReplaceDlg::
 OnEditReplace ()
 {
@@ -446,6 +462,7 @@ OnEditReplace ()
   m_bReplaced = true;
 }
 
+// 機能: 全て置換する
 void CEditReplaceDlg::
 OnEditReplaceAll ()
 {
@@ -550,6 +567,7 @@ OnEditReplaceAll ()
   m_bReplaced = true;
 }
 
+// 機能: 正規表現の指定を切り替える
 void CEditReplaceDlg::
 OnRegExp ()
 {
@@ -558,6 +576,7 @@ OnRegExp ()
   UpdateData (false);
 }
 
+// 機能: 項目の有効状態を更新する
 void CEditReplaceDlg::
 UpdateControls()
 {
@@ -573,6 +592,7 @@ UpdateControls()
 //
 // Last search functions
 //
+// 機能: 前回の検索条件を保存する
 void CEditReplaceDlg::
 SetLastSearch (const tchar_t* sText, bool bMatchCase, bool bWholeWord, bool bRegExp, int nScope, int nDirection)
 {
@@ -585,6 +605,7 @@ SetLastSearch (const tchar_t* sText, bool bMatchCase, bool bWholeWord, bool bReg
 }
 
 
+// 機能: 前回の検索条件を更新する
 void CEditReplaceDlg::
 UpdateLastSearch ()
 {
@@ -592,6 +613,7 @@ UpdateLastSearch ()
   m_pBuddy->SaveLastSearch(&lastSearch);
 }
 
+// 機能: 前回の検索条件を使う
 void CEditReplaceDlg::
 UseLastSearch () 
 {
@@ -603,6 +625,7 @@ UseLastSearch ()
   m_nDirection = lastSearch.m_nDirection;
 }
 
+// 機能: 置換範囲 (選択範囲 / 全体) を設定する
 void CEditReplaceDlg::
 SetScope(bool bWithSelection)
 {

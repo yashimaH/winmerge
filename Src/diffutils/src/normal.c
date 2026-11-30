@@ -25,6 +25,7 @@ static void print_normal_hunk (struct change *);
 /* Print the edit-script SCRIPT as a normal diff.
    INF points to an array of descriptions of the two files.  */
 
+// 機能: change スクリプトを normal 形式で出力する
 void
 print_normal_script (struct change *script)
 {
@@ -35,6 +36,7 @@ print_normal_script (struct change *script)
    This is a contiguous portion of a complete edit script,
    describing changes in consecutive lines.  */
 
+// 機能: ハンク 1 件を normal 形式で出力する
 static void
 print_normal_hunk (struct change *hunk)
 {

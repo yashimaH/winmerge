@@ -29,10 +29,12 @@ class DiffThreadAbortable : public IAbortable
 {
 // Implement DirScan's IAbortable
 public:
+	// 機能: 中断が要求されたかを判定する
 	virtual bool ShouldAbort() const override { return m_diffthread->ShouldAbort(); }
 
 // All this object does is forward ShouldAbort calls to its containing CDiffThread
 
+	// 機能: 比較スレッドの中断確認オブジェクトを作る
 	explicit DiffThreadAbortable(CDiffThread * diffthread) : m_diffthread(diffthread) { }
 	CDiffThread * m_diffthread;
 };
@@ -40,6 +42,7 @@ public:
 /**
  * @brief Default constructor.
  */
+// 機能: フォルダ比較スレッドの管理を初期化する
 CDiffThread::CDiffThread()
 : m_pDiffContext(nullptr)
 , m_bAborting(false)
@@ -52,6 +55,7 @@ CDiffThread::CDiffThread()
 /**
  * @brief Destructor, release resources.
  */
+// 機能: スレッドを解放する
 CDiffThread::~CDiffThread()
 {
 	delete m_pDiffParm->pSemaphore;
@@ -60,6 +64,7 @@ CDiffThread::~CDiffThread()
 /**
  * @brief runtime interface for child thread, called on child thread
  */
+// 機能: 中断が要求されたかを判定する (比較スレッドから呼ばれる)
 bool CDiffThread::ShouldAbort() const
 {
 	while (m_bPaused && !m_bAborting)
@@ -71,6 +76,7 @@ bool CDiffThread::ShouldAbort() const
  * @brief Start and run directory compare thread.
  * @return Success (1) or error for thread. Currently always 1.
  */
+// 機能: 項目収集スレッドと比較スレッドを起動する
 unsigned CDiffThread::CompareDirectories()
 {
 	assert(m_pDiffParm->nThreadState != THREAD_COMPARING && m_pDiffParm->nCollectThreadState != THREAD_COMPARING);
@@ -104,6 +110,7 @@ unsigned CDiffThread::CompareDirectories()
  * @param [in] lpParam Pointer to parameter structure.
  * @return Thread's return value.
  */
+// 機能: フォルダを走査して比較項目を集めるスレッド
 static void DiffThreadCollect(void *pParam)
 {
 	DiffFuncStruct *myStruct = static_cast<DiffFuncStruct *>(pParam);
@@ -132,6 +139,7 @@ static void DiffThreadCollect(void *pParam)
  * @param [in] lpParam Pointer to parameter structure.
  * @return Thread's return value.
  */
+// 機能: 集めた項目を比較するスレッド
 static void DiffThreadCompare(void *pParam)
 {
 	DiffFuncStruct *myStruct = static_cast<DiffFuncStruct *>(pParam);

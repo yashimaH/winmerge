@@ -37,6 +37,7 @@ private:
 #endif
 
 public:
+	// 機能: MLang による文字コード変換器を初期化する
 	CExconverterMLang()
 	: m_pmlang(nullptr)
 	, m_hLibMLang(nullptr)
@@ -44,6 +45,7 @@ public:
 	{
 	}
 
+	// 機能: MLang の COM オブジェクトを解放する
 	virtual ~CExconverterMLang() override
 	{
 		if (m_pmlang != nullptr)
@@ -52,6 +54,7 @@ public:
 			FreeLibrary(m_hLibMLang);
 	}
 
+	// 機能: MLang の COM オブジェクトを作る
 	bool initialize()
 	{
 		DllGetClassObjectFunc pfnDllGetClassObject = nullptr;
@@ -85,6 +88,7 @@ public:
 		return false;
 	}
 
+	// 機能: 文字コードを変換する
 	bool convert(int srcCodepage, int dstCodepage, const unsigned char * src, size_t * srcbytes, unsigned char * dest, size_t * destbytes)
 	{
 		bool bsucceeded;
@@ -113,6 +117,7 @@ public:
 		return bsucceeded;
 	}
 
+	// 機能: Unicode から指定の文字コードに変換する
 	bool convertFromUnicode(int dstCodepage, const wchar_t * src, size_t * srcchars, char * dest, size_t *destbytes)
 	{
 		UINT uisrcchars = static_cast<UINT>(*srcchars), uidestbytes = static_cast<UINT>(*destbytes);
@@ -122,6 +127,7 @@ public:
 		return SUCCEEDED(hr) ? true : false;
 	}
 
+	// 機能: 指定の文字コードから Unicode に変換する
 	bool convertToUnicode(int srcCodepage, const char * src, size_t * srcbytes, wchar_t * dest, size_t *destchars)
 	{
 		UINT uisrcbytes = static_cast<UINT>(*srcbytes), uidestchars = static_cast<UINT>(*destchars);
@@ -149,11 +155,13 @@ public:
 #endif
 	}
 
+	// 機能: 変換状態を初期化する
 	void clearCookie()
 	{
 		m_mlangcookie = 0;
 	}
 
+	// 機能: バイト列の文字コードを自動判定する
 	int detectInputCodepage(int autodetectType, int defcodepage, const char *data, size_t size)
 	{
 		int codepage;
@@ -238,6 +246,7 @@ public:
 		return codepage;
 	}
 
+	// 機能: 利用できるコードページを列挙する
 	std::vector<CodePageInfo> enumCodePages()
 	{
 		std::vector<CodePageInfo> cpinfo;
@@ -260,6 +269,7 @@ public:
 		return cpinfo;
 	}
 
+	// 機能: 文字セット名からコードページを返す
 	bool getCodepageFromCharsetName(const String& sCharsetName, int& codepage)
 	{
 		MIMECSETINFO charsetInfo;
@@ -272,6 +282,7 @@ public:
 		return true;
 	}
 
+	// 機能: コードページの説明を返す
 	bool getCodepageDescription(int codepage, String& sDescription)
 	{
 		wchar_t szDescription[256];
@@ -283,12 +294,14 @@ public:
 		return true;
 	}
 
+	// 機能: コードページが利用できるかを判定する
 	bool isValidCodepage(int codepage)
 	{
 		String sDesc;
 		return getCodepageDescription(codepage, sDesc);
 	}
 
+	// 機能: コードページの情報を返す
 	bool getCodePageInfo(int codepage, CodePageInfo *pCodePageInfo)
 	{
 		MIMECPINFO mcpi = {0};
@@ -311,6 +324,7 @@ static __thread IExconverter *m_pexconv = nullptr;
 static std::list<std::unique_ptr<IExconverter> > m_exconv_list;
 static Poco::FastMutex m_mutex;
 
+// 機能: 文字コード変換器の唯一のインスタンスを返す
 IExconverter *Exconverter::getInstance()
 {
 	if (m_pexconv != nullptr)

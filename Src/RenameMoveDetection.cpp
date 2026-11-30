@@ -19,6 +19,7 @@
  * @param srcindex Source side index
  * @note This function copies basic file information and moves additional properties
  */
+// 機能: 比較項目のファイル情報とプロパティを別の項目へ移す
 static void TransferDiffItemData(DIFFITEM& dst, int dstindex, DIFFITEM& src, int srcindex)
 {
 	// Copy basic file information
@@ -42,6 +43,7 @@ static void TransferDiffItemData(DIFFITEM& dst, int dstindex, DIFFITEM& src, int
  * @param nDirs Number of comparison directories
  * @return Number of sides that have at least one item
  */
+// 機能: 項目がある側の数を数える
 template<typename Container>
 static int CountSidesWithItems(const Container& items, int nDirs)
 {
@@ -69,6 +71,7 @@ static int CountSidesWithItems(const Container& items, int nDirs)
 /**
  * @brief Check if there is a candidate item for move/rename on a different side
  */
+// 機能: 別の側に移動 / 名前変更の候補があるかを判定する
 template<typename Container>
 bool HasCandidateForMove(const DIFFITEM& item, const Container& items)
 {
@@ -99,6 +102,7 @@ bool HasCandidateForMove(const DIFFITEM& item, const Container& items)
  * @param unmatchedDirs Output: map of directory keys to items
  * @param iterateChildren If true, iterate children; if false, iterate all items
  */
+// 機能: 対応のない項目を検出キーごとに集める
 static void CollectUnmatchedItemsByKey(
 	CDiffContext& ctxt,
 	DIFFITEM* diffpos,
@@ -139,6 +143,7 @@ static void CollectUnmatchedItemsByKey(
  * @param itemMap Map of detection keys to items
  * @param renameMoveItemGroups Output: groups of matched items
  */
+// 機能: キーが一致する項目から名前変更 / 移動のグループを作る
 template<typename Container>
 static void CreateGroupsFromMatchedItems(
 	int nDirs,
@@ -169,6 +174,7 @@ static void CreateGroupsFromMatchedItems(
  * @param nDirs Number of comparison directories
  * @return Array of vectors, one per side, containing items that exist on that side
  */
+// 機能: 項目を存在する側ごとに分ける
 static std::array<std::vector<DIFFITEM*>, 3> OrganizeItemsBySide(
 	const std::set<DIFFITEM*>& items,
 	int nDirs)
@@ -192,6 +198,7 @@ static std::array<std::vector<DIFFITEM*>, 3> OrganizeItemsBySide(
  * @param renameMoveItemGroups Output: groups of items that should be matched
  * @note This handles the simple case where files are renamed but stay in the same directory
  */
+// 機能: 同じフォルダの同名項目をまとめる
 static void GroupItemsBySameName(CDiffContext& ctxt, std::vector<DIFFITEM*> parents, RenameMoveItemGroups& renameMoveItemGroups)
 {
 	const int nDirs = ctxt.GetCompareDirs();
@@ -224,6 +231,7 @@ static void GroupItemsBySameName(CDiffContext& ctxt, std::vector<DIFFITEM*> pare
  * @brief Set the filter expression used for rename/move detection
  * @param expr Filter expression that generates keys for matching items across sides
  */
+// 機能: 名前変更 / 移動の検出に使うフィルタ式を設定する
 void RenameMoveDetection::SetRenameMoveKeyExpression(const FilterExpression* expr)
 {
 	m_pRenameMoveKeyExpression.reset(expr ? new FilterExpression(*expr) : nullptr);
@@ -241,6 +249,7 @@ void RenameMoveDetection::SetRenameMoveKeyExpression(const FilterExpression* exp
  * 3. Recurse into common subdirectories
  * 4. Recurse into renamed directories
  */
+// 機能: フォルダ配下の名前変更された項目を再帰的に検出する
 void RenameMoveDetection::DetectRenamedItems(CDiffContext& ctxt, std::vector<DIFFITEM*> parents, RenameMoveItemGroups& renameMoveItemGroups)
 {
 	// Step 1: Quick win - group items by same name
@@ -305,6 +314,7 @@ void RenameMoveDetection::DetectRenamedItems(CDiffContext& ctxt, std::vector<DIF
  * Phase 1: Detect renamed items (same directory, different name) recursively
  * Phase 2: Detect moved items (different directory) if doMoveDetection is true
  */
+// 機能: 名前変更 / 移動された項目を検出する入口
 void RenameMoveDetection::Detect(CDiffContext& ctxt, bool doMoveDetection)
 {
 	if (!m_pRenameMoveKeyExpression || m_pRenameMoveKeyExpression->errorCode != 0)
@@ -337,6 +347,7 @@ void RenameMoveDetection::Detect(CDiffContext& ctxt, bool doMoveDetection)
 		ctxt.m_pCompareStats->IncreaseTotalItems(totalItems - ctxt.m_pCompareStats->GetTotalItems());
 }
 
+// 機能: パスが一致しない項目に再帰的に印を付ける
 static void MarkPathMismatchRecursively(DIFFITEM& di)
 {
 	di.diffcode.diffcode |= DIFFCODE::PATHMISMATCH;
@@ -356,6 +367,7 @@ static void MarkPathMismatchRecursively(DIFFITEM& di)
  * can be merged into a single DIFFITEM representing the same logical entity
  * on different sides. This simplifies the comparison tree.
  */
+// 機能: グループの項目を 1 つの比較項目にまとめる
 void RenameMoveDetection::Merge(CDiffContext& ctxt, bool doMergeMovedItems)
 {
 	m_mergedMovedItems = false;
@@ -478,6 +490,7 @@ void RenameMoveDetection::Merge(CDiffContext& ctxt, bool doMergeMovedItems)
  * @param sideIndex Side index (0=left, 1=middle, 2=right)
  * @return Vector of items in the same group that exist on the specified side
  */
+// 機能: グループの指定側の項目を返す
 std::vector<const DIFFITEM*> RenameMoveDetection::GetRenameMoveGroupItemsForSide(const DIFFITEM& di, int sideIndex) const
 {
 	std::vector<const DIFFITEM*> items;
@@ -515,6 +528,7 @@ std::vector<const DIFFITEM*> RenameMoveDetection::GetRenameMoveGroupItemsForSide
  *
  * An item can be both moved and renamed (e.g., file "a.txt" in dir1 becomes "b.txt" in dir2)
  */
+// 機能: 項目が移動 / 名前変更されたかを判定する
 void RenameMoveDetection::CheckMovedOrRenamed(const CDiffContext& ctxt, const DIFFITEM& di, bool& moved, bool& renamed) const
 {
 	const int nDirs = ctxt.GetCompareDirs();
@@ -559,6 +573,7 @@ void RenameMoveDetection::CheckMovedOrRenamed(const CDiffContext& ctxt, const DI
  * This is used when an item is deleted or no longer part of the group.
  * The item and its children are removed from the group.
  */
+// 機能: 項目をグループから外す
 void RenameMoveDetection::RemoveItemFromGroup(DIFFITEM* pdi)
 {
 	m_renameMoveItemGroups[pdi->renameMoveGroupId].erase(pdi);
@@ -576,6 +591,7 @@ void RenameMoveDetection::RemoveItemFromGroup(DIFFITEM* pdi)
 /**
  * @brief Remove all rename/move groups and clear group IDs from items
  */
+// 機能: 全グループを削除する
 void RenameMoveDetection::RemoveAllGroups()
 {
 	for (auto& group : m_renameMoveItemGroups)

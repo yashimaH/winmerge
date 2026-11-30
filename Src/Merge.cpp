@@ -104,6 +104,7 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CMergeApp construction
 
+// 機能: アプリケーションを初期化する
 CMergeApp::CMergeApp() :
   m_bNeedIdleTimer(false)
 , m_pOpenTemplate(nullptr)
@@ -138,6 +139,7 @@ CMergeApp::CMergeApp() :
  * @return IniOptionsMgr if initial config file exists,
  *   CRegOptionsMgr otherwise.
  */
+// 機能: 設定の保存先 (レジストリ / INI) に応じた設定管理を作る
 static COptionsMgr *CreateOptionManager(const MergeCmdLineInfo& cmdInfo)
 {
 	String iniFilePath = cmdInfo.m_sIniFilepath;
@@ -153,6 +155,7 @@ static COptionsMgr *CreateOptionManager(const MergeCmdLineInfo& cmdInfo)
 	return new CRegOptionsMgr(_T("Thingamahoochie\\WinMerge\\"));
 }
 
+// 機能: 単一インスタンス用のミューテックスを作る
 HANDLE CMergeApp::CreateMutexHandle() const
 {
 	// Create exclusion mutex name
@@ -167,6 +170,7 @@ HANDLE CMergeApp::CreateMutexHandle() const
 	return CreateMutex(nullptr, FALSE, sMutexName.c_str());
 }
 
+// 機能: 起動中のインスタンスへコマンドラインを渡してアクティブにする
 static HWND ActivatePreviousInstanceAndSendCommandline(tchar_t* cmdLine)
 {
 	HWND hWnd = FindWindow(theApp.GetWindowClassName(), nullptr);
@@ -184,6 +188,7 @@ static HWND ActivatePreviousInstanceAndSendCommandline(tchar_t* cmdLine)
 	return hWnd;
 }
 
+// 機能: 前のインスタンスの終了を待つ
 static void WaitForExitPreviousInstance(HWND hWnd)
 {
 	DWORD dwProcessId = 0;
@@ -193,6 +198,7 @@ static void WaitForExitPreviousInstance(HWND hWnd)
 		WaitForSingleObject(hProcess, INFINITE);
 }
 
+// 機能: 最後の比較結果を終了コードに変換する
 static int ConvertLastCompareResultToExitCode(int nLastCompareResult)
 {
 	if (nLastCompareResult == 0)
@@ -202,6 +208,7 @@ static int ConvertLastCompareResultToExitCode(int nLastCompareResult)
 	return 2;
 }
 
+// 機能: メインウィンドウのクラス名を返す
 const tchar_t* CMergeApp::GetWindowClassName() const
 {
 	if (!m_sWindowClassName.empty())
@@ -220,6 +227,7 @@ const tchar_t* CMergeApp::GetWindowClassName() const
 	return m_sWindowClassName.c_str();
 }
 
+// 機能: ジャンプリストのタスクを作る
 std::vector<JumpList::Item> CMergeApp::CreateUserTasks(MergeCmdLineInfo::usertasksflags_t flags)
 {
 	std::vector<JumpList::Item> items;
@@ -242,6 +250,7 @@ std::vector<JumpList::Item> CMergeApp::CreateUserTasks(MergeCmdLineInfo::usertas
 	return items;
 }
 
+// 機能: アプリケーションを破棄する
 CMergeApp::~CMergeApp()
 {
 }
@@ -260,6 +269,7 @@ CMergeApp theApp;
  * @todo We could handle these failure situations more gratefully, i.e. show
  *  at least some error message to the user..
  */
+// 機能: 設定の読み込み、言語、フィルタ、テンプレート、メインウィンドウを準備し、コマンドラインを処理する (起動処理の本体)
 BOOL CMergeApp::InitInstance()
 {
 	// Prevents DLL hijacking
@@ -520,6 +530,7 @@ BOOL CMergeApp::InitInstance()
 	return bContinue;
 }
 
+// 機能: 構文解析器 (行単位 / tree-sitter) の生成器を登録する
 void CMergeApp::InitSyntaxParserFactories()
 {
 	using namespace LangServices;
@@ -548,6 +559,7 @@ void CMergeApp::InitSyntaxParserFactories()
 		registry.RegisterFactory(factory);
 }
 
+// 機能: コンソールに文字列を出力する
 void CMergeApp::OutputConsole(const String& message)
 {
 	if (AttachConsole(ATTACH_PARENT_PROCESS))
@@ -559,6 +571,7 @@ void CMergeApp::OutputConsole(const String& message)
 	}
 }
 
+// 機能: 「開く」画面のドキュメントテンプレートを返す
 CMultiDocTemplate* CMergeApp::GetOpenTemplate()
 {
 	// Open view
@@ -574,6 +587,7 @@ CMultiDocTemplate* CMergeApp::GetOpenTemplate()
 	return m_pOpenTemplate;
 }
 
+// 機能: テキスト比較のドキュメントテンプレートを返す
 CMultiDocTemplate* CMergeApp::GetDiffTemplate()
 {
 	// Merge Edit view
@@ -589,6 +603,7 @@ CMultiDocTemplate* CMergeApp::GetDiffTemplate()
 	return m_pDiffTemplate;
 }
 
+// 機能: バイナリ比較のドキュメントテンプレートを返す
 CMultiDocTemplate* CMergeApp::GetHexMergeTemplate()
 {
 	if (!m_pHexMergeTemplate)
@@ -604,6 +619,7 @@ CMultiDocTemplate* CMergeApp::GetHexMergeTemplate()
 	return m_pHexMergeTemplate;
 }
 
+// 機能: フォルダ比較のドキュメントテンプレートを返す
 CMultiDocTemplate* CMergeApp::GetDirTemplate()
 {
 	if (!m_pDirTemplate)
@@ -619,6 +635,7 @@ CMultiDocTemplate* CMergeApp::GetDirTemplate()
 	return m_pDirTemplate;
 }
 
+// 機能: 出力ペインのドキュメントテンプレートを返す
 CMultiDocTemplate* CMergeApp::GetOutputTemplate()
 {
 	if (!m_pOutputTemplate)
@@ -634,17 +651,20 @@ CMultiDocTemplate* CMergeApp::GetOutputTemplate()
 	return m_pOutputTemplate;
 }
 
+// 機能: 貢献者一覧のファイルを開く
 static void OpenContributersFile(int&)
 {
 	CMergeApp::OpenFileToExternalEditor(paths::ConcatPath(env::GetProgPath(), ContributorsPath));
 }
 
+// 機能: URL をブラウザで開く
 static void OpenUrl(int&)
 {
 	shell::Open(WinMergeURL);
 }
 
 // App command to run the dialog
+// 機能: バージョン情報ダイアログを表示する
 void CMergeApp::OnAppAbout()
 {
 	CAboutDlg aboutDlg;
@@ -664,6 +684,7 @@ void CMergeApp::OnAppAbout()
  * good place to do cleanups.
  * @return Application's exit value (returned from WinMain()).
  */
+// 機能: 終了時に一時ファイルの削除や設定の保存を行う
 int CMergeApp::ExitInstance()
 {
 	// Disable crash logging before shutdown (to avoid logging shutdown crashes)
@@ -697,6 +718,7 @@ int CMergeApp::ExitInstance()
 	return exitstatus;
 }
 
+// 機能: ログ用の文字列を作る
 static String makeLogString(const tchar_t* lpszPrompt, int result)
 {
 	const std::vector<String> Answers = {
@@ -718,6 +740,7 @@ static String makeLogString(const tchar_t* lpszPrompt, int result)
 	return msg;
 }
 
+// 機能: メッセージボックスを表示する (「今後表示しない」に対応)
 int CMergeApp::DoMessageBox(const tchar_t* lpszPrompt, UINT nType, UINT nIDPrompt, const tchar_t* lpszRegistryKey)
 {
 	// This is a convenient point for breakpointing !!!
@@ -764,11 +787,13 @@ int CMergeApp::DoMessageBox(const tchar_t* lpszPrompt, UINT nType, UINT nIDPromp
 	return result;
 }
 
+// 機能: メッセージボックスを表示する (ウィンドウ指定版)
 int CMergeApp::DoMessageBox(const tchar_t* lpszPrompt, UINT nType, UINT nIDPrompt)
 {
 	return DoMessageBox(lpszPrompt, nType, nIDPrompt, nullptr);
 }
 
+// 機能: アプリがアイドル状態かを判定する
 bool CMergeApp::IsReallyIdle() const
 {
 	if (!m_pDirTemplate)
@@ -787,6 +812,7 @@ bool CMergeApp::IsReallyIdle() const
     return idle;
 }
 
+// 機能: アイドル時の処理 (ファイル変更の確認など) を行う
 BOOL CMergeApp::OnIdle(LONG lCount)
 {
 	if (CWinApp::OnIdle(lCount))
@@ -835,6 +861,7 @@ BOOL CMergeApp::OnIdle(LONG lCount)
  * This function loads filter files from paths we know contain them.
  * @note User's filter location may not be set yet.
  */
+// 機能: ファイルフィルタを読み込む
 void CMergeApp::InitializeFileFilters()
 {
 	assert(m_pGlobalFileFilter != nullptr);
@@ -842,6 +869,7 @@ void CMergeApp::InitializeFileFilters()
 	m_pGlobalFileFilter->LoadAllFileFilters();
 }
 
+// 機能: コマンドラインで指定した設定を適用する
 void CMergeApp::ApplyCommandLineConfigOptions(MergeCmdLineInfo& cmdInfo)
 {
 	if (cmdInfo.m_bNoPrefs)
@@ -864,6 +892,7 @@ void CMergeApp::ApplyCommandLineConfigOptions(MergeCmdLineInfo& cmdInfo)
 	}
 }
 
+// 機能: 比較の種類を選ぶメニューを表示する
 bool CMergeApp::ShowCompareAsMenu(MergeCmdLineInfo& cmdInfo)
 {
 	CMenu menu;
@@ -923,6 +952,7 @@ bool CMergeApp::ShowCompareAsMenu(MergeCmdLineInfo& cmdInfo)
 	return true;
 }
 
+// 機能: コマンドラインで指定したダイアログを表示する
 void CMergeApp::ShowDialog(MergeCmdLineInfo::DialogType type)
 {
 	switch (type)
@@ -946,6 +976,7 @@ void CMergeApp::ShowDialog(MergeCmdLineInfo::DialogType type)
 /**
  * @brief Adjust file and folder paths for comparison.
  */
+// 機能: ファイルとフォルダの組み合わせのパスを補正する
 static PathContext AdjustFileFolderPaths(const PathContext& paths)
 {
 	PathContext pathsAdjusted = paths;
@@ -975,6 +1006,7 @@ static PathContext AdjustFileFolderPaths(const PathContext& paths)
  * @param [in] pMainFrame Pointer to application main frame.
  * @return `true` if we opened the compare, `false` if the compare was canceled.
  */
+// 機能: コマンドライン引数を解析して比較を開く
 bool CMergeApp::ParseArgsAndDoOpen(MergeCmdLineInfo& cmdInfo, CMainFrame* pMainFrame)
 {
 	bool bCompared = false;
@@ -1149,6 +1181,7 @@ bool CMergeApp::ParseArgsAndDoOpen(MergeCmdLineInfo& cmdInfo, CMainFrame* pMainF
 	return bCompared;
 }
 
+// 機能: 既定のコードページを設定から更新する
 void CMergeApp::UpdateDefaultCodepage(int cpDefaultMode, int cpCustomCodepage)
 {
 	int wLangId;
@@ -1179,6 +1212,7 @@ void CMergeApp::UpdateDefaultCodepage(int cpDefaultMode, int cpCustomCodepage)
 /**
  * @brief Send current option settings into codepage module
  */
+// 機能: 文字コード関係のモジュールを設定で更新する
 void CMergeApp::UpdateCodepageModule()
 {
 	// Get current codepage settings from the options module
@@ -1187,6 +1221,7 @@ void CMergeApp::UpdateCodepageModule()
 }
 
 /** @brief Open help from mainframe when user presses F1*/
+// 機能: ヘルプを開く
 void CMergeApp::OnHelp()
 {
 	ShowHelp();
@@ -1203,6 +1238,7 @@ void CMergeApp::OnHelp()
  * @param [in] file Full path to file to open.
  * @param [in] nLineNumber Line number to go to.
  */
+// 機能: ファイルを外部エディタで開く
 void CMergeApp::OpenFileToExternalEditor(const String& file, int nLineNumber/* = 1*/)
 {
 	String sCmd = env::ExpandEnvironmentVariables(GetOptionsMgr()->GetString(OPT_EXT_EDITOR_CMD));
@@ -1249,6 +1285,7 @@ void CMergeApp::OpenFileToExternalEditor(const String& file, int nLineNumber/* =
 }
 
 /** @brief Returns pointer to global file filter */
+// 機能: 共通のファイルフィルタを返す
 FileFilterHelper* CMergeApp::GetGlobalFileFilter()
 {
 	if (!m_pGlobalFileFilter)
@@ -1268,6 +1305,7 @@ FileFilterHelper* CMergeApp::GetGlobalFileFilter()
  * @brief Show Help - this is for opening help from outside mainframe.
  * @param [in] helpLocation Location inside help, if `nullptr` main help is opened.
  */
+// 機能: 指定位置のヘルプを開く
 void CMergeApp::ShowHelp(const tchar_t* helpLocation /*= nullptr*/)
 {
 	String sPath = paths::ConcatPath(env::GetProgPath(), strutils::format(DocsPath, I18n::GetLangName()));
@@ -1301,6 +1339,7 @@ void CMergeApp::ShowHelp(const tchar_t* helpLocation /*= nullptr*/)
  * @param [in] pszPath Full path to file to backup.
  * @return `true` if backup succeeds, or isn't just done.
  */
+// 機能: 保存前にバックアップファイルを作る
 bool CMergeApp::CreateBackup(bool bFolder, const String& pszPath)
 {
 	// Prepare backup options from registry settings
@@ -1343,6 +1382,7 @@ bool CMergeApp::CreateBackup(bool bFolder, const String& pszPath)
  * @sa CMainFrame::SyncFileToVCS()
  * @sa CMergeDoc::DoSave()
  */
+// 機能: 読み取り専用ファイルの保存方法を確認する
 int CMergeApp::HandleReadonlySave(String& strSavePath, bool bMultiFile,
 		bool &bApplyToAll)
 {
@@ -1419,6 +1459,7 @@ int CMergeApp::HandleReadonlySave(String& strSavePath, bool bMultiFile,
 	return nRetVal;
 }
 
+// 機能: 再圧縮のエラーメッセージを返す
 String CMergeApp::GetPackingErrorMessage(int pane, int paneCount, const String& path, const PackingInfo& plugin)
 {
 	return FileSaveHelper::GetPackingErrorMessage(pane, paneCount, path, plugin);
@@ -1429,6 +1470,7 @@ String CMergeApp::GetPackingErrorMessage(int pane, int paneCount, const String& 
  * @param [in] filepath Full path to file to check.
  * @return true if file is a projectfile.
  */
+// 機能: プロジェクトファイルかを判定する
 bool CMergeApp::IsProjectFile(const String& filepath)
 {
 	String ext;
@@ -1444,6 +1486,7 @@ bool CMergeApp::IsProjectFile(const String& filepath)
  *
  * Plugin arguments loaded from project files are considered potentially risky.
  */
+// 機能: プロジェクトにプラグイン引数があるかを判定する
 static bool ContainsPluginArguments(const String& pluginPipeline)
 {
 	String errorMessage;
@@ -1457,6 +1500,7 @@ static bool ContainsPluginArguments(const String& pluginPipeline)
 	return false;
 }
 
+// 機能: プラグイン引数付きのプロジェクトを開くか確認する
 static bool ConfirmOpeningProjectWithPluginArguments(const ProjectFile& project)
 {
 	bool hasRiskyPluginPipeline = false;
@@ -1488,6 +1532,7 @@ static bool ConfirmOpeningProjectWithPluginArguments(const ProjectFile& project)
 	return true;
 }
 
+// 機能: プロジェクトファイルを読み込む
 bool CMergeApp::LoadProjectFile(const String& sProject, ProjectFile &project)
 {
 	if (sProject.empty())
@@ -1511,6 +1556,7 @@ bool CMergeApp::LoadProjectFile(const String& sProject, ProjectFile &project)
 	return true;
 }
 
+// 機能: プロジェクトファイルに保存する
 bool CMergeApp::SaveProjectFile(const String& sProject, const ProjectFile &project)
 {
 	try
@@ -1534,6 +1580,7 @@ bool CMergeApp::SaveProjectFile(const String& sProject, const ProjectFile &proje
  * @param [in] sProject Full path to project file.
  * @return `true` if loading project file and starting compare succeeded.
  */
+// 機能: プロジェクトファイルを読み込んで比較を開く
 bool CMergeApp::LoadAndOpenProjectFile(const String& sProject, const String& sReportFile)
 {
 	ProjectFile project;
@@ -1666,6 +1713,7 @@ bool CMergeApp::LoadAndOpenProjectFile(const String& sProject, const String& sRe
  * @brief Adds specified file to the recent projects list.
  * @param [in] sPathName Path to project file
  */
+// 機能: プロジェクトを最近使った項目に追加する
 void CMergeApp::AddToRecentProjectsMRU(const tchar_t* sPathName)
 {
 	// sPathName will be added to the top of the MRU list.
@@ -1676,6 +1724,7 @@ void CMergeApp::AddToRecentProjectsMRU(const tchar_t* sPathName)
 	}
 }
 
+// 機能: 一時フォルダを設定する
 void CMergeApp::SetupTempPath()
 {
 	String instTemp = env::GetPerInstanceString(TempFolderPrefix);
@@ -1689,6 +1738,7 @@ void CMergeApp::SetupTempPath()
  * @brief Handles menu selection from recent projects list
  * @param [in] nID Menu ID of the selected item
  */
+// 機能: 最近使ったファイルを開く
 BOOL CMergeApp::OnOpenRecentFile(UINT nID)
 {
 	return LoadAndOpenProjectFile(static_cast<const tchar_t *>(m_pRecentFileList->m_arrNames[nID-ID_FILE_PROJECT_MRU_FIRST]));
@@ -1697,6 +1747,7 @@ BOOL CMergeApp::OnOpenRecentFile(UINT nID)
 /**
  * @brief Return if doc is in Merging/Editing mode
  */
+// 機能: マージモードかを返す
 bool CMergeApp::GetMergingMode() const
 {
 	return m_bMergingMode;
@@ -1705,12 +1756,14 @@ bool CMergeApp::GetMergingMode() const
 /**
  * @brief Set Merging/Editing mode
  */
+// 機能: マージモードを設定する
 void CMergeApp::SetMergingMode(bool bMergingMode)
 {
 	m_bMergingMode = bMergingMode;
 	GetOptionsMgr()->SaveOption(OPT_MERGE_MODE, m_bMergingMode);
 }
 
+// 機能: 設定から整数を読み込む
 UINT CMergeApp::GetProfileInt(const tchar_t* lpszSection, const tchar_t* lpszEntry, int nDefault)
 {
 	COptionsMgr *pOptions = GetOptionsMgr();
@@ -1720,6 +1773,7 @@ UINT CMergeApp::GetProfileInt(const tchar_t* lpszSection, const tchar_t* lpszEnt
 	return pOptions->GetInt(name);
 }
 
+// 機能: 設定に整数を書き込む
 BOOL CMergeApp::WriteProfileInt(const tchar_t* lpszSection, const tchar_t* lpszEntry, int nValue)
 {
 	COptionsMgr *pOptions = GetOptionsMgr();
@@ -1729,6 +1783,7 @@ BOOL CMergeApp::WriteProfileInt(const tchar_t* lpszSection, const tchar_t* lpszE
 	return pOptions->SaveOption(name, nValue) == COption::OPT_OK;
 }
 
+// 機能: 設定から文字列を読み込む
 CString CMergeApp::GetProfileString(const tchar_t* lpszSection, const tchar_t* lpszEntry, const tchar_t* lpszDefault)
 {
 	COptionsMgr *pOptions = GetOptionsMgr();
@@ -1738,6 +1793,7 @@ CString CMergeApp::GetProfileString(const tchar_t* lpszSection, const tchar_t* l
 	return pOptions->GetString(name).c_str();
 }
 
+// 機能: 設定に文字列を書き込む
 BOOL CMergeApp::WriteProfileString(const tchar_t* lpszSection, const tchar_t* lpszEntry, const tchar_t* lpszValue)
 {
 	COptionsMgr *pOptions = GetOptionsMgr();
@@ -1756,11 +1812,13 @@ BOOL CMergeApp::WriteProfileString(const tchar_t* lpszSection, const tchar_t* lp
 	return TRUE;
 }
 
+// 機能: 終了待ちのスレッドを登録する
 void CMergeApp::AddZombieThread(CWinThread* pThread)
 { 
 	m_threads.push_back(pThread);
 }
 
+// 機能: 登録したスレッドの終了を待つ
 bool CMergeApp::WaitZombieThreads()
 { 
 	bool terminated = true;
@@ -1774,6 +1832,7 @@ bool CMergeApp::WaitZombieThreads()
 	return terminated;
 }
 
+// 機能: 独自のシステム色を読み直す
 void CMergeApp::ReloadCustomSysColors()
 {
 	SysColorHook::Unhook(AfxGetInstanceHandle());

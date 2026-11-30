@@ -17,6 +17,7 @@
 // CLoadSaveCodepageDlg dialog
 
 
+// 機能: 文字コード選択ダイアログを初期化する
 CLoadSaveCodepageDlg::CLoadSaveCodepageDlg(int nFiles, CWnd* pParent /*= nullptr*/)
 : CTrDialog(CLoadSaveCodepageDlg::IDD, pParent)
 , m_bAffectsLeft(true)
@@ -36,6 +37,7 @@ CLoadSaveCodepageDlg::CLoadSaveCodepageDlg(int nFiles, CWnd* pParent /*= nullptr
 	//}}AFX_DATA_INIT
 }
 
+// 機能: 対象ペインのチェックボックスの文言を設定する
 void CLoadSaveCodepageDlg::SetLeftRightAffectStrings(const String & sAffectsLeft, const String & sAffectsMiddle, const String & sAffectsRight)
 {
 	m_sAffectsLeftString = sAffectsLeft;
@@ -43,6 +45,7 @@ void CLoadSaveCodepageDlg::SetLeftRightAffectStrings(const String & sAffectsLeft
 	m_sAffectsRightString = sAffectsRight;
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CLoadSaveCodepageDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CTrDialog::DoDataExchange(pDX);
@@ -78,6 +81,7 @@ END_MESSAGE_MAP()
  * @brief Handler for WM_INITDIALOG; conventional location to initialize controls
  * At this point dialog and control windows exist
  */
+// 機能: ダイアログを初期化し、コードページ一覧を用意する
 BOOL CLoadSaveCodepageDlg::OnInitDialog() 
 {
 	CTrDialog::OnInitDialog();
@@ -125,6 +129,7 @@ BOOL CLoadSaveCodepageDlg::OnInitDialog()
 /**
  * @brief If user unchecks left, then check right (to ensure never have nothing checked)
  */
+// 機能: 左が外されたら右を選択して必ず 1 つは対象にする
 void CLoadSaveCodepageDlg::OnAffectsLeftBtnClicked()
 {
 	if (m_AffectsLeftBtn.GetCheck() != BST_CHECKED)
@@ -145,6 +150,7 @@ void CLoadSaveCodepageDlg::OnAffectsLeftBtnClicked()
 /**
  * @brief If user unchecks middle, then check right (to ensure never have nothing checked)
  */
+// 機能: 中央が外されたら右を選択して必ず 1 つは対象にする
 void CLoadSaveCodepageDlg::OnAffectsMiddleBtnClicked()
 {
 	if (m_AffectsMiddleBtn.GetCheck() != BST_CHECKED)
@@ -160,6 +166,7 @@ void CLoadSaveCodepageDlg::OnAffectsMiddleBtnClicked()
 /**
  * @brief If user unchecks right, then check left (to ensure never have nothing checked)
  */
+// 機能: 右が外されたら左を選択して必ず 1 つは対象にする
 void CLoadSaveCodepageDlg::OnAffectsRightBtnClicked()
 {
 	if (m_AffectsRightBtn.GetCheck() != BST_CHECKED)
@@ -180,11 +187,13 @@ void CLoadSaveCodepageDlg::OnAffectsRightBtnClicked()
 /**
  * @brief Disable save group if save codepage slaved to load codepage
  */
+// 機能: 保存も読み込みと同じ文字コードにするかを切り替える
 void CLoadSaveCodepageDlg::OnLoadSaveSameCodepage()
 {
 	UpdateSaveGroup();
 }
 
+// 機能: 読み込み用の文字コード一覧の選択を処理する
 LRESULT CLoadSaveCodepageDlg::OnLoadCodepages(WPARAM, LPARAM)
 {
 	CComboBox combol, combos;
@@ -213,6 +222,7 @@ LRESULT CLoadSaveCodepageDlg::OnLoadCodepages(WPARAM, LPARAM)
 /**
  * @brief Disable save group if save codepage slaved to load codepage
  */
+// 機能: 保存用の文字コード欄の有効状態を更新する
 void CLoadSaveCodepageDlg::UpdateSaveGroup()
 {
 	UpdateDataFromWindow();
@@ -227,6 +237,7 @@ void CLoadSaveCodepageDlg::UpdateSaveGroup()
 /**
  * @brief User pressed Ok, ensure data members set correctly
  */
+// 機能: OK で選択内容を確定する
 void CLoadSaveCodepageDlg::OnOK ()
 {
 	CTrDialog::OnOK();

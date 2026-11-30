@@ -26,6 +26,7 @@
  * @param [out] flag Tells whether param is the name of a flag.
  * @return Points to the remaining portion of the command line.
  */
+// 機能: コマンドラインから引数を 1 つ取り出す
 const tchar_t *MergeCmdLineInfo::EatParam(const tchar_t *p, String &param, bool *flag /*= nullptr*/)
 {
 	if (p != nullptr && *(p += tc::tcsspn(p, _T(" \t\r\n"))) == _T('\0'))
@@ -108,6 +109,7 @@ const tchar_t *MergeCmdLineInfo::EatParam(const tchar_t *p, String &param, bool 
  * @param [in] value Default value in case none is specified.
  * @return Points to the remaining portion of the command line.
  */
+// 機能: /xxx 形式のオプション値を設定に反映する
 const tchar_t *MergeCmdLineInfo::SetOption(const tchar_t *q, const String& key, const tchar_t *value)
 {
 	if (!q)
@@ -122,6 +124,7 @@ const tchar_t *MergeCmdLineInfo::SetOption(const tchar_t *q, const String& key, 
 	return q;
 }
 
+// 機能: /cfg で指定した設定を記録する
 const tchar_t *MergeCmdLineInfo::SetConfig(const tchar_t *q)
 {
 	String s;
@@ -142,6 +145,7 @@ const tchar_t *MergeCmdLineInfo::SetConfig(const tchar_t *q)
  * @brief MergeCmdLineParser's constructor.
  * @param [in] q Points to the beginning of the command line.
  */
+// 機能: コマンドラインを解析する
 MergeCmdLineInfo::MergeCmdLineInfo(const tchar_t* q)
 	: m_nCmdShow(SHOWNORMAL)
 	, m_nWindowType(AUTOMATIC)
@@ -175,6 +179,7 @@ MergeCmdLineInfo::MergeCmdLineInfo(const tchar_t* q)
  * are converted if needed, shortcuts expanded etc.
  * @param [in] path Path string to add.
  */
+// 機能: 比較するパスを追加する
 void MergeCmdLineInfo::AddPath(const String &path)
 {
 	String param(path);
@@ -210,6 +215,7 @@ void MergeCmdLineInfo::AddPath(const String &path)
  * @brief Parse native WinMerge command line.
  * @param [in] p Points into the command line.
  */
+// 機能: WinMerge のコマンドライン (パス、/dl /dr /o /u などのオプション) を解析する
 void MergeCmdLineInfo::ParseWinMergeCmdLine(const tchar_t *q)
 {
 	String param;

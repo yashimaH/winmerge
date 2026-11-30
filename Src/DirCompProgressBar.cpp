@@ -21,6 +21,7 @@ static const UINT IDT_UPDATE = 1;
 static const UINT UPDATE_INTERVAL = 600;
 
 /** @brief Reset all UI fields to zero. */
+// 機能: 表示項目を 0 に戻す
 void DirCompProgressBar::ClearStat()
 {
 	m_prevState = CompareStats::STATE_IDLE;
@@ -37,6 +38,7 @@ void DirCompProgressBar::ClearStat()
  * @brief Constructor.
  * @param [in] pParent Parent window for progress dialog.
  */
+// 機能: 比較の進捗表示を初期化する
 DirCompProgressBar::DirCompProgressBar()
 : m_bCompareReady(false)
 , m_prevState(CompareStats::STATE_IDLE)
@@ -47,6 +49,7 @@ DirCompProgressBar::DirCompProgressBar()
 {
 }
 
+// 機能: 進捗表示を破棄する
 DirCompProgressBar::~DirCompProgressBar()
 {
 #ifdef __ITaskbarList3_INTERFACE_DEFINED__
@@ -72,6 +75,7 @@ END_MESSAGE_MAP()
  * Center the dialog to main window.
  * @return TRUE (see the comment inside function).
  */
+// 機能: 進捗表示のダイアログバーを作る
 BOOL DirCompProgressBar::Create(CWnd* pParentWnd)
 {
 	if (! CTrDialogBar::Create(pParentWnd, DirCompProgressBar::IDD, 
@@ -87,6 +91,7 @@ BOOL DirCompProgressBar::Create(CWnd* pParentWnd)
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }
 
+// 機能: 進捗の状態を設定する
 void DirCompProgressBar::SetProgressState(int comparedItems, int totalItems)
 {
 	CProgressCtrl *pProg = (CProgressCtrl*) GetDlgItem(IDC_PROGRESSCOMPARE);
@@ -108,6 +113,7 @@ void DirCompProgressBar::SetProgressState(int comparedItems, int totalItems)
 #endif
 }
 
+// 機能: 使用できる CPU コア数の上限を設定する
 void DirCompProgressBar::SetNumberOfCPUCoresToUseMax(int max)
 {
 	CComboBox * cbo = (CComboBox *)GetDlgItem(IDC_COMPARISON_CPUCORES);
@@ -118,6 +124,7 @@ void DirCompProgressBar::SetNumberOfCPUCoresToUseMax(int max)
 		cbo->AddString(strutils::format(_T("%3d"), i).c_str());
 }
 
+// 機能: 使用する CPU コア数を返す
 int DirCompProgressBar::GetNumberOfCPUCoresToUse() const
 {
 	CComboBox * cbo = (CComboBox *)GetDlgItem(IDC_COMPARISON_CPUCORES);
@@ -126,6 +133,7 @@ int DirCompProgressBar::GetNumberOfCPUCoresToUse() const
 	return cbo->GetCurSel() + 1;
 }
 
+// 機能: 使用する CPU コア数を設定する
 void DirCompProgressBar::SetNumberOfCPUCoresToUse(int num)
 {
 	CComboBox * cbo = (CComboBox *)GetDlgItem(IDC_COMPARISON_CPUCORES);
@@ -138,6 +146,7 @@ void DirCompProgressBar::SetNumberOfCPUCoresToUse(int num)
  * Handle timer messages. When timer fires, update the dialog.
  * @param [in] nIDEvent ID of the timer that fired.
  */
+// 機能: 一定間隔で比較統計を表示に反映する
 void DirCompProgressBar::OnTimer(UINT_PTR nIDEvent)
 {
 	if (nIDEvent == IDT_UPDATE)
@@ -198,6 +207,7 @@ void DirCompProgressBar::OnTimer(UINT_PTR nIDEvent)
 /**
  * @brief Start timer for UI updating.
  */
+// 機能: 表示更新のタイマーを開始する
 void DirCompProgressBar::StartUpdating()
 {
 	ClearStat();
@@ -207,11 +217,13 @@ void DirCompProgressBar::StartUpdating()
 /**
  * @brief Stop timer updating UI.
  */
+// 機能: 表示更新のタイマーを止める
 void DirCompProgressBar::EndUpdating()
 {
 	KillTimer(IDT_UPDATE);
 }
 
+// 機能: 一時停止状態を表示する
 void DirCompProgressBar::SetPaused(bool paused)
 {
 	ShowDlgItem(IDC_COMPARISON_PAUSE, !paused);

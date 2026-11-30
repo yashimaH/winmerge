@@ -20,6 +20,7 @@ static const tchar_t LineFiltersRegPath[] = _T("LineFilters");
 /**
  * @brief Default constructor.
  */
+// 機能: 空の行フィルタ一覧を作る
 LineFiltersList::LineFiltersList()
 : m_pOptionsMgr(nullptr)
 {
@@ -35,6 +36,7 @@ LineFiltersList::~LineFiltersList() = default;
  * @param [in] filter Filter string to add.
  * @param [in] enabled Is filter enabled?
  */
+// 機能: 行フィルタを一覧に追加する
 void LineFiltersList::AddFilter(const String& filter, bool enabled)
 {
 	auto item = std::make_shared<LineFilterItem>(LineFilterItem());
@@ -49,6 +51,7 @@ void LineFiltersList::AddFilter(const String& filter, bool enabled)
  * @return Filter item from the index. If the index is beyond table limit,
  *  return the last item in the list.
  */
+// 機能: 指定番号の行フィルタを返す
 const LineFilterItem & LineFiltersList::GetAt(size_t ind) const
 {
 	if (ind < m_items.size())
@@ -63,6 +66,7 @@ const LineFilterItem & LineFiltersList::GetAt(size_t ind) const
  * list are removed and new items added from the given list.
  * @param [in] list List to clone.
  */
+// 機能: 別の一覧から行フィルタを複製する
 void LineFiltersList::CloneFrom(const LineFiltersList *list)
 {
 	Empty();
@@ -80,6 +84,7 @@ void LineFiltersList::CloneFrom(const LineFiltersList *list)
  * @param [in] list List to compare.
  * @return true if lists are identical, false otherwise.
  */
+// 機能: 2 つの行フィルタ一覧が同じかを判定する
 bool LineFiltersList::Compare(const LineFiltersList *list) const
 {
 	if (list->GetCount() != GetCount())
@@ -103,6 +108,7 @@ bool LineFiltersList::Compare(const LineFiltersList *list) const
  * @brief Read filter list from the options system.
  * @param [in] pOptionsMgr Pointer to options system.
  */
+// 機能: 設定から行フィルタ一覧を読み込む
 void LineFiltersList::Initialize(COptionsMgr *pOptionsMgr)
 {
 	assert(pOptionsMgr != nullptr);
@@ -134,6 +140,7 @@ void LineFiltersList::Initialize(COptionsMgr *pOptionsMgr)
 /**
  * @brief Save linefilters to options system.
  */
+// 機能: 行フィルタ一覧を設定に保存する
 void LineFiltersList::SaveFilters()
 {
 	assert(m_pOptionsMgr != nullptr);
@@ -174,6 +181,7 @@ void LineFiltersList::SaveFilters()
 	}
 }
 
+// 機能: 有効な行フィルタから正規表現リストを作る
 std::shared_ptr<FilterList> LineFiltersList::MakeFilterList(bool throwIfInvalid)
 {
 	int i = 0;

@@ -25,6 +25,7 @@ namespace strutils
  * @param [in] str String to convert to lower case.
  * @return Lower case string.
  */
+// 機能: 小文字に変換した文字列を返す
 String makelower(const String &str)
 {
 	String ret(str);
@@ -39,6 +40,7 @@ String makelower(const String &str)
  * @param [in] str String to convert to upper case.
  * @return upper case string.
  */
+// 機能: 大文字に変換した文字列を返す
 String makeupper(const String &str)
 {
 	String ret(str);
@@ -48,6 +50,7 @@ String makeupper(const String &str)
 	return ret;
 }
 
+// 機能: メニュー文字列からアクセスキー (&) を取り除く
 String strip_hot_key(const String& str)
 {
 	String str2 = str;
@@ -60,6 +63,7 @@ String strip_hot_key(const String& str)
 	return str2;
 }
 
+// 機能: char 文字列を String に変換する
 tchar_t from_charstr(const String& str)
 {
 	tchar_t ch = 0;
@@ -93,6 +97,7 @@ tchar_t from_charstr(const String& str)
 	return ch;
 }
 
+// 機能: String を char 文字列に変換する
 String to_charstr(tchar_t ch)
 {
 	if (iscntrl(ch))
@@ -100,6 +105,7 @@ String to_charstr(tchar_t ch)
 	return String(1, ch);
 }
 
+// 機能: 文字列を正規表現でエスケープする
 String to_regex(const String& text)
 {
 	String ret;
@@ -138,6 +144,7 @@ String to_regex(const String& text)
  * @param [in] find A string to search and replace with another (@p replace).
  * @param [in] replace A string used to replace original (@p find).
  */
+// 機能: 文字列中の部分文字列を置換する
 void replace(String &target, const String &find, const String &replace)
 {
 	const String::size_type find_len = find.length();
@@ -156,6 +163,7 @@ void replace(String &target, const String &find, const String &replace)
  * @param [in] chars - characters to search for
  * @param [in] rep - String to replace
  */
+// 機能: 指定した文字を別の文字列に置換する
 void replace_chars(String& str, const tchar_t* chars, const tchar_t *rep)
 {
 	String::size_type pos = 0;
@@ -177,6 +185,7 @@ void replace_chars(String& str, const tchar_t* chars, const tchar_t *rep)
  * @param [in] str2 Second string to compare.
  * @return As strcmp(), 0 if strings match.
  */
+// 機能: 大小文字を区別せずに比較する
 int compare_nocase(const String &str1, const String &str2)
 {
 	return tc::tcsicoll(str1.c_str(), str2.c_str());
@@ -189,6 +198,7 @@ int compare_nocase(const String &str1, const String &str2)
  * @param [in] str2 Second string to compare.
  * @return As strcmp(), 0 if strings match.
  */
+// 機能: 数字を数値として比較する (エクスプローラ風の並び)
 int compare_logical(const String& str1, const String& str2)
 {
 	return tc::tcscmplogical(str1.c_str(), str2.c_str());
@@ -199,6 +209,7 @@ int compare_logical(const String& str1, const String& str2)
  * @param [in] str the original string.
  * @return Trimmed string.
  */
+// 機能: 前後の空白を取り除く
 String trim_ws(const String & str)
 {
 	if (str.empty())
@@ -229,6 +240,7 @@ String trim_ws(const String & str)
  * @param [in] str the original string.
  * @return Trimmed string.
  */
+// 機能: 先頭の空白を取り除く
 String trim_ws_begin(const String & str)
 {
 	if (str.empty())
@@ -249,6 +261,7 @@ String trim_ws_begin(const String & str)
  * @param [in] str the original string.
  * @return Trimmed string.
  */
+// 機能: 末尾の空白を取り除く
 String trim_ws_end(const String & str)
 {
 	if (str.empty())
@@ -264,6 +277,7 @@ String trim_ws_end(const String & str)
 	return result;
 }
 
+// 機能: 可変引数で printf 形式の書式化を行う
 String format_arg_list(const tchar_t *fmt, va_list args)
 {
 	if (fmt == nullptr)
@@ -285,6 +299,7 @@ String format_arg_list(const tchar_t *fmt, va_list args)
  * @brief printf()-style formatting for STL string.
  * Use this function to format String:s in printf() style.
  */
+// 機能: printf 形式で String を書式化する
 String format_varg(const tchar_t *fmt, ...)
 {
 	va_list args;
@@ -294,6 +309,7 @@ String format_varg(const tchar_t *fmt, ...)
 	return s;
 }
 
+// 機能: %1 %2 形式の書式に文字列を埋め込む
 String format_strings(const String& fmt, const String *args[], size_t nargs)
 {
 	String str;
@@ -320,12 +336,14 @@ String format_strings(const String& fmt, const String *args[], size_t nargs)
 	return str;
 }
 
+// 機能: %1 に文字列を埋め込む
 String format_string1(const String& fmt, const String& arg1)
 {
 	const String* args[] = {&arg1};
 	return format_strings(fmt, args, 1);
 }
 
+// 機能: %1 %2 に文字列を埋め込む
 String format_string2(const String& fmt, const String& arg1, const String& arg2)
 {
 	const String* args[] = {&arg1, &arg2};
@@ -340,6 +358,7 @@ String format_string2(const String& fmt, const String& arg1, const String& arg2)
  * @param [in] arg3 Value of "%3" of fmt.
  * @return Formatted output string.
  */
+// 機能: %1 %2 %3 に文字列を埋め込む
 String format_string3(const String& fmt, const String& arg1, const String& arg2, const String& arg3)
 {
 	const String* args[] = { &arg1, &arg2, &arg3 };

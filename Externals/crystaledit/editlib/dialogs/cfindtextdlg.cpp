@@ -39,6 +39,7 @@
 /////////////////////////////////////////////////////////////////////////////
 // CFindTextDlg dialog
 
+// 機能: 検索ダイアログを初期化する
 CFindTextDlg::CFindTextDlg (CCrystalTextView * pBuddy)
 : CDialog (CFindTextDlg::IDD, nullptr)
 , m_pBuddy(pBuddy)
@@ -54,6 +55,7 @@ CFindTextDlg::CFindTextDlg (CCrystalTextView * pBuddy)
   Create(CFindTextDlg::IDD,pBuddy);
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CFindTextDlg::
 DoDataExchange (CDataExchange * pDX)
 {
@@ -76,6 +78,7 @@ DoDataExchange (CDataExchange * pDX)
   //}}AFX_DATA_MAP
 }
 
+// 機能: 正規表現の指定に応じて単語単位の指定を切り替える
 void CFindTextDlg::
 UpdateRegExp ()
 {
@@ -90,6 +93,7 @@ UpdateRegExp ()
     }
 }
 
+// 機能: 検索を実行する
 void CFindTextDlg::
 FindText (int nDirection)
 {
@@ -132,16 +136,19 @@ END_MESSAGE_MAP ()
 /////////////////////////////////////////////////////////////////////////////
 // CFindTextDlg message handlers
 
+// 機能: 次を検索する
 void CFindTextDlg::OnOK ()
 {
   FindText (1);
 }
 
+// 機能: 前を検索する
 void CFindTextDlg::OnFindPrev ()
 {
   FindText (0);
 }
 
+// 機能: 検索文字列の変更を処理する
 void CFindTextDlg::
 OnChangeEditText ()
 {
@@ -150,6 +157,7 @@ OnChangeEditText ()
   UpdateControls();
 }
 
+// 機能: 履歴からの選択を処理する
 void CFindTextDlg::
 OnChangeSelected ()
 {
@@ -164,6 +172,7 @@ OnChangeSelected ()
 }
 
 
+// 機能: ダイアログを初期化する
 BOOL CFindTextDlg::
 OnInitDialog ()
 {
@@ -188,12 +197,14 @@ OnInitDialog ()
   return true;
 }
 
+// 機能: 前回の検索条件を返す
 LastSearchInfos * CFindTextDlg::
 GetLastSearchInfos() 
 {
   return &lastSearch;
 }
 
+// 機能: ダイアログを閉じる
 void CFindTextDlg::
 OnCancel ()
 {
@@ -202,6 +213,7 @@ OnCancel ()
   m_pBuddy->SetFocus ();
 }
 
+// 機能: 正規表現の指定を切り替える
 void CFindTextDlg::
 OnRegExp ()
 {
@@ -214,6 +226,7 @@ OnRegExp ()
 //
 // Update controls, enabling/disabling according to what's appropriate
 //
+// 機能: 項目の有効状態を更新する
 void CFindTextDlg::
 UpdateControls()
 {
@@ -226,6 +239,7 @@ UpdateControls()
 //
 // Last search functions
 //
+// 機能: 前回の検索条件を保存する
 void CFindTextDlg::
 SetLastSearch (const tchar_t* sText, bool bMatchCase, bool bWholeWord, bool bRegExp, int nDirection)
 {
@@ -239,12 +253,14 @@ SetLastSearch (const tchar_t* sText, bool bMatchCase, bool bWholeWord, bool bReg
 }
 
 
+// 機能: 前回の検索条件を更新する
 void CFindTextDlg::
 UpdateLastSearch ()
 {
   SetLastSearch (m_sText, m_bMatchCase, m_bWholeWord, m_bRegExp, m_nDirection);
 }
 
+// 機能: 前回の検索条件を使う
 void CFindTextDlg::
 UseLastSearch () 
 {

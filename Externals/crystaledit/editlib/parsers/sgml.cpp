@@ -91,18 +91,21 @@ static const tchar_t * s_apszUser1KeywordList[] =
     _T ("SECTION"),
   };
 
+// 機能: SGML のキーワードかを判定する
 static bool
 IsSgmlKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszSgmlKeywordList, pszChars, nLength);
 }
 
+// 機能: SGML のユーザー定義キーワード 1 (組み込み関数など) かを判定する
 static bool
 IsUser1Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszUser1KeywordList, pszChars, nLength);
 }
 
+// 機能: SGML の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineSgml (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

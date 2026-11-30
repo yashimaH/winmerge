@@ -12,6 +12,7 @@
 
 namespace Options { namespace DirColors {
 
+// 機能: フォルダ比較の結果ごとの色の既定値を登録する
 void Init(COptionsMgr *pOptionsMgr)
 {
 	int defaultTextColor = static_cast<int>(GetSysColor(COLOR_WINDOWTEXT));
@@ -27,6 +28,7 @@ void Init(COptionsMgr *pOptionsMgr)
 	pOptionsMgr->InitOption(OPT_DIRCLR_USE_COLORS, true);
 }
 
+// 機能: フォルダ比較の色を設定から読み込む
 void Load(const COptionsMgr *pOptionsMgr, DIRCOLORSETTINGS& colors)
 {
 	colors.clrDirItemEqual = pOptionsMgr->GetInt(OPT_DIRCLR_ITEM_EQUAL);
@@ -40,6 +42,7 @@ void Load(const COptionsMgr *pOptionsMgr, DIRCOLORSETTINGS& colors)
 	colors.clrDirMargin = pOptionsMgr->GetInt(OPT_DIRCLR_MARGIN);
 }
 
+// 機能: フォルダ比較の色を設定に保存する
 void Save(COptionsMgr *pOptionsMgr, const DIRCOLORSETTINGS& colors)
 {
 	pOptionsMgr->SaveOption(OPT_DIRCLR_ITEM_EQUAL, (int)colors.clrDirItemEqual);

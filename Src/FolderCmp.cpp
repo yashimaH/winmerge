@@ -25,6 +25,7 @@ using CompareEngines::TimeSizeCompare;
 using CompareEngines::ExistenceCompare;
 using CompareEngines::ImageCompare;
 
+// 機能: フォルダ比較の 1 項目比較器を初期化する
 FolderCmp::FolderCmp(CDiffContext *pCtxt)
 : m_pCtxt(pCtxt)
 {
@@ -32,6 +33,7 @@ FolderCmp::FolderCmp(CDiffContext *pCtxt)
 
 FolderCmp::~FolderCmp() = default;
 
+// 機能: 比較エラーを記録する
 void FolderCmp::LogError(const DIFFITEM& di)
 {
 	PathContext paths;
@@ -51,6 +53,7 @@ void FolderCmp::LogError(const DIFFITEM& di)
  * @param [in] pCtxt Pointer to compare context.
  * @param [in, out] di Compared files with associated data.
  */
+// 機能: プラグイン適用などの準備をして、比較方法に応じてファイルを比較し、結果コードを返す
 void FolderCmp::prepAndCompareFiles(DIFFITEM &di)
 {
 	int nCompMethod = m_pCtxt->GetCompareMethod();

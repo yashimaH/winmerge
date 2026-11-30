@@ -11,15 +11,18 @@
 #include "editreg.h"
 #include <algorithm>
 
+// 機能: マーカー管理を初期化する
 CCrystalTextMarkers::CCrystalTextMarkers() :
 	m_enabled(true)
 {
 }
 
+// 機能: マーカー管理を破棄する
 CCrystalTextMarkers::~CCrystalTextMarkers()
 {
 }
 
+// 機能: マーカー (強調する文字列と色) を設定する
 bool CCrystalTextMarkers::SetMarker(const tchar_t *pKey, const CString& sFindWhat, findtext_flags_t dwFlags, enum COLORINDEX nBgColorIndex, bool bUserDefined, bool bVisible)
 {
 	Marker marker = { sFindWhat, dwFlags, nBgColorIndex, bUserDefined, bVisible };
@@ -27,16 +30,19 @@ bool CCrystalTextMarkers::SetMarker(const tchar_t *pKey, const CString& sFindWha
 	return true;
 }
 
+// 機能: マーカーを削除する
 void CCrystalTextMarkers::DeleteMarker(const tchar_t *pKey)
 {
 	m_markers.erase(pKey);
 }
 
+// 機能: 全マーカーを削除する
 void CCrystalTextMarkers::DeleteAllMarker()
 {
 	m_markers.clear();
 }
 
+// 機能: 新しいマーカー ID を作る
 CString CCrystalTextMarkers::MakeNewId() const
 {
 	int id_max = 0;
@@ -54,6 +60,7 @@ CString CCrystalTextMarkers::MakeNewId() const
 	return newid;
 }
 
+// 機能: マーカーを表示するビューを登録する
 void CCrystalTextMarkers::AddView(CCrystalTextView *pView)
 {
 	auto it = std::find(m_views.begin(), m_views.end(), pView);
@@ -61,6 +68,7 @@ void CCrystalTextMarkers::AddView(CCrystalTextView *pView)
 		m_views.push_back(pView);
 }
 
+// 機能: ビューの登録を解除する
 void CCrystalTextMarkers::DeleteView(CCrystalTextView *pView)
 {
 	auto it = std::find(m_views.begin(), m_views.end(), pView);
@@ -68,12 +76,14 @@ void CCrystalTextMarkers::DeleteView(CCrystalTextView *pView)
 		m_views.erase(it);
 }
 
+// 機能: 全ビューを再描画する
 void CCrystalTextMarkers::UpdateViews()
 {
 	for (auto& pView : m_views)
 		pView->UpdateView(nullptr, nullptr, 0, -1);
 }
 
+// 機能: マーカーを文字列に変換する
 CString CCrystalTextMarkers::Serialize() const
 {
 	CString text;
@@ -92,6 +102,7 @@ CString CCrystalTextMarkers::Serialize() const
 	return text;
 }
 
+// 機能: 文字列からマーカーを復元する
 bool CCrystalTextMarkers::Deserialize(const CString& value)
 {
 	for (const auto& marker : m_markers)
@@ -142,11 +153,13 @@ bool CCrystalTextMarkers::Deserialize(const CString& value)
 	return true;
 }
 
+// 機能: マーカーを設定に保存する
 bool CCrystalTextMarkers::SaveToRegistry() const
 {
     return AfxGetApp()->WriteProfileString (EDITPAD_SECTION, _T ("Marker") + m_sGroupName, Serialize());
 }
 
+// 機能: マーカーを設定から読み込む
 bool CCrystalTextMarkers::LoadFromRegistry()
 {
 	auto value = AfxGetApp()->GetProfileString (EDITPAD_SECTION, _T ("Marker") + m_sGroupName, _T(""));

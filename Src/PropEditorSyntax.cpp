@@ -18,6 +18,7 @@
  * @brief Constructor.
  * @param [in] optionsMgr Pointer to options manager for handling options.
  */
+// 機能: 構文ハイライト設定ページを初期化する
 PropEditorSyntax::PropEditorSyntax(COptionsMgr *optionsMgr)
 : OptionsPanel(optionsMgr, PropEditorSyntax::IDD)
   , m_init(false)
@@ -27,6 +28,7 @@ PropEditorSyntax::PropEditorSyntax(COptionsMgr *optionsMgr)
 /** 
  * @brief Function handling dialog data exchange between GUI and variables.
  */
+// 機能: ダイアログ項目とデータを交換する
 void PropEditorSyntax::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -46,6 +48,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Reads options values from storage to UI.
  */
+// 機能: 設定から拡張子設定を読み込む
 void PropEditorSyntax::ReadOptions()
 {
 	Options::EditorSyntax::Load(GetOptionsMgr(), m_Extension);
@@ -54,6 +57,7 @@ void PropEditorSyntax::ReadOptions()
 /** 
  * @brief Writes options values from UI to storage.
  */
+// 機能: 拡張子設定を設定に書き込む
 void PropEditorSyntax::WriteOptions()
 {
 	if (m_init)
@@ -69,6 +73,7 @@ void PropEditorSyntax::WriteOptions()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: 項目を初期化する
 BOOL PropEditorSyntax::OnInitDialog()
 {
 	OptionsPanel::OnInitDialog();
@@ -83,6 +88,7 @@ BOOL PropEditorSyntax::OnInitDialog()
 /**
  * @brief Initialize listcontrol containing file type extension settings.
  */
+// 機能: 構文種別と拡張子の一覧を作る
 void PropEditorSyntax::InitList()
 {
 	// Show selection across entire row.
@@ -121,6 +127,7 @@ void PropEditorSyntax::InitList()
 /**
  * @brief Sets options to defaults
  */
+// 機能: 既定値に戻す
 void PropEditorSyntax::OnDefaults()
 {
 	Options::EditorSyntax::GetDefaults(GetOptionsMgr(), m_Extension);

@@ -15,6 +15,7 @@ class DIFFITEM;
 class DirItemWithIndexIterator : public std::iterator<std::forward_iterator_tag, std::pair<int, DIFFITEM *> >
 {
 public:
+	// 機能: 終端を表すイテレータを作る
 	explicit DirItemWithIndexIterator(IListCtrl *pList, int sel = -1, bool selected = false, bool reverse = false) :
 	  m_pList(pList), m_sel(sel), m_selected(selected), m_reverse(reverse)
 	{
@@ -43,12 +44,14 @@ public:
 		}
 	}
 
+	// 機能: 一覧の先頭 (または選択項目) から始まるイテレータを作る
 	DirItemWithIndexIterator() : m_pList(NULL), m_sel(-1), m_selected(false), m_reverse(false)
 	{
 	}
 
 	~DirItemWithIndexIterator() = default;
 
+	// 機能: イテレータをコピーして作る
 	DirItemWithIndexIterator(const DirItemWithIndexIterator& it)
 		: m_pList(it.m_pList), m_sel(it.m_sel), m_selected(it.m_selected), m_reverse(it.m_reverse)
 	{
@@ -63,12 +66,14 @@ public:
 		return *this;
 	}
 
+	// 機能: 次の項目 (または次の選択項目) へ進める
 	DirItemWithIndexIterator& operator++()
 	{
 		m_sel = m_pList->GetNextItem(m_sel, m_selected, m_reverse);
 		return *this;
 	}
 
+	// 機能: 現在の項目番号と比較項目の組を返す
 	std::pair<int, DIFFITEM *> operator*()
 	{
 		return std::make_pair(m_sel, reinterpret_cast<DIFFITEM *>(m_pList->GetItemData(m_sel)));
@@ -84,6 +89,7 @@ public:
 		return m_sel != it.m_sel;
 	}
 
+	// 機能: イテレータが有効かを判定する
 	bool IsValid() const
 	{
 		return m_sel != -1;
@@ -100,6 +106,7 @@ private:
 class DirItemIterator : public std::iterator<std::forward_iterator_tag, DIFFITEM*>
 {
 public:
+	// 機能: 終端を表すイテレータを作る
 	explicit DirItemIterator(IListCtrl *pList, int sel = -1, bool selected = false, bool reverse = false) : 
 	  m_pList(pList), m_sel(sel), m_selected(selected), m_reverse(reverse), m_pdi(nullptr)
 	{
@@ -136,12 +143,14 @@ public:
 		}
 	}
 
+	// 機能: イテレータをコピーして作る
 	DirItemIterator() : m_pList(nullptr), m_sel(-1), m_selected(false), m_reverse(false), m_pdi(nullptr)
 	{
 	}
 
 	~DirItemIterator() = default;
 
+	// 機能: 一覧の先頭 (または選択項目) から始まるイテレータを作る
 	DirItemIterator::DirItemIterator(const DirItemIterator& it)
 	{
 		m_sel = it.m_sel;
@@ -161,6 +170,7 @@ public:
 		return *this;
 	}
 
+	// 機能: 次の項目へ進める
 	DirItemIterator& operator++()
 	{
 		if (m_reverse && m_sel <= 0)
@@ -178,11 +188,13 @@ public:
 		return *this;
 	}
 
+	// 機能: 現在の比較項目を返す
 	DIFFITEM& operator*()
 	{
 		return *const_cast<DIFFITEM *>(m_pdi);
 	}
 
+	// 機能: 現在の比較項目を返す (const 版)
 	const DIFFITEM& operator*() const
 	{
 		return *m_pdi;
@@ -198,6 +210,7 @@ public:
 		return m_sel != it.m_sel;
 	}
 
+	// 機能: イテレータが有効かを判定する
 	bool IsValid() const
 	{
 		return m_pdi != nullptr && m_pdi != reinterpret_cast<const DIFFITEM*>(-1L);

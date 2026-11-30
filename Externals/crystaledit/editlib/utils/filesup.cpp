@@ -19,6 +19,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// 機能: パス中の拡張子の位置を返す
 int GetExtPosition (const tchar_t* pszString)
 {
   if (pszString == nullptr || !*pszString)
@@ -37,6 +38,7 @@ int GetExtPosition (const tchar_t* pszString)
   return len;
 }
 
+// 機能: パスの拡張子を返す
 std::basic_string<tchar_t> GetExt (const std::basic_string<tchar_t>& sString)
 {
   std::basic_string<tchar_t> sString2 = sString;

@@ -14,6 +14,7 @@ namespace Options { namespace DiffOptions {
 /**
  * @brief Set default diff option values.
  */
+// 機能: 比較オプション (空白 / 大小文字 / 改行無視、アルゴリズムなど) の既定値を登録する
 void Init(COptionsMgr *pOptionsMgr)
 {
 	pOptionsMgr->InitOption(OPT_CMP_IGNORE_WHITESPACE, (int)0, 0, 2);
@@ -29,6 +30,7 @@ void Init(COptionsMgr *pOptionsMgr)
 	pOptionsMgr->InitOption(OPT_CMP_IGNORE_LINE_BREAKS, false);
 }
 
+// 機能: 比較オプションを設定から読み込む
 void Load(const COptionsMgr *pOptionsMgr, DIFFOPTIONS& options)
 {
 	options.nIgnoreWhitespace = pOptionsMgr->GetInt(OPT_CMP_IGNORE_WHITESPACE);
@@ -44,6 +46,7 @@ void Load(const COptionsMgr *pOptionsMgr, DIFFOPTIONS& options)
 	options.bCompletelyBlankOutIgnoredChanges = pOptionsMgr->GetBool(OPT_CMP_COMPLETELY_BLANK_OUT_IGNORED_CHANGES);
 }
 
+// 機能: 比較オプションを設定に保存する
 void Save(COptionsMgr *pOptionsMgr, const DIFFOPTIONS& options)
 {
 	pOptionsMgr->SaveOption(OPT_CMP_IGNORE_WHITESPACE, options.nIgnoreWhitespace);

@@ -8,6 +8,7 @@
 #include "FileTextEncoding.h"
 #include "unicoder.h"
 
+// 機能: 文字コード情報を初期化する
 FileTextEncoding::FileTextEncoding()
 {
 	Clear();
@@ -16,6 +17,7 @@ FileTextEncoding::FileTextEncoding()
 /**
  * @brief Forget any encoding info we have
  */
+// 機能: 文字コード情報を消去する
 void FileTextEncoding::Clear()
 {
 	m_codepage = -1;
@@ -26,6 +28,7 @@ void FileTextEncoding::Clear()
 /**
  * @brief Set codepage
  */
+// 機能: コードページを設定する
 void FileTextEncoding::SetCodepage(int codepage)
 {
 	m_codepage = codepage;
@@ -46,6 +49,7 @@ void FileTextEncoding::SetCodepage(int codepage)
 	}
 }
 
+// 機能: Unicode 種別を設定する
 void FileTextEncoding::SetUnicoding(ucr::UNICODESET unicoding)
 {
 	m_unicoding = unicoding;
@@ -77,6 +81,7 @@ void FileTextEncoding::SetUnicoding(ucr::UNICODESET unicoding)
  * @brief Return string representation of encoding, eg "UCS-2LE", or "1252"
  * @todo This resource lookup should be done in GUI code?
  */
+// 機能: 文字コードの表示名 (UTF-8、1252 など) を返す
 String FileTextEncoding::GetName() const
 {
 	if (m_unicoding == ucr::UTF8)
@@ -104,6 +109,7 @@ String FileTextEncoding::GetName() const
 	return strutils::to_str(m_codepage);
 }
 
+// 機能: 2 つの文字コード情報の並び順を比較する
 int FileTextEncoding::Collate(const FileTextEncoding & fte1, const FileTextEncoding & fte2)
 {
 	if (fte1.m_unicoding > fte2.m_unicoding)

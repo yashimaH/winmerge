@@ -11,6 +11,7 @@
 /**
  * @brief Constructor
  */
+// 機能: 比較結果ツリーを初期化する
 DiffItemList::DiffItemList() : m_pRoot(nullptr)
 {
 }
@@ -18,6 +19,7 @@ DiffItemList::DiffItemList() : m_pRoot(nullptr)
 /**
  * @brief Destructor
  */
+// 機能: 比較結果ツリーを破棄する
 DiffItemList::~DiffItemList()
 {
 	RemoveAll();
@@ -28,6 +30,7 @@ DiffItemList::~DiffItemList()
  * @param [in] par Parent item, or `nullptr` if no parent.
  * @return Pointer to the added item.
  */
+// 機能: 比較項目をツリーに追加する
 DIFFITEM *DiffItemList::AddNewDiff(DIFFITEM *par)
 {
 	DIFFITEM *p = new DIFFITEM;
@@ -46,18 +49,21 @@ DIFFITEM *DiffItemList::AddNewDiff(DIFFITEM *par)
 /**
  * @brief Empty structured DIFFITEM tree
  */
+// 機能: ツリーを空にする
 void DiffItemList::RemoveAll()
 {
 	delete m_pRoot;
 	m_pRoot = nullptr;
 }
 
+// 機能: ツリーを初期化する
 void DiffItemList::InitDiffItemList()
 {
 	assert(m_pRoot == nullptr);
 	m_pRoot = new DIFFITEM;
 }
 
+// 機能: 全項目の追加プロパティを消去する
 void DiffItemList::ClearAllAdditionalProperties()
 {
 	assert(m_pRoot != nullptr);
@@ -68,6 +74,7 @@ void DiffItemList::ClearAllAdditionalProperties()
 /**
  * @brief Get position of first item in structured DIFFITEM tree
  */
+// 機能: 最初の項目の位置を返す
 DIFFITEM *DiffItemList::GetFirstDiffPosition() const
 {
 	return GetFirstChildDiffPosition(m_pRoot);
@@ -78,6 +85,7 @@ DIFFITEM *DiffItemList::GetFirstDiffPosition() const
  * @param  [in] par Position of parent diff item (maybe `nullptr`)
  * @return Position of first child item (or `nullptr` if no children)
  */
+// 機能: 最初の子項目の位置を返す
 DIFFITEM *DiffItemList::GetFirstChildDiffPosition(const DIFFITEM *par) const
 {
 	if (par == nullptr)
@@ -94,6 +102,7 @@ DIFFITEM *DiffItemList::GetFirstChildDiffPosition(const DIFFITEM *par) const
  * @param [in,out] diffpos Position of current item, updated to next item position
  * @return Diff Item (by reference) in current position
  */
+// 機能: 深さ優先で次の項目の位置を返す
 const DIFFITEM &DiffItemList::GetNextDiffPosition(DIFFITEM *&diffpos) const
 {
 	DIFFITEM *p = diffpos;
@@ -119,6 +128,7 @@ const DIFFITEM &DiffItemList::GetNextDiffPosition(DIFFITEM *&diffpos) const
  * @param [in,out] diffpos Position of current item, updated to next item position
  * @return Diff Item (by reference) in current position
  */
+// 機能: 深さ優先で次の項目を参照で返す
 DIFFITEM &DiffItemList::GetNextDiffRefPosition(DIFFITEM *&diffpos)
 {
 	return (DIFFITEM &)GetNextDiffPosition(diffpos);
@@ -129,6 +139,7 @@ DIFFITEM &DiffItemList::GetNextDiffRefPosition(DIFFITEM *&diffpos)
  * @param [in,out] diffpos Position of current item, updated to next sibling item position
  * @return Diff Item (by reference) in current position
  */
+// 機能: 次の兄弟項目の位置を返す
 const DIFFITEM &DiffItemList::GetNextSiblingDiffPosition(DIFFITEM *&diffpos) const
 {
 	DIFFITEM *p = diffpos;
@@ -143,6 +154,7 @@ const DIFFITEM &DiffItemList::GetNextSiblingDiffPosition(DIFFITEM *&diffpos) con
  * @param [in,out] diffpos Position of current item, updated to next sibling item position
  * @return Diff Item (by reference) in current position
  */
+// 機能: 次の兄弟項目を参照で返す
 DIFFITEM &DiffItemList::GetNextSiblingDiffRefPosition(DIFFITEM *&diffpos)
 {
 	return (DIFFITEM &)GetNextSiblingDiffPosition(diffpos);
@@ -161,6 +173,7 @@ DIFFITEM &DiffItemList::GetNextSiblingDiffRefPosition(DIFFITEM *&diffpos)
  * SetDiffStatusCode(pos, DIFFCODE::SAME+DIFFCODE::BOTH, DIFFCODE::COMPAREFLAGS+DIFFCODE::SIDEFLAG);
  *  changes the comparison result to be the same and the side status to be both
  */
+// 機能: 比較結果コードの一部のビットを変更する
 void DiffItemList::SetDiffStatusCode(DIFFITEM *diffpos, unsigned diffcode, unsigned mask)
 {
 	assert(diffpos != nullptr);
@@ -173,6 +186,7 @@ void DiffItemList::SetDiffStatusCode(DIFFITEM *diffpos, unsigned diffcode, unsig
 /**
  * @brief Update difference counts.
  */
+// 機能: 差分数を設定する
 void DiffItemList::SetDiffCounts(DIFFITEM *diffpos, unsigned diffs, unsigned ignored)
 {
 	assert(diffpos != nullptr);
@@ -186,6 +200,7 @@ void DiffItemList::SetDiffCounts(DIFFITEM *diffpos, unsigned diffs, unsigned ign
  * @param [in] diffpos Position of item.
  * @return Custom flags from item.
  */
+// 機能: 項目の独自フラグを返す
 unsigned DiffItemList::GetCustomFlags1(DIFFITEM *diffpos) const
 {
 	assert(diffpos != nullptr);
@@ -198,6 +213,7 @@ unsigned DiffItemList::GetCustomFlags1(DIFFITEM *diffpos) const
  * @param [in] diffpos Position of item.
  * @param [in] flag Value of flag to set.
  */
+// 機能: 項目の独自フラグを設定する
 void DiffItemList::SetCustomFlags1(DIFFITEM *diffpos, unsigned flag)
 {
 	assert(diffpos != nullptr);
@@ -205,6 +221,7 @@ void DiffItemList::SetCustomFlags1(DIFFITEM *diffpos, unsigned flag)
 	di.customFlags = flag;
 }
 
+// 機能: 全項目の 2 つの側を入れ替える
 void DiffItemList::Swap(int idx1, int idx2)
 {
 	assert(m_pRoot != nullptr);

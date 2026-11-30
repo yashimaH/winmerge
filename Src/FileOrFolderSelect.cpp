@@ -32,6 +32,7 @@ static String LastSelectedFolder;
  * @brief Calls GetOpenFileName() and converts exceptions raised by
  *        third-party shell extensions into a dialog failure.
  */
+// 機能: ファイル選択ダイアログを表示する
 static BOOL MyGetOpenFileName(OPENFILENAME* pofn)
 {
 	__try
@@ -62,6 +63,7 @@ static BOOL MyGetOpenFileName(OPENFILENAME* pofn)
  * modality problems with this. Dialog can be lost behind other windows!
  * @param [in] defaultExtension Extension to append if user doesn't provide one
  */
+// 機能: ファイルを選ばせる
 bool SelectFile(HWND parent, String& path, bool is_open /*= true*/,
 		const tchar_t* initialPath /*= nullptr*/, const String& stitle /*=_T("")*/,
 		const String& sfilter /*=_T("")*/, const tchar_t* defaultExtension /*= nullptr*/)
@@ -139,6 +141,7 @@ bool SelectFile(HWND parent, String& path, bool is_open /*= true*/,
  * @param [in] hwndOwner Handle to owner window or `nullptr`
  * @return `true` if valid folder selected (not cancelled)
  */
+// 機能: フォルダを選ばせる
 bool SelectFolder(String& path, const tchar_t* root_path /*= nullptr*/, 
 			const String& stitle /*=_T("")*/, 
 			HWND hwndOwner /*= nullptr*/) 
@@ -177,6 +180,7 @@ bool SelectFolder(String& path, const tchar_t* root_path /*= nullptr*/,
 /**
  * @brief Callback function for setting selected folder for folder dialog.
  */
+// 機能: フォルダ選択ダイアログの初期フォルダを設定するコールバック
 static int CALLBACK BrowseCallbackProc(HWND hwnd, UINT uMsg, LPARAM lParam,
 		LPARAM lpData)
 {
@@ -221,6 +225,7 @@ static int CALLBACK BrowseCallbackProc(HWND hwnd, UINT uMsg, LPARAM lParam,
  * @param [in] initialPath Initial file or folder shown/selected.
  * @return `true` if user choosed a file/folder, `false` if user canceled dialog.
  */
+// 機能: ファイルまたはフォルダを選ばせる
 bool SelectFileOrFolder(HWND parent, String& path, const tchar_t* initialPath /*= nullptr*/)
 {
 	String title = _("Open");
@@ -301,6 +306,7 @@ bool SelectFileOrFolder(HWND parent, String& path, const tchar_t* initialPath /*
  * - in Mask string to convert
  * - out Converted string
  */
+// 機能: フィルタ文字列をダイアログ用の形式に変換する
 static void ConvertFilter(tchar_t* filterStr)
 {
 	tchar_t *ch;

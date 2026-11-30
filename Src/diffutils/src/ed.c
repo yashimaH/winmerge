@@ -25,6 +25,7 @@ static void pr_forward_ed_hunk (struct change *);
 
 /* Print our script as ed commands.  */
 
+// 機能: change スクリプトを ed スクリプト形式で出力する
 void
 print_ed_script (struct change *script)
 {
@@ -33,6 +34,7 @@ print_ed_script (struct change *script)
 
 /* Print a hunk of an ed diff */
 
+// 機能: ハンク 1 件を ed 形式で出力する
 static void
 print_ed_hunk (struct change *hunk)
 {
@@ -100,12 +102,14 @@ print_ed_hunk (struct change *hunk)
    but print the changes in the order they appear in the input files,
    which means that the commands are not truly useful with ed.  */
 
+// 機能: change スクリプトを順方向の ed 形式で出力する
 void
 pr_forward_ed_script (struct change *script)
 {
   print_script (script, find_change, pr_forward_ed_hunk);
 }
 
+// 機能: ハンク 1 件を順方向の ed 形式で出力する
 static void
 pr_forward_ed_hunk (struct change *hunk)
 {
@@ -142,6 +146,7 @@ pr_forward_ed_hunk (struct change *hunk)
    except that each insert command states the number of lines it inserts.
    This format is used for RCS.  */
 
+// 機能: change スクリプトを RCS 形式で出力する
 void
 print_rcs_script (struct change *script)
 {
@@ -150,6 +155,7 @@ print_rcs_script (struct change *script)
 
 /* Print a hunk of an RCS diff */
 
+// 機能: ハンク 1 件を RCS 形式で出力する
 static void
 print_rcs_hunk (struct change *hunk)
 {

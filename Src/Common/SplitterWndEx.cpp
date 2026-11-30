@@ -33,6 +33,7 @@ END_MESSAGE_MAP()
 
 IMPLEMENT_DYNCREATE(CSplitterWndEx, CSplitterWnd)
 
+// 機能: 分割ウィンドウを初期化する
 CSplitterWndEx::CSplitterWndEx()
 {
 	m_bBarLocked = false;
@@ -41,11 +42,13 @@ CSplitterWndEx::CSplitterWndEx()
 	m_bHideBorders = false;
 }
 
+// 機能: 分割ウィンドウを破棄する
 CSplitterWndEx::~CSplitterWndEx()
 {
 
 }
 
+// 機能: 分割バーの当たり判定を返す
 int CSplitterWndEx::HitTest(CPoint pt) const
 {
 	if (m_bBarLocked)
@@ -53,6 +56,7 @@ int CSplitterWndEx::HitTest(CPoint pt) const
 	return CSplitterWnd::HitTest(pt);
 }
 
+// 機能: 共有スクロールバーを作る
 BOOL CSplitterWndEx::CreateScrollBarCtrl(DWORD dwStyle, UINT nID)
 {
 	BOOL bResult = CSplitterWnd::CreateScrollBarCtrl(dwStyle, nID);
@@ -65,6 +69,7 @@ BOOL CSplitterWndEx::CreateScrollBarCtrl(DWORD dwStyle, UINT nID)
 	return bResult;
 }
 
+// 機能: ペインのスクロールバーを返す
 CScrollBar* CSplitterWndEx::GetScrollBarCtrl(CWnd* pWnd, int nBar) const
 {
 	UINT nID = pWnd->GetDlgCtrlID();
@@ -83,6 +88,7 @@ CScrollBar* CSplitterWndEx::GetScrollBarCtrl(CWnd* pWnd, int nBar) const
 	return (CScrollBar*)GetDlgItem(nIDScroll);
 }
 
+// 機能: 横スクロールを全ペインで同期する
 void CSplitterWndEx::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 {
   // Ignore scroll events sent directly to the splitter (i.e. not from a
@@ -133,6 +139,7 @@ void CSplitterWndEx::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 }
 
 
+// 機能: 縦スクロールを全ペインで同期する
 void CSplitterWndEx::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 {
   // Ignore scroll events sent directly to the splitter (i.e. not from a
@@ -185,6 +192,7 @@ void CSplitterWndEx::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 
 }
 
+// 機能: 分割比率を均等に初期化する
 static void initializeRatios(std::vector<int>& ratios, int n)
 {
 	ratios.clear();
@@ -195,6 +203,7 @@ static void initializeRatios(std::vector<int>& ratios, int n)
 	}
 }
 
+// 機能: 現在のペインの大きさから分割比率を求める
 static void updateRatios(CSplitterWnd& wnd, int pane, int newpos, std::vector<int>& ratios, bool horizontal)
 {
 	const int n = horizontal ? wnd.GetColumnCount(): wnd.GetRowCount();
@@ -232,6 +241,7 @@ static void updateRatios(CSplitterWnd& wnd, int pane, int newpos, std::vector<in
 	ratios[n - 1] = 10000 - sumratio;
 }
 
+// 機能: 行の高さを均等にする
 void CSplitterWndEx::EqualizeRows() 
 {
 	if (m_nRows < 2)
@@ -263,6 +273,7 @@ void CSplitterWndEx::EqualizeRows()
 	}
 }
 
+// 機能: 列の幅を均等にする
 void CSplitterWndEx::EqualizeCols() 
 {
 	if (m_nCols < 2)
@@ -297,6 +308,7 @@ void CSplitterWndEx::EqualizeCols()
 	}
 }
 
+// 機能: 分割比率を返す
 double CSplitterWndEx::GetSplitterRatio(int index, bool horizontal) const
 {
 	const auto& ratios = horizontal ? m_colRatios : m_rowRatios;
@@ -305,6 +317,7 @@ double CSplitterWndEx::GetSplitterRatio(int index, bool horizontal) const
 	return static_cast<double>(ratios[index]) / 10000.0;
 }
 
+// 機能: 分割比率を設定する
 void CSplitterWndEx::SetSplitterRatios(const double* ratios, int count, bool horizontal)
 {
 	const int nPanes = horizontal ? m_nCols : m_nRows;
@@ -348,6 +361,7 @@ void CSplitterWndEx::SetSplitterRatios(const double* ratios, int count, bool hor
 		EqualizeRows();
 }
 
+// 機能: 分割比率を既定に戻す
 void CSplitterWndEx::ResetSplitterRatios(bool horizontal)
 {
 	auto& ratios = horizontal ? m_colRatios : m_rowRatios;
@@ -359,6 +373,7 @@ void CSplitterWndEx::ResetSplitterRatios(bool horizontal)
 		EqualizeRows();
 }
 
+// 機能: 分割比率を保ってペインを配置し直す
 void CSplitterWndEx::RecalcLayout()
 {
 	if (m_nCols == 2 && m_bAutoResizePanes)
@@ -399,12 +414,14 @@ void CSplitterWndEx::RecalcLayout()
 	CSplitterWnd::RecalcLayout();
 }
 
+// 機能: 行の分割バーのドラッグで高さを変える
 void CSplitterWndEx::TrackRowSize(int y, int row)
 {
 	__super::TrackRowSize(y, row);
 	updateRatios(*this, row, y, m_rowRatios, false);
 }
 
+// 機能: 列の分割バーのドラッグで幅を変える
 void CSplitterWndEx::TrackColumnSize(int x, int col)
 {
 	__super::TrackColumnSize(x, col);
@@ -412,6 +429,7 @@ void CSplitterWndEx::TrackColumnSize(int x, int col)
 }
 
 // Override GetActivePane() because CSplitterWnd::GetActivePane() does not take into account the case of nested Splitter Windows.
+// 機能: アクティブなペインを返す
 CWnd* CSplitterWndEx::GetActivePane(int* pRow, int* pCol)
 {
 	ASSERT_VALID(this);
@@ -439,6 +457,7 @@ CWnd* CSplitterWndEx::GetActivePane(int* pRow, int* pCol)
 	return pActiveView;
 }
 
+// 機能: サイズ変更に合わせてペインを配置する
 void CSplitterWndEx::OnSize(UINT nType, int cx, int cy) 
 {
 	CSplitterWnd::OnSize(nType, cx, cy);
@@ -459,6 +478,7 @@ void CSplitterWndEx::OnSize(UINT nType, int cx, int cy)
 	}
 }
 
+// 機能: システム設定の変更を反映する
 void CSplitterWndEx::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 {
 	if (WinMergeDarkMode::IsImmersiveColorSet(lpszSection))
@@ -466,6 +486,7 @@ void CSplitterWndEx::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 	__super::OnSettingChange(uFlags, lpszSection);
 }
 
+// 機能: 分割の向き (左右 / 上下) を入れ替える
 void CSplitterWndEx::FlipSplit()
 {
 	int nRows = m_nCols, nCols = m_nRows;
@@ -522,6 +543,7 @@ void CSplitterWndEx::FlipSplit()
 
 }
 
+// 機能: 分割バーを描画する
 void CSplitterWndEx::OnDrawSplitter(CDC* pDC, ESplitType nType, const CRect& rectArg)
 {
 	if (nType == splitBorder && pDC != nullptr && !m_bHideBorders)

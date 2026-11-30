@@ -53,6 +53,7 @@ type_codes source_codes[] =
   {_T ("CORK"), _T ("\xc1\x83\x84\xc9\x85\xcd\x8c\xd3\x90\x92\x94\xda\x97\xdd\x9a\x89\x8f\x88\xd4\xd6\xdc\xc4\xe1\xa3\xa4\xe9\xa5\xed\xac\xf3\xb0\xb2\xb4\xfa\xb7\xfd\xba\xa9\xaf\xa8\xf4\xf6\xfc\xe4\x73\x53\x26\x5c\x22\x3c\x3e\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\xd8\x20\xf8")}
 };
 
+// 機能: 文字列を指定文字で埋める
 void
 str_fill (tchar_t* s, tchar_t ch, long count)
 {
@@ -61,6 +62,7 @@ str_fill (tchar_t* s, tchar_t ch, long count)
   *s = _T ('\0');
 }
 
+// 機能: 文字列中の文字の位置を返す
 ptrdiff_t
 str_pos (const tchar_t* whole, const tchar_t* piece)
 {
@@ -73,6 +75,7 @@ str_pos (const tchar_t* whole, const tchar_t* piece)
   return -2;
 }
 
+// 機能: 2 つの文字列が同じかを判定する
 bool
 str_same (const tchar_t* str1, const tchar_t* str2, long count)
 {
@@ -84,6 +87,7 @@ str_same (const tchar_t* str1, const tchar_t* str2, long count)
   return true;
 }
 
+// 機能: 空白を読み飛ばす
 const tchar_t*
 skip_spaces (const tchar_t* s)
 {
@@ -95,6 +99,7 @@ skip_spaces (const tchar_t* s)
   return s;
 }
 
+// 機能: 単語を読み飛ばす
 const tchar_t*
 skip_word (const tchar_t* s)
 {
@@ -107,6 +112,7 @@ skip_word (const tchar_t* s)
   return skip_spaces (s);
 }
 
+// 機能: 文字コード名から番号を返す
 ptrdiff_t
 get_coding (const tchar_t* name, type_codes *codes, int *coding)
 {
@@ -124,6 +130,7 @@ get_coding (const tchar_t* name, type_codes *codes, int *coding)
 }
 
 
+// 機能: 文字コード表ファイルから文字コードを読み込む
 ptrdiff_t
 fget_coding (const tchar_t* text, int *coding)
 {
@@ -157,6 +164,7 @@ fget_coding (const tchar_t* text, int *coding)
   return -2;
 }
 
+// 機能: 1 文字を別の文字コードに変換する
 tchar_t iconvert_char (tchar_t ch, int source_coding, int destination_coding, bool alphabet_only)
   {
     long i;
@@ -178,6 +186,7 @@ tchar_t iconvert_char (tchar_t ch, int source_coding, int destination_coding, bo
     return i < chars_count ? destination_chars[i] : ch;
   }
 
+// 機能: 文字列を別の文字コードに変換する
 int
 iconvert (tchar_t* string, int source_coding, int destination_coding, bool alphabet_only)
   {
@@ -232,6 +241,7 @@ iconvert (tchar_t* string, int source_coding, int destination_coding, bool alpha
       return 0;
   }
 
+// 機能: 文字列を別の文字コードに変換した新しい文字列を返す
 int
 iconvert_new (const tchar_t* source, tchar_t* *destination, int source_coding, int destination_coding, bool alphabet_only)
   {

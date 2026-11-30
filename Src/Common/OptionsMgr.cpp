@@ -48,6 +48,7 @@ COption::COption() = default;
  * @brief Copy constructor.
  * @param [in] option Object to copy.
  */
+// 機能: 設定項目をコピーして作る
 COption::COption(const COption& option)
 : m_strName(option.m_strName)
 , m_value(option.m_value)
@@ -78,6 +79,7 @@ COption& COption::operator=(const COption& option)
  * is restored for otion when Reset() is run.
  * @sa COption::Reset()
  */
+// 機能: 設定項目の名前、値、既定値を設定する
 int COption::Init(const String& name, const varprop::VariantValue& defaultValue)
 {
 	int retVal = COption::OPT_OK;
@@ -126,6 +128,7 @@ int COption::Init(const String& name, const varprop::VariantValue& defaultValue)
  * @param [out] val Converted integer.
  * @return true if conversion succeeded, false otherwise.
  */
+// 機能: 文字列を整数に変換する
 static bool GetAsInt(const String& str, int & val)
 {
 	if (str.empty())
@@ -152,6 +155,7 @@ static bool GetAsInt(const String& str, int & val)
  * @note Only supports converting to boolean at the moment.
  * @todo Add other conversions (string?).
   */
+// 機能: 整数を指定の型に変換する
 bool COption::ConvertInteger(varprop::VariantValue & value, varprop::VT_TYPE nType)
 {
 	int ivalue = value.GetInt();
@@ -184,6 +188,7 @@ bool COption::ConvertInteger(varprop::VariantValue & value, varprop::VT_TYPE nTy
  * @note Only supports converting to integer and boolean at the moment.
  * @todo Add other conversions (float?).
   */
+// 機能: 文字列を指定の型に変換する
 bool COption::ConvertString(varprop::VariantValue & value, varprop::VT_TYPE nType)
 {
 	String svalue = value.GetString();
@@ -228,6 +233,7 @@ bool COption::ConvertString(varprop::VariantValue & value, varprop::VT_TYPE nTyp
  * @note Currently converts only strings and integers.
  * @todo Add other conversions.
  */
+// 機能: 値を指定の型に変換する
 bool COption::ConvertType(varprop::VariantValue & value, varprop::VT_TYPE nType)
 {
 	if (value.GetType() == varprop::VT_STRING)
@@ -246,6 +252,7 @@ bool COption::ConvertType(varprop::VariantValue & value, varprop::VT_TYPE nType)
  * @param [in] allowConversion Is automatic type conversion allowed?
  * @sa COption::Init()
  */
+// 機能: 設定値を変更する (必要なら型変換する)
 int COption::Set(const varprop::VariantValue& value, bool allowConversion)
 {
 	int retVal = COption::OPT_OK;
@@ -297,6 +304,7 @@ int COption::Set(const varprop::VariantValue& value, bool allowConversion)
  * @param [in] defaultValue New default value.
  * @sa COption::Init()
  */
+// 機能: 既定値を変更する
 int COption::SetDefault(const varprop::VariantValue& defaultValue)
 {
 	int retVal = COption::OPT_OK;
@@ -337,6 +345,7 @@ int COption::SetDefault(const varprop::VariantValue& defaultValue)
 /**
  * @brief Reset option's value to default value.
  */
+// 機能: 設定値を既定値に戻す
 void COption::Reset()
 {
 	switch (m_value.GetType())
@@ -370,6 +379,7 @@ void COption::Reset()
  * @param [in] name Option's name.
  * @param [in] defaultValue Option's initial and default value.
  */
+// 機能: 設定項目を一覧に追加する
 int COptionsMgr::AddOption(const String& name, const varprop::VariantValue& defaultValue)
 {
 	COption tmpOption;
@@ -380,6 +390,7 @@ int COptionsMgr::AddOption(const String& name, const varprop::VariantValue& defa
 	return retVal;
 }
 
+// 機能: 設定項目を既定値で登録する
 int COptionsMgr::InitOption(const String& name, int defaultValue, int minValue, int maxValue, bool serializable)
 {
 	int retVal = InitOption(name, defaultValue, serializable);
@@ -397,6 +408,7 @@ int COptionsMgr::InitOption(const String& name, int defaultValue, int minValue, 
  * @param [in] name Name of the option to get.
  * @return Option's value as variant type.
  */
+// 機能: 名前から設定値を返す
 const varprop::VariantValue& COptionsMgr::Get(const String& name) const
 {
 	OptionsMap::const_iterator found = m_optionsMap.find(name);
@@ -411,6 +423,7 @@ const varprop::VariantValue& COptionsMgr::Get(const String& name) const
  * @brief Return string option value.
  * @param [in] name Option's name.
  */
+// 機能: 文字列の設定値を返す
 const String& COptionsMgr::GetString(const String& name) const
 {
 	return Get(name).GetString();
@@ -420,6 +433,7 @@ const String& COptionsMgr::GetString(const String& name) const
  * @brief Return integer option value.
  * @param [in] name Option's name.
  */
+// 機能: 整数の設定値を返す
 int COptionsMgr::GetInt(const String& name) const
 {
 	return Get(name).GetInt();
@@ -429,6 +443,7 @@ int COptionsMgr::GetInt(const String& name) const
  * @brief Return boolean option value
  * @param [in] name Option's name.
  */
+// 機能: 真偽値の設定値を返す
 bool COptionsMgr::GetBool(const String& name) const
 {
 	return Get(name).GetBool();
@@ -439,6 +454,7 @@ bool COptionsMgr::GetBool(const String& name) const
  * @param [in] name Option's name.
  * @param [in] value Option's new value.
  */
+// 機能: 設定値を変更する
 int COptionsMgr::Set(const String& name, const varprop::VariantValue& value)
 {
 	int retVal = COption::OPT_OK;
@@ -464,6 +480,7 @@ int COptionsMgr::Set(const String& name, const varprop::VariantValue& value)
  * @param [in] name Option's name.
  * @param [in] value Option's new value.
  */
+// 機能: 真偽値の設定値を変更する
 int COptionsMgr::Set(const String& name, bool value)
 {
 	varprop::VariantValue valx;
@@ -476,6 +493,7 @@ int COptionsMgr::Set(const String& name, bool value)
  * @param [in] name Option's name.
  * @param [in] value Option's new value.
  */
+// 機能: 整数の設定値を変更する
 int COptionsMgr::Set(const String& name, int value)
 {
 	varprop::VariantValue valx;
@@ -488,6 +506,7 @@ int COptionsMgr::Set(const String& name, int value)
  * @param [in] name Option's name.
  * @param [in] value Option's new value.
  */
+// 機能: 文字列の設定値を変更する
 int COptionsMgr::Set(const String& name, const String& value)
 {
 	varprop::VariantValue valx;
@@ -500,6 +519,7 @@ int COptionsMgr::Set(const String& name, const String& value)
  * @param [in] name Option's name.
  * @param [in] value Option's new value.
  */
+// 機能: 文字列の設定値を変更する (C 文字列版)
 int COptionsMgr::Set(const String& name, const tchar_t *value)
 {
 	return Set(name, String(value));
@@ -510,6 +530,7 @@ int COptionsMgr::Set(const String& name, const tchar_t *value)
  * @param [in] name Option's name.
  * @param [in] value Option's new value.
  */
+// 機能: 型を変換して設定を保存する
 int COptionsMgr::SaveOption(const String& name, unsigned value)
 {
 	int xvalue = value;
@@ -520,6 +541,7 @@ int COptionsMgr::SaveOption(const String& name, unsigned value)
  * @brief Remove option from options list.
  * @param [in] name Name of the option to remove.
  */
+// 機能: 設定項目を削除する
 int COptionsMgr::RemoveOption(const String& name)
 {
 	int retVal = COption::OPT_OK;
@@ -541,6 +563,7 @@ int COptionsMgr::RemoveOption(const String& name)
  * @brief Reset option value to default.
  * @param [in] name Name of the option to reset.
  */
+// 機能: 設定値を既定値に戻す
 int COptionsMgr::Reset(const String& name)
 {
 	int retVal = COption::OPT_OK;
@@ -564,6 +587,7 @@ int COptionsMgr::Reset(const String& name)
  * @param [in] name Option's name.
  * @param [out] value Option's default value.
  */
+// 機能: 文字列の既定値を返す
 int COptionsMgr::GetDefault(const String& name, String & value) const
 {
 	int retVal = COption::OPT_OK;
@@ -589,6 +613,7 @@ int COptionsMgr::GetDefault(const String& name, String & value) const
  * @param [in] name Option's name.
  * @param [out] value Option's default value.
  */
+// 機能: 整数の既定値を返す
 int COptionsMgr::GetDefault(const String& name, int & value) const
 {
 	int retVal = COption::OPT_OK;
@@ -614,6 +639,7 @@ int COptionsMgr::GetDefault(const String& name, int & value) const
  * @param [in] name Option's name.
  * @param [out] value Option's default value.
  */
+// 機能: 符号なし整数の既定値を返す
 int COptionsMgr::GetDefault(const String& name, unsigned & value) const
 {
 	return GetDefault(name, reinterpret_cast<int&>(value));
@@ -624,6 +650,7 @@ int COptionsMgr::GetDefault(const String& name, unsigned & value) const
  * @param [in] name Option's name.
  * @param [out] value Option's default value.
  */
+// 機能: 真偽値の既定値を返す
 int COptionsMgr::GetDefault(const String& name, bool & value) const
 {
 	int retVal = COption::OPT_OK;
@@ -644,6 +671,7 @@ int COptionsMgr::GetDefault(const String& name, bool & value) const
 	return retVal;
 }
 
+// 機能: 短縮した設定名を完全な名前に展開する
 String COptionsMgr::ExpandShortName(const String& shortname) const
 {
 	int nmatched = 0;
@@ -670,6 +698,7 @@ String COptionsMgr::ExpandShortName(const String& shortname) const
  * - COption::OPT_OK when succeeds
  * - COption::OPT_ERR when writing to the file fails
  */
+// 機能: 全設定を INI 形式のファイルへ書き出す
 int COptionsMgr::ExportOptions(const String& filename, const bool bHexColor /*= false*/) const
 {
 	int retVal = COption::OPT_OK;
@@ -731,6 +760,7 @@ int COptionsMgr::ExportOptions(const String& filename, const bool bHexColor /*= 
  * - COption::OPT_OK when succeeds
  * - COption::OPT_NOTFOUND if file wasn't found or didn't contain values
  */
+// 機能: INI 形式のファイルから設定を読み込む
 int COptionsMgr::ImportOptions(const String& filename)
 {
 	int retVal = COption::OPT_OK;
@@ -771,6 +801,7 @@ int COptionsMgr::ImportOptions(const String& filename)
 	return retVal;
 }
 
+// 機能: 設定値を保存用にエスケープする
 String COptionsMgr::EscapeValue(const String& text)
 {
 	String text2;
@@ -788,6 +819,7 @@ String COptionsMgr::EscapeValue(const String& text)
 	return text2;
 }
 
+// 機能: 保存用にエスケープした設定値を戻す
 String COptionsMgr::UnescapeValue(const String& text)
 {
 	if (text.find('\x1b') == String::npos)
@@ -817,6 +849,7 @@ String COptionsMgr::UnescapeValue(const String& text)
  * @param [out] srPath Path (key) in registry
  * @param [out] strValue Value in registry
  */
+// 機能: 設定名をセクションと値名に分ける
 std::pair<String, String> COptionsMgr::SplitName(const String& strName)
 {
 	String strValue, strPath;
@@ -835,6 +868,7 @@ std::pair<String, String> COptionsMgr::SplitName(const String& strName)
 	return { strPath, strValue };
 }
 
+// 機能: INI ファイルをセクションごとに読み込む
 std::map<String, String> COptionsMgr::ReadIniFile(const String& filename, const String& section)
 {
 	std::map<String, String> iniFileKeyValues;

@@ -60,18 +60,21 @@ static const tchar_t * s_apszUser1KeywordList[] =
     _T ("version"),
   };
 
+// 機能: XML のキーワードかを判定する
 static bool
 IsXmlKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszXmlKeywordList, pszChars, nLength);
 }
 
+// 機能: XML のユーザー定義キーワード 1 (組み込み関数など) かを判定する
 static bool
 IsUser1Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszUser1KeywordList, pszChars, nLength);
 }
 
+// 機能: XML の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineXml (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

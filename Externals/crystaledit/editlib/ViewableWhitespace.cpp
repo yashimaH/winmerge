@@ -41,6 +41,7 @@ static struct ViewableWhitespaceChars
 /**
  * @brief Initialize whitespace chars structure.
  */
+// 機能: 空白可視化用の文字表を初期化する
 static void initialize()
 {
 	f_specialChars[0].c_tab[0] = 0xBB;
@@ -106,6 +107,7 @@ static struct ViewableWhitespaceChars
 /**
  * @brief Initialize whitespace chars structure.
  */
+// 機能: 空白可視化用の文字表を初期化する (別の文字セット用)
 static void initialize()
 {
 	for (int i=0; i<sizeof(f_specialChars)/sizeof(f_specialChars[0]); ++i)
@@ -124,6 +126,7 @@ static void initialize()
  * @param [in] codepage Used codepage (only efective in ANSI builds).
  * @return Pointer to structure having viewable chars.
  */
+// 機能: 空白可視化用の文字を返す
 const ViewableWhitespaceChars * GetViewableWhitespaceChars(int codepage, bool directwrite)
 {
 	if (!f_initialized)

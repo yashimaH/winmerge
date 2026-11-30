@@ -42,6 +42,7 @@ struct MergePanes
 	int nMergeDestPane;
 };
 
+// 機能: マージ結果ペインで各比較ペインが果たす役割 (ベース / 自分 / 相手) の対応を返す
 static const MergePanes& GetMergePaneMapping(int nBasePane)
 {
 	static constexpr std::array<MergePanes, 3> mappings = {{
@@ -53,6 +54,7 @@ static const MergePanes& GetMergePaneMapping(int nBasePane)
 	return mappings[(nBasePane >= 0 && nBasePane < static_cast<int>(mappings.size())) ? nBasePane : 1];
 }
 
+// 機能: 結果セグメントが差分に対応する追跡対象かを判定する
 static bool IsTrackedResultSegment(const MergeResultSegment& seg)
 {
 	return seg.diffIdx >= 0 || seg.state == ResultSegmentState::Conflict ||
@@ -65,11 +67,13 @@ static bool IsTrackedResultSegment(const MergeResultSegment& seg)
  * lives in the buffer as real text, so Undo/Redo and the segment table
  * snapshots need no special handling; it is omitted when saving.
  */
+// 機能: 選んだ元ペインに行がないときに表示する "<No Lines>" 行を返す
 static String GetResultNoSrcLineText(const tchar_t * pszEol)
 {
 	return String(_("<No Lines>")) + pszEol;
 }
 
+// 機能: ペインの役割の対応を表示用文字列で返す
 std::array<String, 3> GetMergePaneMappingString(int nBasePane)
 {
 	const auto& panes = GetMergePaneMapping(nBasePane);
@@ -88,6 +92,7 @@ std::array<String, 3> GetMergePaneMappingString(int nBasePane)
  * Checks the bar's own visible style so this also works while the
  * frame itself is not visible yet.
  */
+// 機能: マージ結果ペインが表示されているかを判定する
 bool CMergeDoc::IsMergeResultPaneVisible() const
 {
 	if (m_pMergeResultView == nullptr || m_pMergeResultView->GetSafeHwnd() == nullptr)
@@ -102,6 +107,7 @@ bool CMergeDoc::IsMergeResultPaneVisible() const
  * Assigns descriptive labels to panes based on their merge role (Base, Theirs, Mine)
  * and updates header text accordingly.
  */
+// 機能: マージでの役割に応じて各ペインの見出しを更新する
 void CMergeDoc::UpdateMergePaneHeaders(int nBasePane)
 {
 	// Give the compared buffers a descriptive name for the merge result
@@ -147,6 +153,7 @@ void CMergeDoc::UpdateMergePaneHeaders(int nBasePane)
  * and by the Auto Merge command (with auto-merge), which switches a
  * comparison to the merge result view.
  */
+// 機能: マージ結果ペインでマージ作業を開始 (再開) する
 bool CMergeDoc::StartMergeSession(int nBasePane, bool bAutoMerge, bool bWithMessage)
 {
 	if (m_nBuffers < 2 || m_ptResultBuf == nullptr || m_bResultBuilt)
@@ -193,6 +200,7 @@ bool CMergeDoc::StartMergeSession(int nBasePane, bool bAutoMerge, bool bWithMess
 	return true;
 }
 
+// 機能: マージ作業を終了し、結果ペインを閉じる
 bool CMergeDoc::EndMergeSession()
 {
 	if (!m_bResultBuilt)
@@ -255,6 +263,7 @@ bool CMergeDoc::EndMergeSession()
  * [nApparentBegin, nApparentEnd], skipping ghost lines.
  * @return Text; *pnLines receives the number of extracted lines.
  */
+// 機能: 指定ペインの表示行範囲のテキストをゴースト行を除いて取得する
 String CMergeDoc::GetPaneApparentLinesText(int nPane, int nApparentBegin,
 	int nApparentEnd, int* pnLines) const
 {
@@ -286,6 +295,7 @@ String CMergeDoc::GetPaneApparentLinesText(int nPane, int nApparentBegin,
  * Two-way conflict files instead use the left pane only to anchor common
  * text; every difference is left unresolved for explicit selection.
  */
+// 機能: 比較結果から衝突のない差分を自動解決してマージ結果バッファを作る
 void CMergeDoc::BuildMergeResult()
 {
 	if (m_nBuffers < 2 || m_ptResultBuf == nullptr || !m_ptBuf[m_nMergeBasePane]->IsInitialized())
@@ -455,6 +465,7 @@ void CMergeDoc::BuildMergeResult()
 	}
 }
 
+// 機能: 自動マージの結果を結果バッファに反映する
 void CMergeDoc::ApplyAutoMergeToResult()
 {
 	if (!m_ptResultBuf || !m_bResultBuilt)
@@ -518,6 +529,7 @@ void CMergeDoc::ApplyAutoMergeToResult()
 	m_pMergeResultView->Invalidate();
 }
 
+// 機能: マージ結果が編集されたかを判定する
 bool CMergeDoc::IsMergeResultModified() const
 {
 	return m_ptResultBuf != nullptr && m_ptResultBuf->IsInitialized() &&
@@ -531,6 +543,7 @@ bool CMergeDoc::IsMergeResultModified() const
  * automatic merge produces the content, and it is still lost if the
  * window is closed without saving.
  */
+// 機能: 保存していないマージ結果があるかを判定する
 bool CMergeDoc::IsMergeResultUnsaved() const
 {
 	if (m_ptResultBuf == nullptr || !m_ptResultBuf->IsInitialized() || !m_bResultBuilt)
@@ -551,6 +564,7 @@ bool CMergeDoc::IsMergeResultUnsaved() const
  * ordinary two-sided conflict format. Saved unresolved sections can be
  * finished later in an editor or recognized by other merge tools.
  */
+// 機能: 未解決の差分に表示する衝突マーカー付きのテキストを作る
 String CMergeDoc::GetResultConflictBlockText(int nDiff, bool bWhiteSpaceOnly,
 	int* pnLines) const
 {
@@ -615,6 +629,7 @@ String CMergeDoc::GetResultConflictBlockText(int nDiff, bool bWhiteSpaceOnly,
  * full conflict sections are not displayed. Display only: the saved file
  * always contains the full conflict section (see BuildExpandedResultText).
  */
+// 機能: 未解決の差分を 1 行で示すプレースホルダー文字列を返す
 String CMergeDoc::GetResultPlaceholderText(ResultSegmentState state, bool bWhiteSpaceOnly)
 {
 	if (state == ResultSegmentState::Conflict)
@@ -629,6 +644,7 @@ String CMergeDoc::GetResultPlaceholderText(ResultSegmentState state, bool bWhite
  * Segments without a linked difference always display the full section:
  * Choose commands cannot resolve them, so their content must be editable.
  */
+// 機能: 未解決セグメントの表示テキスト (衝突ブロックまたはプレースホルダー) を返す
 String CMergeDoc::GetResultSegmentDisplayText(const MergeResultSegment& seg,
 	int* pnLines) const
 {
@@ -648,6 +664,7 @@ String CMergeDoc::GetResultSegmentDisplayText(const MergeResultSegment& seg,
  * @brief Number of differences with nothing chosen for them yet
  * (both real conflicts and non-conflicting differences).
  */
+// 機能: 未解決の差分の件数を返す
 int CMergeDoc::GetResultUnresolvedCount() const
 {
 	int nUnresolved = 0, nConflicts = 0, nWhiteSpaceOnly = 0;
@@ -659,6 +676,7 @@ int CMergeDoc::GetResultUnresolvedCount() const
  * @brief Counts of pending differences, conflicts, and whitespace-only
  * conflicts.
  */
+// 機能: 未解決の差分、衝突、空白のみの衝突の件数を返す
 void CMergeDoc::GetResultUnresolvedCounts(int& nUnresolved, int& nConflicts,
 	int& nWhiteSpaceOnly) const
 {
@@ -680,6 +698,7 @@ void CMergeDoc::GetResultUnresolvedCounts(int& nUnresolved, int& nConflicts,
 /**
  * @brief Difference that is still waiting for a decision?
  */
+// 機能: 差分がまだ未解決かを判定する
 bool CMergeDoc::IsResultDiffPending(int nDiff) const
 {
 	const MergeResultSegment* pSegment = GetResultSegmentByDiff(nDiff);
@@ -693,6 +712,7 @@ bool CMergeDoc::IsResultDiffPending(int nDiff) const
  * Placeholder lines are not editable: the difference must be resolved
  * with a Choose command first.
  */
+// 機能: 結果バッファの行がプレースホルダー行かを判定する
 bool CMergeDoc::IsResultPlaceholderLine(int nLine) const
 {
 	const MergeResultSegment* pSegment = GetResultSegmentByLine(nLine);
@@ -712,6 +732,7 @@ bool CMergeDoc::IsResultPlaceholderLine(int nLine) const
  * Deleting whole lines that merely end at a placeholder's start (col 0 to
  * col 0) leaves the placeholder itself untouched and is allowed.
  */
+// 機能: 削除範囲がプレースホルダー行を壊すかを判定する
 bool CMergeDoc::IsResultDeleteTouchingPlaceholder(int nStartLine, int nStartPos,
 	int nEndLine, int nEndPos) const
 {
@@ -731,6 +752,7 @@ bool CMergeDoc::IsResultDeleteTouchingPlaceholder(int nStartLine, int nStartPos,
  * '1'/'2'/'3' = taken from that pane (matching the toolbar buttons),
  * '?' = unresolved placeholder, 'm' = modified by hand, 0 = common text.
  */
+// 機能: 結果行の由来 (どのペインから取ったか) を示す余白マーカーを返す
 tchar_t CMergeDoc::GetResultLineMarker(int nLine) const
 {
 	const MergeResultSegment* pSegment = GetResultSegmentByLine(nLine);
@@ -783,6 +805,7 @@ tchar_t CMergeDoc::GetResultLineMarker(int nLine) const
 /**
  * @brief Do the compared versions of this difference only differ in white space?
  */
+// 機能: 差分が空白の違いだけかを判定する
 bool CMergeDoc::IsResultDiffWhiteSpaceOnly(const DIFFRANGE* pdi) const
 {
 	auto strippedText = [&](int nPane)
@@ -808,6 +831,7 @@ bool CMergeDoc::IsResultDiffWhiteSpaceOnly(const DIFFRANGE* pdi) const
  * @brief Line-ending style for the result. For three-way merges, prefer
  * the style of the side that changed it (base = m_nMergeBasePane).
  */
+// 機能: マージ結果に使う改行コードを決める
 CRLFSTYLE CMergeDoc::PickResultCRLFStyle() const
 {
 	if (m_nBuffers == 2)
@@ -844,6 +868,7 @@ CRLFSTYLE CMergeDoc::PickResultCRLFStyle() const
  * @brief Encoding for the result. For three-way merges, prefer the
  * encoding of the side that changed it (base = m_nMergeBasePane).
  */
+// 機能: マージ結果に使う文字コードを決める
 void CMergeDoc::PickResultEncoding()
 {
 	if (m_nBuffers == 2)
@@ -872,6 +897,7 @@ void CMergeDoc::PickResultEncoding()
  * @brief Text of the given result buffer lines, with each line's own EOL
  * (nothing is appended to a line that has none, i.e. the very last line).
  */
+// 機能: 結果バッファの指定行のテキストを各行の改行付きで返す
 String CMergeDoc::GetResultBufferLinesText(int nStartLine, int nLines) const
 {
 	String text;
@@ -894,6 +920,7 @@ String CMergeDoc::GetResultBufferLinesText(int nStartLine, int nLines) const
  * @brief The text that saving writes: the result buffer's content, with
  * every compact placeholder replaced by its full conflict section.
  */
+// 機能: プレースホルダーを衝突ブロックに展開した保存用テキストを作る
 String CMergeDoc::BuildExpandedResultText() const
 {
 	String text;
@@ -918,6 +945,7 @@ String CMergeDoc::BuildExpandedResultText() const
 /**
  * @brief Find the segment containing the given result buffer line.
  */
+// 機能: 結果バッファの行を含むセグメントを返す
 const MergeResultSegment* CMergeDoc::GetResultSegmentByLine(int nLine) const
 {
 	const int nSegment = GetResultSegmentIndexByLine(nLine);
@@ -927,6 +955,7 @@ const MergeResultSegment* CMergeDoc::GetResultSegmentByLine(int nLine) const
 /**
  * @brief Find the segment belonging to the given difference.
  */
+// 機能: 差分に対応するセグメントを返す
 const MergeResultSegment* CMergeDoc::GetResultSegmentByDiff(int nDiff) const
 {
 	if (nDiff < 0 || nDiff >= static_cast<int>(m_resultDiffToSegment.size()))
@@ -941,6 +970,7 @@ const MergeResultSegment* CMergeDoc::GetResultSegmentByDiff(int nDiff) const
  * @brief Replace the result segment of nDiff with the content of the
  * given source pane.
  */
+// 機能: 差分の結果を指定ペインの内容で置き換える
 void CMergeDoc::ResultChooseSource(int nDiff, int srcPane, bool bGroupWithPrevious /*= false*/)
 {
 	ResultChooseSources(nDiff, { srcPane }, bGroupWithPrevious);
@@ -956,6 +986,7 @@ void CMergeDoc::ResultChooseSource(int nDiff, int srcPane, bool bGroupWithPrevio
  * restores the unresolved conflict placeholder (or removes the block
  * for a non-conflicting difference).
  */
+// 機能: 差分の結果を複数ペインの内容を順に連結したもので置き換える
 void CMergeDoc::ResultChooseSources(int nDiff, const std::vector<int>& srcPanes,
 	bool bGroupWithPrevious /*= false*/)
 {
@@ -1103,6 +1134,7 @@ void CMergeDoc::ResultChooseSources(int nDiff, const std::vector<int>& srcPanes,
  * order they were selected. Removing the last selection restores the
  * unresolved conflict placeholder.
  */
+// 機能: 差分の結果に指定ペインの内容を加える / 外す (kdiff3 風)
 void CMergeDoc::ResultToggleSource(int nDiff, int srcPane, bool bGroupWithPrevious /*= false*/)
 {
 	const MergeResultSegment* pSegment = GetResultSegmentByDiff(nDiff);
@@ -1126,6 +1158,7 @@ void CMergeDoc::ResultToggleSource(int nDiff, int srcPane, bool bGroupWithPrevio
  * taking the given pane. Covers both real conflicts and differences that
  * are simply still unresolved (the usual case without auto-merge).
  */
+// 機能: 未解決の差分を全て指定ペインの内容で解決する
 void CMergeDoc::ResultChooseAllConflicts(int srcPane)
 {
 	if (!m_bResultBuilt)
@@ -1156,6 +1189,7 @@ void CMergeDoc::ResultChooseAllConflicts(int srcPane)
  * was opened (conflict file or /o output path). Otherwise (or when
  * bSaveAs) the user is prompted for a path.
  */
+// 機能: マージ結果をファイルに保存する
 bool CMergeDoc::SaveMergeResult(bool bSaveAs)
 {
 	if (m_ptResultBuf == nullptr || !m_ptResultBuf->IsInitialized())
@@ -1260,6 +1294,7 @@ bool CMergeDoc::SaveMergeResult(bool bSaveAs)
 /**
  * @brief Current difference changed: scroll the result pane to it.
  */
+// 機能: 現在の差分が変わったら結果ペインをその位置へスクロールする
 void CMergeDoc::OnResultPaneCurrentDiffChanged(int nDiff)
 {
 	if (!m_bResultBuilt || nDiff < 0)
@@ -1278,6 +1313,7 @@ void CMergeDoc::OnResultPaneCurrentDiffChanged(int nDiff)
  * segment), so a binary search finds the candidate. This is called from
  * the paint path for every visible line, so it must not scan linearly.
  */
+// 機能: 行を含むセグメントの番号を返す
 int CMergeDoc::GetResultSegmentIndexByLine(int nLine) const
 {
 	if (nLine < 0 || m_resultSegments.empty())
@@ -1303,6 +1339,7 @@ int CMergeDoc::GetResultSegmentIndexByLine(int nLine) const
  * @brief A new undo group begins: snapshot the segment table (state
  * before the group's operations) and drop any stale redo snapshots.
  */
+// 機能: Undo グループの開始時にセグメント表を退避する
 void CMergeDoc::OnResultUndoGroupStart(int nUndoPos)
 {
 	m_resultSegUndo.erase(m_resultSegUndo.lower_bound(nUndoPos), m_resultSegUndo.end());
@@ -1318,6 +1355,7 @@ void CMergeDoc::OnResultUndoGroupStart(int nUndoPos)
  * @brief An undo group was undone: restore the table from before the
  * group, keeping the current table for redo.
  */
+// 機能: Undo 時にセグメント表を元に戻す
 void CMergeDoc::OnResultUndone(int nUndoPos)
 {
 	const auto it = m_resultSegUndo.find(nUndoPos);
@@ -1332,6 +1370,7 @@ void CMergeDoc::OnResultUndone(int nUndoPos)
 /**
  * @brief An undo group was redone: restore the table from after the group.
  */
+// 機能: Redo 時にセグメント表をやり直し後の状態にする
 void CMergeDoc::OnResultRedone(int nUndoPos)
 {
 	const auto it = m_resultSegRedo.find(nUndoPos);
@@ -1342,12 +1381,14 @@ void CMergeDoc::OnResultRedone(int nUndoPos)
 		m_pMergeResultView->Invalidate();
 }
 
+// 機能: Undo 履歴の消去時に退避したセグメント表を破棄する
 void CMergeDoc::OnResultUndoStackCleared()
 {
 	m_resultSegUndo.clear();
 	m_resultSegRedo.clear();
 }
 
+// 機能: 結果行の編集をセグメントに反映する
 void CMergeDoc::OnResultLineEdited(int nLine)
 {
 	const int nSegment = GetResultSegmentIndexByLine(nLine);
@@ -1370,6 +1411,7 @@ void CMergeDoc::OnResultLineEdited(int nLine)
 /**
  * @brief nCount lines were inserted after position nLine by a user edit.
  */
+// 機能: 行の挿入に合わせてセグメントの行位置をずらす
 void CMergeDoc::OnResultBufferInsertedLines(int nLine, int nCount)
 {
 	const int nSegment = GetResultSegmentIndexByLine(nLine);
@@ -1392,6 +1434,7 @@ void CMergeDoc::OnResultBufferInsertedLines(int nLine, int nCount)
 	}
 }
 
+// 機能: 行の削除に合わせてセグメントの行範囲を調整する
 bool CMergeDoc::AdjustResultSegmentsAfterLineDeletion(
 	int nRemovedBegin, int nCount)
 {
@@ -1522,6 +1565,7 @@ bool CMergeDoc::AdjustResultSegmentsAfterLineDeletion(
  * user edit (column-0-to-column-0 deletion); the following line survived
  * unchanged, so no line merge happened.
  */
+// 機能: 行全体の削除に合わせてセグメントを調整する
 void CMergeDoc::OnResultBufferDeletedWholeLines(int nFirstLine, int nCount)
 {
 	const bool bStateChanged = AdjustResultSegmentsAfterLineDeletion(
@@ -1537,6 +1581,7 @@ void CMergeDoc::OnResultBufferDeletedWholeLines(int nFirstLine, int nCount)
 /**
  * @brief Lines (nStartLine, nStartLine + nCount] were removed by a user edit.
  */
+// 機能: 行の削除に合わせてセグメントを調整する
 void CMergeDoc::OnResultBufferDeletedLines(int nStartLine, int nCount)
 {
 	// Line indices [nRemovedBegin, nRemovedEnd] no longer exist; the text
@@ -1551,6 +1596,7 @@ void CMergeDoc::OnResultBufferDeletedLines(int nStartLine, int nCount)
 /////////////////////////////////////////////////////////////////////////////
 // Command handlers
 
+// 機能: メニューで選んだペインの内容を結果に採用する
 void CMergeDoc::OnMergeChooseSource(UINT nID)
 {
 	const int srcPane = nID - ID_MERGE_RESULT_CHOOSE_1ST;
@@ -1583,6 +1629,7 @@ void CMergeDoc::OnMergeChooseSource(UINT nID)
 	m_pMergeResultView->ShowCursor();
 }
 
+// 機能: 「ペインの内容を採用」メニューの状態を更新する
 void CMergeDoc::OnUpdateMergeChooseSource(CCmdUI* pCmdUI)
 {
 	const bool bValidSource = m_nBuffers != 2 ||
@@ -1639,6 +1686,7 @@ void CMergeDoc::OnUpdateMergeChooseSource(CCmdUI* pCmdUI)
 	}
 }
 
+// 機能: 全ての未解決差分に指定ペインを採用する
 void CMergeDoc::OnMergeChooseAllConflicts(UINT nID)
 {
 	const int srcPane = nID - ID_MERGE_RESULT_CHOOSE_ALL_1ST;
@@ -1646,6 +1694,7 @@ void CMergeDoc::OnMergeChooseAllConflicts(UINT nID)
 		ResultChooseAllConflicts(srcPane);
 }
 
+// 機能: 「全衝突に採用」メニューの状態を更新する
 void CMergeDoc::OnUpdateMergeChooseAllConflicts(CCmdUI* pCmdUI)
 {
 	const bool bValidSource = m_nBuffers != 2 ||
@@ -1654,22 +1703,26 @@ void CMergeDoc::OnUpdateMergeChooseAllConflicts(CCmdUI* pCmdUI)
 	pCmdUI->Enable(bValidSource && m_bResultBuilt && GetResultUnresolvedCount() > 0);
 }
 
+// 機能: マージ結果を保存する
 void CMergeDoc::OnMergeResultSave()
 {
 	SaveMergeResult(false);
 }
 
+// 機能: マージ結果を別名で保存する
 void CMergeDoc::OnMergeResultSaveAs()
 {
 	SaveMergeResult(true);
 }
 
+// 機能: マージ結果保存メニューの状態を更新する
 void CMergeDoc::OnUpdateMergeResultSave(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_ptResultBuf != nullptr && m_ptResultBuf->IsInitialized() &&
 		m_bResultBuilt);
 }
 
+// 機能: 各ペインのマージでの役割を返す
 String CMergeDoc::GetMergePaneRoles() const
 {
 	if (m_nBuffers == 2)
@@ -1678,6 +1731,7 @@ String CMergeDoc::GetMergePaneRoles() const
 	return strutils::format_string3(_("Pane roles: Left=%1, Middle=%2, Right=%3"), str[0], str[1], str[2]);
 }
 
+// 機能: マージ作業を開始する
 void CMergeDoc::OnMergeStartSession()
 {
 	FlushAndRescan(true);
@@ -1688,6 +1742,7 @@ void CMergeDoc::OnMergeStartSession()
 		StartMergeSession(1, false, true);
 }
 
+// 機能: 「マージ開始」メニューの状態を更新する
 void CMergeDoc::OnUpdateMergeStartSession(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(GetOptionsMgr()->GetBool(OPT_MERGE_RESULT_PANE_ENABLED) && !m_bResultBuilt);
@@ -1698,6 +1753,7 @@ void CMergeDoc::OnUpdateMergeStartSession(CCmdUI* pCmdUI)
  * Prompts to save if the merge result has unsaved changes.
  * Restores the original read-only states and pane descriptions.
  */
+// 機能: 保存を確認してからマージ作業を終了する
 void CMergeDoc::OnMergeEndSession()
 {
 	EndMergeSession();
@@ -1707,6 +1763,7 @@ void CMergeDoc::OnMergeEndSession()
  * @brief Update UI for End Merge Session command.
  * Enable only when a merge session is active.
  */
+// 機能: 「マージ終了」メニューの状態を更新する
 void CMergeDoc::OnUpdateMergeEndSession(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_bResultBuilt);

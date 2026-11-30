@@ -499,6 +499,7 @@ static struct width_interval WIDE_EASTASIAN[] = {
         {0x30000, 0x3fffd},  // Cjk Unified Ideograph-30..(nil)
 };
 
+// 機能: 文字が範囲表に含まれるかを二分探索で判定する
 static bool intable(struct width_interval* table, int table_length, int c) {
         // First quick check for Latin1 etc. characters.
         if (c < table[0].start) return false;
@@ -519,6 +520,7 @@ static bool intable(struct width_interval* table, int table_length, int c) {
         return false;
 }
 
+// 機能: 文字の表示幅 (全角 2 / 半角 1 / 結合文字 0) を返す
 int wcwidth(char32_t ucs) {
 	// NOTE: created by hand, there isn't anything identifiable other than
 	// general Cf category code to identify these, and some characters in Cf

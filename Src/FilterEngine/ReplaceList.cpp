@@ -18,6 +18,7 @@
 namespace ReplaceList
 {
 
+// 機能: 置換リストファイルの文字コードを推定する
 static void GuessEncoding(UniMemFile& file, const String& path)
 {
 	file.ReadBom();
@@ -34,6 +35,7 @@ static void GuessEncoding(UniMemFile& file, const String& path)
 	}
 }
 
+// 機能: 置換リストファイルを読み込む
 template<typename ProcessLineFn>
 static std::shared_ptr<std::vector<ValueType2>> LoadListImpl(
 	const FilterExpression& ctxt,
@@ -91,6 +93,7 @@ static std::shared_ptr<std::vector<ValueType2>> LoadListImpl(
 	return list;
 }
 
+// 機能: 文字列の置換リストを読み込む
 std::shared_ptr<std::vector<ValueType2>> LoadList(const FilterExpression& ctxt, const String& path)
 {
 	return LoadListImpl(ctxt, path, "replace list",
@@ -138,6 +141,7 @@ std::shared_ptr<std::vector<ValueType2>> LoadList(const FilterExpression& ctxt, 
 		});
 }
 
+// 機能: 正規表現の置換リストを読み込む
 std::shared_ptr<std::vector<ValueType2>> LoadRegexList(const FilterExpression& ctxt, const String& path)
 {
 	return LoadListImpl(ctxt, path, "regex replace list",

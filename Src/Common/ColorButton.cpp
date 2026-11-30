@@ -15,6 +15,7 @@
 /** 
  * @brief Default constructor setting color to black.
  */
+// 機能: 黒色の色ボタンを作る
 CColorButton::CColorButton()
 : m_clrFill(RGB(0, 0, 0))
 {
@@ -24,6 +25,7 @@ CColorButton::CColorButton()
  * @brief Constructor setting initial color
  * @param [in] clfFill Initial color to set.
  */
+// 機能: 指定色の色ボタンを作る
 CColorButton::CColorButton(COLORREF clrFill)
 : m_clrFill(clrFill)
 {
@@ -32,6 +34,7 @@ CColorButton::CColorButton(COLORREF clrFill)
 /** 
  * @brief Draws color button
  */
+// 機能: ボタンを設定色で塗って描画する
 void CColorButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct) 
 {
 	::FillRect(lpDrawItemStruct->hDC, &lpDrawItemStruct->rcItem, CBrush(m_clrFill));
@@ -42,6 +45,7 @@ void CColorButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
  * @param [in] crlFill New color
  * @param [in] bInvalidate If `true` button is invalidated (causing redraw)
  */
+// 機能: ボタンの色を設定する
 void CColorButton::SetColor(COLORREF clrFill, bool bInvalidate /* = true*/)
 {
 	m_clrFill = clrFill;
@@ -49,6 +53,7 @@ void CColorButton::SetColor(COLORREF clrFill, bool bInvalidate /* = true*/)
 		Invalidate();
 }
 
+// 機能: 色ボタンと COLORREF 変数の値を交換する
 void __stdcall DDX_ColorButton(CDataExchange* pDX, int nIDC, unsigned& value)
 {
 	HWND hWndCtrl = pDX->PrepareCtrl(nIDC);

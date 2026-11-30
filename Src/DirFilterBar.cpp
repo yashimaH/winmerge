@@ -19,15 +19,18 @@
  * @brief Constructor.
  * @param [in] pParent Parent window for progress dialog.
  */
+// 機能: 絞り込みバーを初期化する
 CDirFilterBar::CDirFilterBar()
 	: m_pFileFilterHelper(new FileFilterHelper())
 {
 }
 
+// 機能: 絞り込みバーを破棄する
 CDirFilterBar::~CDirFilterBar()
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CDirFilterBar::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogBar::DoDataExchange(pDX);
@@ -49,6 +52,7 @@ END_MESSAGE_MAP()
  * Center the dialog to main window.
  * @return TRUE (see the comment inside function).
  */
+// 機能: 絞り込みバーを作る
 BOOL CDirFilterBar::Create(CWnd* pParentWnd)
 {
 	if (! CTrDialogBar::Create(pParentWnd, CDirFilterBar::IDD, 
@@ -81,6 +85,7 @@ BOOL CDirFilterBar::Create(CWnd* pParentWnd)
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }
 
+// 機能: Enter などのキー入力を処理する
 BOOL CDirFilterBar::PreTranslateMessage(MSG* pMsg)
 {
 	if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_F1)
@@ -91,22 +96,26 @@ BOOL CDirFilterBar::PreTranslateMessage(MSG* pMsg)
 	return __super::PreTranslateMessage(pMsg);
 }
 
+// 機能: ヘルプを開く
 void CDirFilterBar::OnHelp()
 {
 	CMergeApp::ShowHelp(DisplayFolderFilterHelpLocation);
 }
 
+// 機能: フォーカス喪失時に絞り込み文字列を保存する
 void CDirFilterBar::OnKillFocusFilter()
 {
 	UpdateData(TRUE);
 }
 
+// 機能: 絞り込み文字列の入力を処理する
 void CDirFilterBar::OnEditChangeFilter()
 {
 	m_ctlFilterEdit.SetApplied(false);
 	m_ctlFilterEdit.OnEnChange();
 }
 
+// 機能: 絞り込み文字列を保存する
 void CDirFilterBar::SaveFilterText()
 {
 	UpdateData(TRUE);
@@ -116,6 +125,7 @@ void CDirFilterBar::SaveFilterText()
 	m_ctlFilter.LoadState(_T("Files\\DisplayExt"));
 }
 
+// 機能: 絞り込みの入力補助メニューを表示する
 void CDirFilterBar::ShowFilterMenu()
 {
 	UpdateData(TRUE);

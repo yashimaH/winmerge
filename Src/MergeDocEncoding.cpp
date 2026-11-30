@@ -25,6 +25,7 @@
 /**
  * @brief Display file encoding dialog to user & handle user's choices
  */
+// 機能: 文字コード選択ダイアログを表示し、選択に応じて再読み込みまたは保存時の文字コードを変更する
 bool CMergeDoc::DoFileEncodingDialog(int pane)
 {
 	if (!PromptAndSaveIfNeeded(true))

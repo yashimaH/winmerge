@@ -16,6 +16,7 @@
  * @param [in] ch Char to test.
  * @return true if char is EOL byte, false otherwise.
  */
+// 機能: 文字が改行バイトかを判定する
 static inline bool iseolch(tchar_t ch)
 {
 	return ch == '\n' || ch == '\r';
@@ -27,6 +28,7 @@ static inline bool iseolch(tchar_t ch)
  * @return true if char is whitespace char, false otherwise.
  * @todo What about nbsp or various Unicode spacing codes?
  */
+// 機能: 文字が空白バイトかを判定する
 static inline bool iswsch(tchar_t ch)
 {
 	return ch == ' ' || ch == '\t';
@@ -43,6 +45,7 @@ static inline bool iswsch(tchar_t ch)
  * @param [in] crflag Did previous scan end to CR?
  * @param [in] offset Byte offset in whole file (among several buffers).
  */
+// 機能: バッファの改行コードと 0 バイトの統計を取る
 static void TextScan(FileTextStats & stats, const char *ptr, const char *end, bool eof,
 		bool crflag, int64_t offset)
 {
@@ -105,6 +108,7 @@ namespace CompareEngines
  * @brief Constructor taking compare options as parameters.
  * @param [in] options Compare options.
  */
+// 機能: 比較オプションを指定してバイト比較器を初期化する
 ByteComparator::ByteComparator(const QuickCompareOptions * options)
 // settings
 		: m_ignore_case(options->m_bIgnoreCase)
@@ -131,6 +135,7 @@ ByteComparator::ByteComparator(const QuickCompareOptions * options)
 		m_ignore_all_space = false;
 }
 
+// 機能: 空行を読み飛ばす
 static const char* SkipBlankLines(const char* p, const char* end)
 {
 	for (;;)
@@ -168,6 +173,7 @@ static const char* SkipBlankLines(const char* p, const char* end)
  * @param [in] offset1 Offset of the buffer begin in the second file.
  * @return COMP_RESULT telling result of the compare.
  */
+// 機能: 2 つのバッファをバイト単位で比較する (空白 / 大小文字 / 改行無視に対応)
 ByteComparator::COMP_RESULT ByteComparator::CompareBuffers(
 	FileTextStats & stats0, FileTextStats & stats1, const char* &ptr0, const char* &ptr1,
 	const char* end0, const char* end1, bool eof0, bool eof1, int64_t offset0, int64_t offset1)
@@ -461,6 +467,7 @@ exit:
  * @param [in] end Pointer to the buffer end.
  * @param [in] eof Are we at end of the buffer?
  */
+// 機能: 1 番目のバッファの改行と改行の違いを処理する
 inline void ByteComparator::HandleSide0Eol(char **ptr, const char *end, bool eof)
 {
 	char * pbuf = *ptr;
@@ -513,6 +520,7 @@ inline void ByteComparator::HandleSide0Eol(char **ptr, const char *end, bool eof
  * @param [in] end Pointer to the buffer end.
  * @param [in] eof Are we at end of the buffer?
  */
+// 機能: 2 番目のバッファの改行と改行の違いを処理する
 inline void ByteComparator::HandleSide1Eol(char **ptr, const char *end, bool eof)
 {
 	char * pbuf = *ptr;

@@ -19,6 +19,7 @@
 /** 
  * @brief Default constructor.
  */
+// 機能: 差分色の設定ページを初期化する
 PropMergeColors::PropMergeColors(COptionsMgr *optionsMgr)
  : OptionsPanel(optionsMgr, PropMergeColors::IDD)
  , m_cCustColors()
@@ -87,6 +88,7 @@ PropMergeColors::PropMergeColors(COptionsMgr *optionsMgr)
 	BindOption(OPT_CLR_SELECTED_WORDDIFF_TEXT, m_clrSelWordDiffText, IDC_SEL_WORDDIFF_TEXT_COLOR, DDX_ColorButton);
 }
 
+// 機能: 色ボタンと設定値を交換する
 void PropMergeColors::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -142,6 +144,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Let user browse common color dialog, and select a color
  */
+// 機能: 色選択ダイアログで色を選ばせる
 void PropMergeColors::BrowseColor(unsigned id)
 {
 	CColorButton& colorButton = *dynamic_cast<CColorButton*>(GetDlgItem(id));
@@ -154,12 +157,14 @@ void PropMergeColors::BrowseColor(unsigned id)
 	Options::CustomColors::Save(GetOptionsMgr(), m_cCustColors.data());
 }
 
+// 機能: 文字色ボタンの有効状態を更新する
 void PropMergeColors::UpdateTextColorButtonState(int checkboxId, CColorButton &btn)
 {
 	CheckDlgButton(checkboxId, btn.GetColor() != COLOR_NONE ? BST_CHECKED : BST_UNCHECKED);
 	btn.ShowWindow(btn.GetColor() != COLOR_NONE ? SW_SHOW : SW_HIDE);
 }
 
+// 機能: 全文字色ボタンの有効状態を更新する
 void PropMergeColors::UpdateTextColorButtonsState()
 {
 	UpdateTextColorButtonState(IDC_DIFFERENCE_USE_TEXT_COLOR, m_cDiffText);
@@ -173,6 +178,7 @@ void PropMergeColors::UpdateTextColorButtonsState()
 	UpdateTextColorButtonState(IDC_SEL_WORDDIFF_USE_TEXT_COLOR, m_cSelWordDiffText);
 }
 
+// 機能: 文字色を使うかの切り替えを処理する
 void PropMergeColors::OnUseTextColor(int checkbox_id, int colorbutton_id)
 {
 	CColorButton *cButton = dynamic_cast<CColorButton *>(GetDlgItem(colorbutton_id));

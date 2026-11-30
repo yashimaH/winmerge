@@ -970,6 +970,7 @@ static struct _charsetInfo const **index3;
 
 enum { numCharsetInfo = sizeof charsetInfo / sizeof *charsetInfo - 1 };
 
+// 機能: 文字セットを名前で比較する
 static int CompareByName(const void *elem1, const void *elem2)
 {
 	const struct _charsetInfo *p = *(const struct _charsetInfo **)elem1;
@@ -977,6 +978,7 @@ static int CompareByName(const void *elem1, const void *elem2)
 	return _stricmp(p->charset, q->charset);
 }
 
+// 機能: 文字セットをコードページで比較する
 static int CompareByCodePage(const void *elem1, const void *elem2)
 {
 	const struct _charsetInfo *p = *(const struct _charsetInfo **)elem1;
@@ -984,6 +986,7 @@ static int CompareByCodePage(const void *elem1, const void *elem2)
 	return p->codepage - q->codepage;
 }
 
+// 機能: 並べ替え用に文字セットをコードページで比較する
 static int SortCompareByCodePage(const void *elem1, const void *elem2)
 {
 	const struct _charsetInfo *p = *(const struct _charsetInfo **)elem1;
@@ -991,6 +994,7 @@ static int SortCompareByCodePage(const void *elem1, const void *elem2)
 	return (int)(p->codepage != q->codepage ? p->codepage - q->codepage : p - q);
 }
 
+// 機能: 名前から文字セットを探す
 static struct _charsetInfo const *FindByName(const char *name)
 {
 	struct _charsetInfo const *info = NULL;
@@ -1007,6 +1011,7 @@ static struct _charsetInfo const *FindByName(const char *name)
 	return info;
 }
 
+// 機能: ID から文字セットを探す
 static struct _charsetInfo const *FindById(unsigned id)
 {
 	size_t numIndex = charsetInfo[numCharsetInfo - 1].id + 1;
@@ -1018,6 +1023,7 @@ static struct _charsetInfo const *FindById(unsigned id)
    1201 already gets UTF-16BE from the table order) */
 static const char *const preferredCodePageNames[] = { "UTF-16LE" };
 
+// 機能: コードページから文字セットを探す
 static struct _charsetInfo const *FindByCodePage(unsigned codepage)
 {
 	struct _charsetInfo const *info = NULL;
@@ -1042,6 +1048,7 @@ static struct _charsetInfo const *FindByCodePage(unsigned codepage)
 	return info;
 }
 
+// 機能: 文字セット表の索引を作る
 void charsets_init(void)
 {
 	size_t i;
@@ -1067,6 +1074,7 @@ void charsets_init(void)
 	qsort((void*)index3, numIndex, sizeof(void *), SortCompareByCodePage);
 }
 
+// 機能: 文字セット表の索引を解放する
 void charsets_cleanup(void)
 {
 	free((void *)index1);
@@ -1078,36 +1086,42 @@ void charsets_cleanup(void)
 }
 
 
+// 機能: 名前から文字セット ID を返す
 unsigned GetEncodingIdFromName(const char *name)
 {
 	struct _charsetInfo const *info = FindByName(name);
 	return info ? info->id : 0;
 }
 
+// 機能: コードページから文字セット ID を返す
 unsigned GetEncodingIdFromCodePage(unsigned cp)
 {
 	struct _charsetInfo const *info = FindByCodePage(cp);
 	return info ? info->id : 0;
 }
 
+// 機能: 名前からコードページを返す
 unsigned GetEncodingCodePageFromName(const char *name)
 {
 	struct _charsetInfo const *info = FindByName(name);
 	return info ? info->codepage : 0;
 }
 
+// 機能: ID からコードページを返す
 unsigned GetEncodingCodePageFromId(unsigned id)
 {
 	struct _charsetInfo const *info = FindById(id);
 	return info ? info->codepage : 0;
 }
 
+// 機能: ID から文字セット名を返す
 const char *GetEncodingNameFromId(unsigned id)
 {
 	struct _charsetInfo const *info = FindById(id);
 	return info ? info->charset : NULL;
 }
 
+// 機能: コードページから文字セット名を返す
 const char *GetEncodingNameFromCodePage(unsigned cp)
 {
 	struct _charsetInfo const *info = FindByCodePage(cp);

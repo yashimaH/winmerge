@@ -163,6 +163,7 @@ END_MESSAGE_MAP()
 /**
  * @brief Constructor.
  */
+// 機能: テキスト比較ドキュメントを初期化し、各ペインのバッファと比較エンジンを作る
 CMergeDoc::CMergeDoc()
 : m_bEnableRescan(true)
 , m_nCurDiff(-1)
@@ -219,6 +220,7 @@ CMergeDoc::CMergeDoc()
  *
  * Informs associated dirdoc that mergedoc is closing.
  */
+// 機能: ドキュメントを破棄し、フォルダ比較側に閉じたことを通知する
 CMergeDoc::~CMergeDoc()
 {	
 	GetMainFrame()->UnwatchDocuments(this);
@@ -233,6 +235,7 @@ CMergeDoc::~CMergeDoc()
 /**
  * @brief Deleted data associated with doc before closing.
  */
+// 機能: 閉じる前に各ペインのバッファと一時ファイルを解放する
 void CMergeDoc::DeleteContents ()
 {
 	CDocument::DeleteContents ();
@@ -255,6 +258,7 @@ void CMergeDoc::DeleteContents ()
  *
  * Initialises buffers.
  */
+// 機能: 新規ドキュメント作成時に各ペインのバッファを初期化する
 BOOL CMergeDoc::OnNewDocument()
 {
 	if (!CDocument::OnNewDocument())
@@ -270,6 +274,7 @@ BOOL CMergeDoc::OnNewDocument()
 /**
  * @brief Return active merge edit view (or left one if neither active)
  */
+// 機能: アクティブな差分表示ビュー (なければ左ペイン) を返す
 CMergeEditView * CMergeDoc::GetActiveMergeView()
 {
 	CView * pActiveView = GetParentFrame() ? GetParentFrame()->GetActiveView() : nullptr;
@@ -279,11 +284,13 @@ CMergeEditView * CMergeDoc::GetActiveMergeView()
 	return pMergeEditView;
 }
 
+// 機能: 指定ペインのアクティブなビューグループのビューを返す
 CMergeEditView * CMergeDoc::GetActiveMergeGroupView(int nBuffer)
 {
 	return m_pView[GetActiveMergeView()->m_nThisGroup][nBuffer];
 }
 
+// 機能: ファイル読み込み時に使うアンパッカーを設定する
 void CMergeDoc::SetUnpacker(const PackingInfo * infoNewHandler)
 {
 	if (infoNewHandler != nullptr)
@@ -292,16 +299,19 @@ void CMergeDoc::SetUnpacker(const PackingInfo * infoNewHandler)
 	}
 }
 
+// 機能: 比較前に使うプレディファを設定する
 void CMergeDoc::SetPrediffer(const PrediffingInfo * infoPrediffer)
 {
 	m_diffWrapper.SetPrediffer(infoPrediffer);
 }
 
+// 機能: 現在のプレディファの情報を返す
 void CMergeDoc::GetPrediffer(PrediffingInfo * infoPrediffer) const
 {
 	m_diffWrapper.GetPrediffer(infoPrediffer);
 }
 
+// 機能: 表形式比較で指定列を比較対象から外す
 void CMergeDoc::IgnoreColumnInComparison(int column, const String& panePrefix, bool add)
 {
 	PrediffingInfo prediffer;
@@ -375,6 +385,7 @@ void CMergeDoc::IgnoreColumnInComparison(int column, const String& panePrefix, b
 	FlushAndRescan(true);
 }
 
+// 機能: 比較対象から外した列の設定を戻す
 void CMergeDoc::ResetIgnoredColumnsInComparison()
 {
 	PrediffingInfo prediffer;
@@ -403,6 +414,7 @@ void CMergeDoc::ResetIgnoredColumnsInComparison()
 	FlushAndRescan(true);
 }
 
+// 機能: 現在のプレディファの名前を返す
 const PrediffingInfo* CMergeDoc::GetPrediffer() const
 {
 	static PrediffingInfo infoPrediffer;
@@ -413,6 +425,7 @@ const PrediffingInfo* CMergeDoc::GetPrediffer() const
 /////////////////////////////////////////////////////////////////////////////
 // CMergeDoc serialization
 
+// 機能: MFC のシリアライズ (未使用)
 void CMergeDoc::Serialize(CArchive& ar)
 {
 	ASSERT(false); // we do not use CDocument serialization
@@ -432,6 +445,7 @@ void CMergeDoc::Serialize(CArchive& ar)
  * (the plugins are optional, not the conversion)
  * @todo Show SaveToFile() errors?
  */
+// 機能: 比較用にバッファの内容を一時ファイルへ保存する
 static int SaveBuffForDiff(CDiffTextBuffer & buf, const String& filepath, int nStartLine, int nLines)
 {
 	// and we don't repack the file
@@ -459,6 +473,7 @@ static int SaveBuffForDiff(CDiffTextBuffer & buf, const String& filepath, int nS
  * touched by Rescan().
  * @sa CDiffWrapper::RunFileDiff()
  */
+// 機能: 各バッファを一時ファイルに保存して再比較し、差分リストと行フラグを作り直す
 int CMergeDoc::Rescan(bool &bBinary, IDENTLEVEL &identical,
 		bool bForced /* =false */)
 {
@@ -737,6 +752,7 @@ int CMergeDoc::Rescan(bool &bBinary, IDENTLEVEL &identical,
 	return nResult;
 }
 
+// 機能: ファイルが外部で変更されたかを確認し、必要なら再読み込みを促す
 void CMergeDoc::CheckFileChanged(void)
 {
 	for (int nBuffer = 0; nBuffer < m_nBuffers; nBuffer++)
@@ -756,6 +772,7 @@ void CMergeDoc::CheckFileChanged(void)
 }
 
 /** @brief Apply flags to lines that are trivial */
+// 機能: 無視可能な差分の行に trivial フラグを立てる
 void CMergeDoc::FlagTrivialLines(void)
 {
 	for (int i = 0; i < m_ptBuf[0]->GetLineCount(); ++i)
@@ -803,6 +820,7 @@ void CMergeDoc::FlagTrivialLines(void)
 }
 
 /** @brief Adjust all different lines that were detected as actually matching moved lines */
+// 機能: 移動ブロックとして検出された行に移動フラグを立てる
 void CMergeDoc::FlagMovedLines(void)
 {
 	int i;
@@ -906,6 +924,7 @@ void CMergeDoc::FlagMovedLines(void)
 	// todo: Need to record actual moved information
 }
 
+// 機能: ドキュメントに関するメッセージボックスを表示する
 int CMergeDoc::ShowMessageBox(const String& sText, unsigned nType, unsigned nIDHelp)
 {
 	if (m_pView[0][0] && m_pView[0][0]->IsTextBufferInitialized() && !GetParentFrame()->IsActivated())
@@ -923,6 +942,7 @@ int CMergeDoc::ShowMessageBox(const String& sText, unsigned nType, unsigned nIDH
  * @param bIdentical [in] Were files identical?.
  * @sa CMergeDoc::Rescan()
  */
+// 機能: 再比較の結果状態に応じたエラーメッセージを表示する
 void CMergeDoc::ShowRescanError(int nRescanResult, IDENTLEVEL identical)
 {
 	// Rescan was suppressed, there is no sensible status
@@ -959,6 +979,7 @@ void CMergeDoc::ShowRescanError(int nRescanResult, IDENTLEVEL identical)
 	}
 }
 
+// 機能: 直前の編集を元に戻す (全ペイン共通の Undo 履歴)
 bool CMergeDoc::Undo()
 {
 	return false;
@@ -987,6 +1008,7 @@ bool CMergeDoc::Undo()
  * @sa CMergeDoc::DoSaveAs()
  * @sa CMergeDoc::CDiffTextBuffer::SaveToFile()
  */
+// 機能: 新しいファイル名を尋ねて保存を試みる
 bool CMergeDoc::TrySaveAs(String &strPath, int &nSaveResult, String & sError,
 	int nBuffer, PackingInfo& infoTempUnpacker)
 {
@@ -1081,6 +1103,7 @@ bool CMergeDoc::TrySaveAs(String &strPath, int &nSaveResult, String & sError,
  * @sa CMainFrame::CheckSavePath()
  * @sa CMergeDoc::CDiffTextBuffer::SaveToFile()
  */
+// 機能: バックアップ作成などを行いながら指定ペインのファイルを保存する
 bool CMergeDoc::DoSave(const tchar_t* szPath, bool &bSaveSuccess, int nBuffer)
 {
 	DiffFileInfo fileInfo;
@@ -1197,6 +1220,7 @@ bool CMergeDoc::DoSave(const tchar_t* szPath, bool &bSaveSuccess, int nBuffer)
  * @sa CMainFrame::CheckSavePath()
  * @sa CMergeDoc::CDiffTextBuffer::SaveToFile()
  */
+// 機能: 保存先を尋ねて指定ペインのファイルを別名で保存する
 bool CMergeDoc::DoSaveAs(const tchar_t* szPath, bool &bSaveSuccess, int nBuffer)
 {
 	String strSavePath(szPath);
@@ -1242,6 +1266,7 @@ bool CMergeDoc::DoSaveAs(const tchar_t* szPath, bool &bSaveSuccess, int nBuffer)
 /**
  * @brief Get left->right info for a moved line (apparent line number)
  */
+// 機能: 左ペインの移動行に対応する右ペインの表示行を返す
 int CMergeDoc::RightLineInMovedBlock(int nBuffer, int apparentLeftLine)
 {
 	if (!(m_ptBuf[nBuffer]->GetLineFlags(apparentLeftLine) & LF_MOVED))
@@ -1263,6 +1288,7 @@ int CMergeDoc::RightLineInMovedBlock(int nBuffer, int apparentLeftLine)
 /**
  * @brief Get right->left info for a moved line (apparent line number)
  */
+// 機能: 右ペインの移動行に対応する左ペインの表示行を返す
 int CMergeDoc::LeftLineInMovedBlock(int nBuffer, int apparentRightLine)
 {
 	if (!(m_ptBuf[nBuffer]->GetLineFlags(apparentRightLine) & LF_MOVED))
@@ -1293,6 +1319,7 @@ int CMergeDoc::LeftLineInMovedBlock(int nBuffer, int apparentRightLine)
  *
  * @return true if docs are closed, false if closing is cancelled.
  */
+// 機能: 閉じる前に変更の保存を確認する
 BOOL CMergeDoc::SaveModified()
 {
 	static int counter;
@@ -1316,6 +1343,7 @@ BOOL CMergeDoc::SaveModified()
  * @brief Sets the current difference.
  * @param [in] nDiff Difference to set as current difference.
  */
+// 機能: 現在選択中の差分を設定する
 void CMergeDoc::SetCurrentDiff(int nDiff)
 {
 	if (nDiff >= 0 && nDiff <= m_diffList.LastSignificantDiff())
@@ -1331,6 +1359,7 @@ void CMergeDoc::SetCurrentDiff(int nDiff)
  * rescanning document.
  * @param [in] bForced If true rescan cannot be suppressed
  */
+// 機能: 再比較してビューを更新し、カーソルとスクロール位置を復元する
 void CMergeDoc::FlushAndRescan(bool bForced /* =false */)
 {
 	// Ignore suppressing when forced rescan
@@ -1374,6 +1403,7 @@ void CMergeDoc::FlushAndRescan(bool bForced /* =false */)
 /**
  * @brief Saves both files
  */
+// 機能: 変更のある全ペインを保存する
 void CMergeDoc::OnFileSave() 
 {
 	// With the merge result pane active it is the (only) editable pane,
@@ -1423,6 +1453,7 @@ void CMergeDoc::OnFileSave()
 	}
 }
 
+// 機能: 指定ペインを保存し、必要なら再比較する
 void CMergeDoc::DoFileSave(int nBuffer)
 {
 	bool bSaveSuccess = false;
@@ -1460,6 +1491,7 @@ void CMergeDoc::DoFileSave(int nBuffer)
 /**
  * @brief Saves left-side file
  */
+// 機能: 左ペインを保存する
 void CMergeDoc::OnFileSaveLeft()
 {
 	DoFileSave(0);
@@ -1468,6 +1500,7 @@ void CMergeDoc::OnFileSaveLeft()
 /**
  * @brief Saves middle-side file
  */
+// 機能: 中央ペインを保存する
 void CMergeDoc::OnFileSaveMiddle()
 {
 	DoFileSave(1);
@@ -1476,6 +1509,7 @@ void CMergeDoc::OnFileSaveMiddle()
 /**
  * @brief Saves right-side file
  */
+// 機能: 右ペインを保存する
 void CMergeDoc::OnFileSaveRight()
 {
 	DoFileSave(m_nBuffers - 1);
@@ -1484,6 +1518,7 @@ void CMergeDoc::OnFileSaveRight()
 /**
  * @brief Called when "Save" item is updated
  */
+// 機能: 「保存」メニューの有効状態を更新する
 void CMergeDoc::OnUpdateFileSave(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(IsModified() ||
@@ -1493,6 +1528,7 @@ void CMergeDoc::OnUpdateFileSave(CCmdUI* pCmdUI)
 /**
  * @brief Called when "Save left (as...)" item is updated
  */
+// 機能: 「左を保存」メニューの有効状態を更新する
 void CMergeDoc::OnUpdateFileSaveLeft(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_ptBuf[0]->IsModified());
@@ -1501,6 +1537,7 @@ void CMergeDoc::OnUpdateFileSaveLeft(CCmdUI* pCmdUI)
 /**
  * @brief Called when "Save middle (as...)" item is updated
  */
+// 機能: 「中央を保存」メニューの有効状態を更新する
 void CMergeDoc::OnUpdateFileSaveMiddle(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_nBuffers == 3 && m_ptBuf[1]->IsModified());
@@ -1509,6 +1546,7 @@ void CMergeDoc::OnUpdateFileSaveMiddle(CCmdUI* pCmdUI)
 /**
  * @brief Called when "Save right (as...)" item is updated
  */
+// 機能: 「右を保存」メニューの有効状態を更新する
 void CMergeDoc::OnUpdateFileSaveRight(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_ptBuf[m_nBuffers - 1]->IsModified());
@@ -1517,6 +1555,7 @@ void CMergeDoc::OnUpdateFileSaveRight(CCmdUI* pCmdUI)
 /**
  * @brief Saves left-side file with name asked
  */
+// 機能: 左ペインを別名で保存する
 void CMergeDoc::OnFileSaveAsLeft()
 {
 	bool bSaveResult = false;
@@ -1526,6 +1565,7 @@ void CMergeDoc::OnFileSaveAsLeft()
 /**
  * @brief Called when "Save middle (as...)" item is updated
  */
+// 機能: 「中央を別名で保存」メニューの有効状態を更新する
 void CMergeDoc::OnUpdateFileSaveAsMiddle(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_nBuffers == 3);
@@ -1534,6 +1574,7 @@ void CMergeDoc::OnUpdateFileSaveAsMiddle(CCmdUI* pCmdUI)
 /**
  * @brief Saves right-side file with name asked
  */
+// 機能: 中央ペインを別名で保存する
 void CMergeDoc::OnFileSaveAsMiddle()
 {
 	bool bSaveResult = false;
@@ -1543,6 +1584,7 @@ void CMergeDoc::OnFileSaveAsMiddle()
 /**
  * @brief Saves right-side file with name asked
  */
+// 機能: 右ペインを別名で保存する
 void CMergeDoc::OnFileSaveAsRight()
 {
 	bool bSaveResult = false;
@@ -1552,6 +1594,7 @@ void CMergeDoc::OnFileSaveAsRight()
 /**
  * @brief Enable/disable left buffer read-only
  */
+// 機能: 左ペインの読み取り専用を切り替える
 void CMergeDoc::OnFileReadOnlyLeft()
 {
 	bool bReadOnly = m_ptBuf[0]->GetReadOnly();
@@ -1561,6 +1604,7 @@ void CMergeDoc::OnFileReadOnlyLeft()
 /**
  * @brief Called when "Left read-only" item is updated
  */
+// 機能: 「左を読み取り専用」メニューのチェック状態を更新する
 void CMergeDoc::OnUpdateFileReadOnlyLeft(CCmdUI* pCmdUI)
 {
 	bool bReadOnly = m_ptBuf[0]->GetReadOnly();
@@ -1571,6 +1615,7 @@ void CMergeDoc::OnUpdateFileReadOnlyLeft(CCmdUI* pCmdUI)
 /**
  * @brief Enable/disable middle buffer read-only
  */
+// 機能: 中央ペインの読み取り専用を切り替える
 void CMergeDoc::OnFileReadOnlyMiddle()
 {
 	if (m_nBuffers == 3)
@@ -1583,6 +1628,7 @@ void CMergeDoc::OnFileReadOnlyMiddle()
 /**
  * @brief Called when "Middle read-only" item is updated
  */
+// 機能: 「中央を読み取り専用」メニューのチェック状態を更新する
 void CMergeDoc::OnUpdateFileReadOnlyMiddle(CCmdUI* pCmdUI)
 {
 	if (m_nBuffers < 3)
@@ -1600,6 +1646,7 @@ void CMergeDoc::OnUpdateFileReadOnlyMiddle(CCmdUI* pCmdUI)
 /**
  * @brief Enable/disable right buffer read-only
  */
+// 機能: 右ペインの読み取り専用を切り替える
 void CMergeDoc::OnFileReadOnlyRight()
 {
 	bool bReadOnly = m_ptBuf[m_nBuffers - 1]->GetReadOnly();
@@ -1609,6 +1656,7 @@ void CMergeDoc::OnFileReadOnlyRight()
 /**
  * @brief Called when "Left read-only" item is updated
  */
+// 機能: 「右を読み取り専用」メニューのチェック状態を更新する
 void CMergeDoc::OnUpdateFileReadOnlyRight(CCmdUI* pCmdUI)
 {
 	bool bReadOnly = m_ptBuf[m_nBuffers - 1]->GetReadOnly();
@@ -1619,6 +1667,7 @@ void CMergeDoc::OnUpdateFileReadOnlyRight(CCmdUI* pCmdUI)
 /**
  * @brief Update readonly statusbaritem
  */
+// 機能: ステータスバーの読み取り専用表示を更新する
 void CMergeDoc::OnUpdateStatusRO(CCmdUI* pCmdUI)
 {
 	bool bRO = m_ptBuf[pCmdUI->m_nID - ID_STATUS_PANE0FILE_RO]->GetReadOnly();
@@ -1634,6 +1683,7 @@ void CMergeDoc::OnUpdateStatusRO(CCmdUI* pCmdUI)
  * displayed separately.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: ステータスバーの「選択中の差分 / 差分数」表示を更新する
 void CMergeDoc::OnUpdateStatusNum(CCmdUI* pCmdUI) 
 {
 	const DiffList::DiffCounts counts = m_diffList.GetDiffCounts(GetCurrentDiff());
@@ -1644,6 +1694,7 @@ void CMergeDoc::OnUpdateStatusNum(CCmdUI* pCmdUI)
 /**
  * @brief Change number of diff context lines
  */
+// 機能: 差分の前後に表示する文脈行数を変更する (差分以外の行を隠す)
 void CMergeDoc::OnDiffContext(UINT nID)
 {
 	switch (nID)
@@ -1679,6 +1730,7 @@ void CMergeDoc::OnDiffContext(UINT nID)
 /**
  * @brief Swap the positions of the two panes
  */
+// 機能: ペインの左右を入れ替える
 template<int srcPane, int dstPane>
 void CMergeDoc::OnViewSwapPanes()
 {
@@ -1688,6 +1740,7 @@ void CMergeDoc::OnViewSwapPanes()
 /**
  * @brief Swap context enable for 3 file compares 
  */
+// 機能: 3 ファイル比較時のペイン入れ替えメニューの有効状態を更新する
 void CMergeDoc::OnUpdateSwapContext(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(m_nBuffers > 2);
@@ -1696,6 +1749,7 @@ void CMergeDoc::OnUpdateSwapContext(CCmdUI* pCmdUI)
 /**
  * @brief Update number of diff context lines
  */
+// 機能: 文脈行数メニューのチェック状態を更新する
 void CMergeDoc::OnUpdateDiffContext(CCmdUI* pCmdUI)
 {
 	bool bCheck;
@@ -1728,11 +1782,13 @@ void CMergeDoc::OnUpdateDiffContext(CCmdUI* pCmdUI)
  * @brief Refresh display using text-buffers
  * @note This DOES NOT reload files!
  */
+// 機能: 再比較して表示を更新する
 void CMergeDoc::OnRefresh()
 {
 	FlushAndRescan(true);
 }
 
+// 機能: 「再比較」メニューの有効状態を更新する
 void CMergeDoc::OnUpdateRefresh(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(!m_bResultBuilt);
@@ -1743,6 +1799,7 @@ void CMergeDoc::OnUpdateRefresh(CCmdUI* pCmdUI)
  *
  * @note After PrimeTextBuffers(), all buffers should have the same length.
  */
+// 機能: 差分リストに従ってゴースト行を挿入し、各行に差分フラグを設定して表示用バッファを整える
 void CMergeDoc::PrimeTextBuffers()
 {
 	SetCurrentDiff(-1);
@@ -1912,6 +1969,7 @@ void CMergeDoc::PrimeTextBuffers()
  * @param [in] nBuffer Index (0-based) of buffer
  * @return true if file is changed.
  */
+// 機能: 最後の保存 / 再比較以降にファイルがディスク上で変更されたかを判定する
 CMergeDoc::FileChange CMergeDoc::IsFileChangedOnDisk(const tchar_t* szPath, DiffFileInfo &dfi,
 	bool bSave, int nBuffer)
 {
@@ -1944,6 +2002,7 @@ CMergeDoc::FileChange CMergeDoc::IsFileChangedOnDisk(const tchar_t* szPath, Diff
 		return FileChange::NoChange;
 }
 
+// 機能: 比較結果からフォルダ比較用の項目 (DIFFITEM) を作る
 std::pair<std::unique_ptr<CDiffContext>, std::unique_ptr<DIFFITEM>> CMergeDoc::CreateDiffItem() const
 {
 	PathContext paths = m_filePaths;
@@ -1967,6 +2026,7 @@ std::pair<std::unique_ptr<CDiffContext>, std::unique_ptr<DIFFITEM>> CMergeDoc::C
 	return result;
 }
 
+// 機能: 差分から離れた行や表示フィルタに一致する行を非表示にする
 void CMergeDoc::HideLines()
 {
 	int nLine;
@@ -2051,12 +2111,14 @@ void CMergeDoc::HideLines()
 	ForEachView([](auto& pView) { pView->SetEnableHideLines(true); });
 }
 
+// 機能: 文字列を行フィルタに追加する
 void CMergeDoc::AddToLineFilters(const String& text)
 {
 	theApp.m_pLineFilters->AddFilter(strutils::to_regex(text), true);
 	theApp.m_pLineFilters->SaveFilters();
 }
 
+// 機能: 文字列を表示フィルタに追加する
 void CMergeDoc::AddToDisplayFilters(const String& text)
 {
 	m_displayFilterHelper.AddToExpression(_T("Line contains ") + LineFilterHelper::Quote(text), _T("AND"));
@@ -2069,6 +2131,7 @@ void CMergeDoc::AddToDisplayFilters(const String& text)
 	OnViewDisplayFilterBarApply();
 }
 
+// 機能: 表形式比較の列を表示フィルタに追加する
 void CMergeDoc::AddColumnToDisplayFilters(int pane, int column, int dataType)
 {
 	CMergeEditFrame* pFrame = GetParentFrame();
@@ -2101,6 +2164,7 @@ void CMergeDoc::AddColumnToDisplayFilters(int pane, int column, int dataType)
  * we do after saving to different filename? Empty description?
  * @todo Parameter @p bAllowCancel is always true in callers - can be removed.
  */
+// 機能: 変更されたファイルの保存を確認し、選択に応じて保存する
 bool CMergeDoc::PromptAndSaveIfNeeded(bool bAllowCancel)
 {
 	bool bSaveSuccess[3] = { false, false, false };
@@ -2207,6 +2271,7 @@ bool CMergeDoc::PromptAndSaveIfNeeded(bool bAllowCancel)
 }
 
 /** Rescan only if we did not Rescan during the last timeOutInSecond seconds*/
+// 機能: 一定時間内に再比較していなければ再比較する
 void CMergeDoc::RescanIfNeeded(float timeOutInSecond)
 {
 	// if we did not rescan during the request timeOut, Rescan
@@ -2221,6 +2286,7 @@ void CMergeDoc::RescanIfNeeded(float timeOutInSecond)
  * @brief We have two child views (left & right), so we keep pointers directly
  * at them (the MFC view list doesn't have them both)
  */
+// 機能: 各ペインの差分表示ビューを登録する
 void CMergeDoc::AddMergeViews(CMergeEditSplitterView* pMergeEditSplitterView, CMergeEditView *pView[3])
 {
 	m_pMergeEditSplitterView[m_nGroups] = pMergeEditSplitterView;
@@ -2229,6 +2295,7 @@ void CMergeDoc::AddMergeViews(CMergeEditSplitterView* pMergeEditSplitterView, CM
 	++m_nGroups;
 }
 
+// 機能: 差分表示ビューの登録を解除する
 void CMergeDoc::RemoveMergeViews(CMergeEditSplitterView* pMergeEditSplitterView)
 {
 	ASSERT(m_nGroups > 0);
@@ -2257,6 +2324,7 @@ void CMergeDoc::RemoveMergeViews(CMergeEditSplitterView* pMergeEditSplitterView)
 /**
  * @brief DirDoc gives us its identity just after it creates us
  */
+// 機能: 呼び出し元のフォルダ比較ドキュメントを設定する
 void CMergeDoc::SetDirDoc(IDirDoc * pDirDoc)
 {
 	ASSERT(pDirDoc != nullptr && m_pDirDoc == nullptr);
@@ -2266,6 +2334,7 @@ void CMergeDoc::SetDirDoc(IDirDoc * pDirDoc)
 /**
  * @brief Return pointer to parent frame
  */
+// 機能: 親フレームを返す
 CMergeEditFrame * CMergeDoc::GetParentFrame() 
 {
 	return dynamic_cast<CMergeEditFrame *>(m_pView[0][0] ? m_pView[0][0]->GetParentFrame() : nullptr); 
@@ -2274,6 +2343,7 @@ CMergeEditFrame * CMergeDoc::GetParentFrame()
 /**
  * @brief DirDoc is closing
  */
+// 機能: フォルダ比較ドキュメントが閉じたことを受け取る
 void CMergeDoc::DirDocClosing(IDirDoc * pDirDoc)
 {
 	ASSERT(m_pDirDoc == pDirDoc);
@@ -2284,6 +2354,7 @@ void CMergeDoc::DirDocClosing(IDirDoc * pDirDoc)
 /**
  * @brief DirDoc commanding us to close
  */
+// 機能: フォルダ比較側からの指示で、保存確認をしてから閉じる
 bool CMergeDoc::CloseNow()
 {
 	// Allow user to cancel closing
@@ -2297,6 +2368,7 @@ bool CMergeDoc::CloseNow()
 /**
  * @brief A string to display as a tooltip for MDITabbar
  */
+// 機能: タブバーに表示するツールチップ文字列を返す
 CString CMergeDoc::GetTooltipString() const
 {
 	return MergeTextFormatter::GetTooltipString(*this).c_str();
@@ -2311,6 +2383,7 @@ CString CMergeDoc::GetTooltipString() const
  * @return Tells if files were loaded successfully
  * @sa CMergeDoc::OpenDocs()
  **/
+// 機能: ファイルをバッファへ読み込み、読み込みエラーを表示する
 int CMergeDoc::LoadFile(const String& sFileName, int nBuffer, bool & readOnly, const FileTextEncoding & encoding)
 {
 	String sError;
@@ -2361,6 +2434,7 @@ int CMergeDoc::LoadFile(const String& sFileName, int nBuffer, bool & readOnly, c
  * @param [in] cp Codepage number to check.
  * @return true if codepage is valid, false otherwise.
  */
+// 機能: コードページがエディタで扱えるかを判定する
 bool CMergeDoc::IsValidCodepageForMergeEditor(unsigned cp) const
 {
 	if (cp == 0) // 0 is our signal value for invalid
@@ -2374,6 +2448,7 @@ bool CMergeDoc::IsValidCodepageForMergeEditor(unsigned cp) const
  * editor and if not resets the codepage to default.
  * @param [in,out] fileinfo Class containing file's codepage.
  */
+// 機能: ファイルのコードページが扱えない場合に既定値へ置き換える
 void CMergeDoc::SanityCheckCodepage(FileLocation & fileinfo)
 {
 	if (fileinfo.encoding.m_unicoding == ucr::NONE
@@ -2394,6 +2469,7 @@ void CMergeDoc::SanityCheckCodepage(FileLocation & fileinfo)
  * @param [in] encoding File's encoding.
  * @return One of FileLoadResult values.
  */
+// 機能: 1 ファイルを読み込み、ファイル情報 (更新日時など) を更新する
 FileLoadResult::flags_t CMergeDoc::LoadOneFile(int index, const String& filename, bool readOnly, const String& strDesc,
 		const FileTextEncoding & encoding)
 {
@@ -2434,6 +2510,7 @@ FileLoadResult::flags_t CMergeDoc::LoadOneFile(int index, const String& filename
 	return loadSuccess;
 }
 
+// 機能: 表形式比較の区切り文字などの設定を返す
 TableProps CMergeDoc::GetCurrentTableProperties(int pane) const
 {
 	TableProps tableProps;
@@ -2444,6 +2521,7 @@ TableProps CMergeDoc::GetCurrentTableProperties(int pane) const
 	return tableProps;
 }
 
+// 機能: ファイル名から表形式比較の設定 (CSV / TSV) を決める
 TableProps CMergeDoc::MakeTablePropertiesByFileName(const String& path, const std::optional<bool>& enableTableEditing, bool showDialog)
 {
 	TableProps props = ::MakeTablePropertiesByFileName(path);
@@ -2469,6 +2547,7 @@ TableProps CMergeDoc::MakeTablePropertiesByFileName(const String& path, const st
 	return { false, 0, props.quote, props.allowNewlinesInQuotes };
 };
 
+// 機能: 表形式比較の設定を各バッファに反映する
 void CMergeDoc::SetTableProperties()
 {
 	TableProps tableProps[3] = { };
@@ -2512,6 +2591,7 @@ void CMergeDoc::SetTableProperties()
 	m_documentType = m_ptBuf[0]->GetTableEditing() ? IMergeDoc::DocumentType::Table : IMergeDoc::DocumentType::Text;
 }
 
+// 機能: 指定の構文種別を全ペインに設定する
 void CMergeDoc::SetTextType(int textType, int pane)
 {
 	// Set before the views change, which show it in the status bar (CMergeEditView::UpdateSyntaxStatus)
@@ -2533,6 +2613,7 @@ void CMergeDoc::SetTextType(int textType, int pane)
 	}
 }
 
+// 機能: 拡張子から構文種別を決めて全ペインに設定する
 void CMergeDoc::SetTextType(const String& ext)
 {
 	String ext2 = ext;
@@ -2554,6 +2635,7 @@ void CMergeDoc::SetTextType(const String& ext)
  * @brief Set the text types the file extensions give, or the first line when no extension is known.
  * Used when the files are loaded and for the syntax type "Auto Syntax" (SetTextTypeAuto).
  */
+// 機能: 拡張子 (なければ先頭行) から各ペインの構文種別を設定する
 void CMergeDoc::SetTextTypesByFileType(int pane)
 {
 	// Note: If option enabled, and another side type is not recognized,
@@ -2605,6 +2687,7 @@ void CMergeDoc::SetTextTypesByFileType(int pane)
  * @brief Syntax type "Auto Syntax": undo a manual syntax type choice and set the types the extensions give,
  * as when the files were loaded.
  */
+// 機能: 手動の構文種別指定を取り消し、拡張子から自動設定する
 void CMergeDoc::SetTextTypeAuto(int pane)
 {
 	for (int i = 0; i < m_nBuffers; ++i)
@@ -2621,6 +2704,7 @@ void CMergeDoc::SetTextTypeAuto(int pane)
  * @todo Options are still read from CMainFrame, this will change
  * @sa CMainFrame::ShowTextMergeDoc()
  */
+// 機能: ファイルを読み込んで最初の比較を行い、ビューを準備する (テキスト比較の起点)
 bool CMergeDoc::OpenDocs(int nFiles, const FileLocation ifileloc[],
 		const bool bRO[], const String strDesc[])
 {
@@ -2841,6 +2925,7 @@ bool CMergeDoc::OpenDocs(int nFiles, const FileLocation ifileloc[],
 	return true;
 }
 
+// 機能: 読み込み後に最初の差分または指定行へ移動する
 void CMergeDoc::MoveOnLoad(int nPane, int nLineIndex, bool bRealLine, int nCharIndex)
 {
 	if (nPane < 0)
@@ -2877,6 +2962,7 @@ void CMergeDoc::MoveOnLoad(int nPane, int nLineIndex, bool bRealLine, int nCharI
 		m_pMergeResultView->TakeFocus();
 }
 
+// 機能: 比較中の 1 ペインのファイルを別のファイルに差し替える
 bool CMergeDoc::ChangeFile(int nBuffer, const String& path, const String& description, int nLineIndex)
 {
 	if (!PromptAndSaveIfNeeded(true))
@@ -2921,6 +3007,7 @@ bool CMergeDoc::ChangeFile(int nBuffer, const String& path, const String& descri
  * @param [in] index The document to re-load.
  * @return Open result code.
  */
+// 機能: 変更された設定をドキュメントとビューに反映する
 void CMergeDoc::RefreshOptions()
 {
 	DIFFOPTIONS options = {0};
@@ -2953,6 +3040,7 @@ void CMergeDoc::RefreshOptions()
  * @brief Write path and filename to headerbar
  * @note SetText() does not repaint unchanged text
  */
+// 機能: ヘッダーバーにファイルパスを表示する
 void CMergeDoc::UpdateHeaderPath(int pane)
 {
 	CMergeEditFrame *pf = GetParentFrame();
@@ -2992,6 +3080,7 @@ void CMergeDoc::UpdateHeaderPath(int pane)
 /**
  * @brief Paint differently the headerbar of the active view
  */
+// 機能: アクティブなペインのヘッダーバーの表示を変える
 void CMergeDoc::UpdateHeaderActivity(int pane, bool bActivate)
 {
 	CMergeEditFrame *pf = GetParentFrame();
@@ -3002,6 +3091,7 @@ void CMergeDoc::UpdateHeaderActivity(int pane, bool bActivate)
 /**
  * @brief Set detect/not detect Moved Blocks
  */
+// 機能: 移動ブロック検出の有無を設定する
 void CMergeDoc::SetDetectMovedBlocks(bool bDetectMovedBlocks)
 {
 	if (bDetectMovedBlocks == m_diffWrapper.GetDetectMovedBlocks())
@@ -3017,17 +3107,20 @@ void CMergeDoc::SetDetectMovedBlocks(bool bDetectMovedBlocks)
  * @param [in] nBuffer Buffer to check.
  * @return true if buffer's EOL style is mixed, false otherwise.
  */
+// 機能: バッファの改行コードが混在しているかを判定する
 bool CMergeDoc::IsMixedEOL(int nBuffer) const
 {
 	CDiffTextBuffer *pBuf = m_ptBuf[nBuffer].get();
 	return pBuf->IsMixedEOL();
 }
 
+// 機能: 再比較後に編集されたことを記録する
 void CMergeDoc::SetEditedAfterRescan(int nBuffer)
 {
 	m_bEditAfterRescan[nBuffer] = true;
 }
 
+// 機能: 再比較後に編集されたかを判定する
 bool CMergeDoc::IsEditedAfterRescan(int nBuffer) const
 {
 	if (nBuffer >= 0 && nBuffer < m_nBuffers)
@@ -3045,6 +3138,7 @@ bool CMergeDoc::IsEditedAfterRescan(int nBuffer) const
 /**
  * @brief Update document filenames to title
  */
+// 機能: ファイル名からウィンドウタイトルを設定する
 void CMergeDoc::SetTitle(LPCTSTR lpszTitle)
 {
 	String sTitle = (lpszTitle != nullptr) ? lpszTitle : MergeTextFormatter::GetTitleString(*this);
@@ -3054,6 +3148,7 @@ void CMergeDoc::SetTitle(LPCTSTR lpszTitle)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CMergeDoc::UpdateResources()
 {
 	if (m_nBufferType[0] == BUFFERTYPE::UNNAMED)
@@ -3070,6 +3165,7 @@ void CMergeDoc::UpdateResources()
 }
 
 // Return current word breaking break type setting (whitespace only or include punctuation)
+// 機能: 行内差分の単語区切りの種類 (空白のみ / 記号を含む) を返す
 bool CMergeDoc::GetBreakType() const
 {
 	bool breakType = !!GetOptionsMgr()->GetInt(OPT_BREAK_TYPE);
@@ -3077,6 +3173,7 @@ bool CMergeDoc::GetBreakType() const
 }
 
 // Return true to do line diff colors at the byte level (false to do them at word level)
+// 機能: 行内差分を文字単位で色付けするかを返す
 bool CMergeDoc::GetByteColoringOption() const
 {
 	// color at byte level if 'break_on_words' option not set
@@ -3085,6 +3182,7 @@ bool CMergeDoc::GetByteColoringOption() const
 }
 
 /// Swap files and update views
+// 機能: 2 つのペインのファイルを入れ替えてビューを更新する
 void CMergeDoc::SwapFiles(int nFromIndex, int nToIndex)
 {
 	if ((nFromIndex >= 0 && nFromIndex < m_nBuffers) && (nToIndex >= 0 && nToIndex < m_nBuffers))
@@ -3158,6 +3256,7 @@ void CMergeDoc::SwapFiles(int nFromIndex, int nToIndex)
 /**
  * @brief Reloads the opened files
  */
+// 機能: 開いているファイルを再読み込みする
 void CMergeDoc::OnFileReload()
 {
 	if (!PromptAndSaveIfNeeded(true))
@@ -3195,11 +3294,13 @@ void CMergeDoc::OnFileReload()
 /**
  * @brief Display encodings to user
  */
+// 機能: 文字コード選択ダイアログを表示する
 void CMergeDoc::OnFileEncoding()
 {
 	DoFileEncodingDialog();
 }
 
+// 機能: アンパッカーを選んで開き直す
 void CMergeDoc::OnOpenWithUnpacker()
 {
 	CSelectPluginDlg dlg(m_infoUnpacker.GetPluginPipeline(),
@@ -3223,6 +3324,7 @@ void CMergeDoc::OnOpenWithUnpacker()
 		GetParentFrame()->DestroyWindow();
 }
 
+// 機能: プレディファを適用して再比較する
 void CMergeDoc::OnApplyPrediffer() 
 {
 	PrediffingInfo prediffer;
@@ -3238,6 +3340,7 @@ void CMergeDoc::OnApplyPrediffer()
 	FlushAndRescan(true);
 }
 
+// 機能: プレディファ適用メニューの有効状態を更新する
 void CMergeDoc::OnUpdateApplyPrediffer(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(!m_bResultBuilt);
@@ -3246,6 +3349,7 @@ void CMergeDoc::OnUpdateApplyPrediffer(CCmdUI* pCmdUI)
 /**
  * @brief Called when an editor script item is updated
  */
+// 機能: プレディファ選択メニューのチェック状態を更新する
 void CMergeDoc::OnUpdatePrediffer(CCmdUI* pCmdUI)
 {
 	PluginMenu::UpdateMenu(pCmdUI);
@@ -3255,6 +3359,7 @@ void CMergeDoc::OnUpdatePrediffer(CCmdUI* pCmdUI)
 /**
  * @brief Handler for all prediffer choices, including ID_PREDIFF_MANUAL, ID_PREDIFF_AUTO, ID_NO_PREDIFFER, & specific prediffers
  */
+// 機能: メニューで選ばれたプレディファを設定する
 void CMergeDoc::OnPrediffer(UINT nID )
 {
 	PrediffingInfo infoPrediffer;
@@ -3270,18 +3375,21 @@ void CMergeDoc::OnPrediffer(UINT nID )
 	FlushAndRescan(true);
 }
 
+// 機能: コピー時に使うスクリプトのメニューを処理する
 void CMergeDoc::OnScriptsForCopying(UINT nID)
 {
 	m_editorScriptInfo.SetPluginPipeline(
 		PluginMenu::GetPluginPipelineByMenuId(&m_editorScriptInfo, nID, FileTransform::EditorScriptEventNames, ID_SCRIPT_FOR_COPYING_FIRST));
 }
 
+// 機能: コピー時スクリプトメニューの状態を更新する
 void CMergeDoc::OnUpdateScriptsForCopying(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(true);
 	PluginMenu::UpdateMenu(pCmdUI);
 }
 
+// 機能: コピー時に使うスクリプトを選択する
 void CMergeDoc::OnSelectEditorScriptForCopying() 
 {
 	// let the user choose a handler
@@ -3293,6 +3401,7 @@ void CMergeDoc::OnSelectEditorScriptForCopying()
 	m_editorScriptInfo.SetPluginPipeline(dlg.GetPluginPipeline());
 }
 
+// 機能: 文字コードエラーバーのボタンで文字コード選択を開く
 void CMergeDoc::OnBnClickedFileEncoding()
 {
 	if (m_pEncodingErrorBar == nullptr || GetParentFrame() == nullptr)
@@ -3301,6 +3410,7 @@ void CMergeDoc::OnBnClickedFileEncoding()
 	DoFileEncodingDialog();
 }
 
+// 機能: 文字コードエラーバーのボタンでプラグイン選択を開く
 void CMergeDoc::OnBnClickedPlugin()
 {
 	if (m_pEncodingErrorBar == nullptr || GetParentFrame() == nullptr)
@@ -3309,11 +3419,13 @@ void CMergeDoc::OnBnClickedPlugin()
 	OnOpenWithUnpacker();
 }
 
+// 機能: 文字コードエラーバーのボタンでバイナリ比較に切り替える
 void CMergeDoc::OnBnClickedHexView()
 {
 	OnFileRecompareAs(ID_MERGE_COMPARE_HEX);
 }
 
+// 機能: エラーバーを閉じる
 void CMergeDoc::OnOK()
 {
 	if (m_pEncodingErrorBar == nullptr || GetParentFrame() == nullptr)
@@ -3321,17 +3433,20 @@ void CMergeDoc::OnOK()
 	GetParentFrame()->ShowControlBar(m_pEncodingErrorBar.get(), FALSE, FALSE);
 }
 
+// 機能: テキストとして比較し直す
 void CMergeDoc::OnFileRecompareAsText()
 {
 	m_bEnableTableEditing = false;
 	OnFileReload();
 }
 
+// 機能: 「テキストとして再比較」メニューの状態を更新する
 void CMergeDoc::OnUpdateFileRecompareAsText(CCmdUI *pCmdUI)
 {
 	pCmdUI->Enable(m_ptBuf[0]->GetTableEditing());
 }
 
+// 機能: 表形式として比較し直す
 void CMergeDoc::OnFileRecompareAsTable()
 {
 	if (m_ptBuf[0]->GetTableEditing())
@@ -3345,11 +3460,13 @@ void CMergeDoc::OnFileRecompareAsTable()
 	OnFileReload();
 }
 
+// 機能: 「表として再比較」メニューの状態を更新する
 void CMergeDoc::OnUpdateFileRecompareAsTable(CCmdUI *pCmdUI)
 {
 	pCmdUI->Enable(true);
 }
 
+// 機能: 指定の比較方法 (バイナリ / 画像など) で比較し直す
 void CMergeDoc::OnFileRecompareAs(UINT nID)
 {
 	if (!PromptAndSaveIfNeeded(true))
@@ -3377,12 +3494,14 @@ void CMergeDoc::OnFileRecompareAs(UINT nID)
 		GetParentFrame()->DestroyWindow();
 }
 
+// 機能: 「指定方法で再比較」メニューの状態を更新する
 void CMergeDoc::OnUpdateFileRecompareAs(CCmdUI* pCmdUI)
 {
 	PluginMenu::UpdateMenu(pCmdUI);
 }
 
 // Return file extension either from file name 
+// 機能: ファイル名または説明から拡張子を返す
 String CMergeDoc::GetFileExt(const tchar_t* sFileName, const tchar_t* sDescription) const
 {
 	String sExt;
@@ -3393,6 +3512,7 @@ String CMergeDoc::GetFileExt(const tchar_t* sFileName, const tchar_t* sDescripti
 /**
  * @brief Generate report from file compare results.
  */
+// 機能: 比較結果を HTML レポートとして出力する
 bool CMergeDoc::GenerateReport(ReportContext& reportContext) const
 {
 	UniStdioFile& file = reportContext.file;
@@ -3623,6 +3743,7 @@ bool CMergeDoc::GenerateReport(ReportContext& reportContext) const
 /**
  * @brief Add synchronization point
  */
+// 機能: カーソル行を同期点として追加し、行の対応付けを強制する
 void CMergeDoc::AddSyncPoint()
 {
 	int nLine[3]{};
@@ -3657,6 +3778,7 @@ void CMergeDoc::AddSyncPoint()
 /**
  * @brief Delete a synchronization point
  */
+// 機能: 同期点を削除する
 bool CMergeDoc::DeleteSyncPoint(int pane, int nLine, bool bRescan)
 {
 	const auto syncpoints = GetSyncPointList();	
@@ -3680,6 +3802,7 @@ bool CMergeDoc::DeleteSyncPoint(int pane, int nLine, bool bRescan)
 /**
  * @brief Clear Synchronization points
  */
+// 機能: 全同期点を削除する
 void CMergeDoc::ClearSyncPoints()
 {
 	if (!m_bHasSyncPoints)
@@ -3700,6 +3823,7 @@ void CMergeDoc::ClearSyncPoints()
 	FlushAndRescan(true);
 }
 
+// 機能: 同期点の一覧 (各ペインの行番号の組) を返す
 std::vector<std::vector<int> > CMergeDoc::GetSyncPointList()
 {
 	std::vector<std::vector<int> > list;
@@ -3726,6 +3850,7 @@ std::vector<std::vector<int> > CMergeDoc::GetSyncPointList()
 	return list;
 }
 
+// 機能: フィルタメニューの選択を処理する
 void CMergeDoc::OnFilterMenuCommand(UINT nID)
 {
 	if (!m_pFilterMenu)
@@ -3743,6 +3868,7 @@ void CMergeDoc::OnFilterMenuCommand(UINT nID)
 	OnViewDisplayFilterBarApply();
 }
 
+// 機能: 表示フィルタバーの内容を適用する
 void CMergeDoc::OnViewDisplayFilterBarApply()
 {
 	CWaitCursor waitstatus;
@@ -3757,6 +3883,7 @@ void CMergeDoc::OnViewDisplayFilterBarApply()
 	GetActiveMergeView()->SetFocus();
 }
 
+// 機能: 表示フィルタバーの表示を切り替える
 void CMergeDoc::OnViewDisplayFilterBar()
 {
 	CMergeEditFrame* pFrame = GetParentFrame();
@@ -3770,17 +3897,20 @@ void CMergeDoc::OnViewDisplayFilterBar()
 }
 
 // ILineDataProvider
+// 機能: フィルタ式用に行数を返す
 int CMergeDoc::GetLineCount() const
 {
 	return m_ptBuf[0]->GetLineCount();
 }
 
+// 機能: フィルタ式用に指定行の文字列を返す
 std::string CMergeDoc::GetLine(int pane, int lineIndex) const
 {
 	const tchar_t* p = m_ptBuf[pane]->GetLineChars(lineIndex);
 	return ucr::toUTF8(p, m_ptBuf[pane]->GetLineLength(lineIndex));
 }
 
+// 機能: フィルタ式用に表形式の列数を返す
 int CMergeDoc::GetColumnCount(int pane, int lineIndex) const
 {
 	if (!m_ptBuf[pane]->GetTableEditing())
@@ -3788,6 +3918,7 @@ int CMergeDoc::GetColumnCount(int pane, int lineIndex) const
 	return m_ptBuf[pane]->GetColumnCount(lineIndex);
 }
 
+// 機能: フィルタ式用に表形式の指定列の値を返す
 std::string CMergeDoc::GetColumn(int pane, int lineIndex, int columnIndex) const
 {
 	if (!m_ptBuf[pane]->GetTableEditing())
@@ -3795,6 +3926,7 @@ std::string CMergeDoc::GetColumn(int pane, int lineIndex, int columnIndex) const
 	return ucr::toUTF8(m_ptBuf[pane]->GetCellText(lineIndex, columnIndex));
 }
 
+// 機能: フィルタ式用に表形式の全列の値を返す
 std::string CMergeDoc::GetColumns(int pane, int lineIndex, const std::vector<int>& columns) const
 {
 	if (!m_ptBuf[pane]->GetTableEditing())
@@ -3812,16 +3944,19 @@ std::string CMergeDoc::GetColumns(int pane, int lineIndex, const std::vector<int
 	return result;
 }
 
+// 機能: フィルタ式用に実行番号を返す
 int CMergeDoc::GetRealLineNumber(int pane, int lineIndex) const
 {
 	return m_ptBuf[pane]->ComputeRealLine(lineIndex);
 }
 
+// 機能: フィルタ式用に行フラグを返す
 unsigned CMergeDoc::GetLineFlags(int pane, int lineIndex) const
 {
 	return m_ptBuf[pane]->GetLineFlags(lineIndex);
 }
 
+// 機能: フィルタ式用に行の改行コードを返す
 unsigned CMergeDoc::GetLineEol(int pane, int lineIndex) const
 {
 	const tchar_t* eol = m_ptBuf[pane]->GetLineEol(lineIndex);

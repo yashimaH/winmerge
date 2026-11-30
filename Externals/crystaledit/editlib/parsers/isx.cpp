@@ -454,24 +454,28 @@ static const tchar_t * s_apszUser2KeywordList[] =
   _T("yuml"),
 };
 
+// 機能: HTML のタグ名かを判定する
 bool
 CrystalLineParser::IsHtmlKeyword(const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI(s_apszHtmlKeywordList, pszChars, nLength);
 }
 
+// 機能: HTML の属性名かを判定する
 bool
 CrystalLineParser::IsHtmlUser1Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszUser1KeywordList, pszChars, nLength);
 }
 
+// 機能: HTML の文字実体参照かを判定する
 bool
 CrystalLineParser::IsHtmlUser2Keyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI (s_apszUser2KeywordList, pszChars, nLength);
 }
 
+// 機能: キーワード一覧に含まれるかを二分探索で判定する
 bool
 CrystalLineParser::IsXKeyword(const tchar_t *pszKey, size_t nKeyLen, const tchar_t *pszKeywordList[], size_t nKeywordListCount, int(*compare)(const tchar_t *, const tchar_t *, size_t))
 {
@@ -493,6 +497,7 @@ CrystalLineParser::IsXKeyword(const tchar_t *pszKey, size_t nKeyLen, const tchar
   return false;
 }
 
+// 機能: 数値リテラルかを判定する
 bool
 CrystalLineParser::IsXNumber(const tchar_t *pszChars, int nLength)
 {

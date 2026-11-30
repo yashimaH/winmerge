@@ -32,6 +32,7 @@ static const char *f_wincp_prefixes[] =
  * @param [in] prefix Prefix to remove.
  * @return Text without the prefix.
  */
+// 機能: 文字列から接頭辞を取り除く
 static const char *EatPrefix(const char *text, const char *prefix)
 {
 	size_t len = strlen(prefix);
@@ -44,6 +45,7 @@ static const char *EatPrefix(const char *text, const char *prefix)
 /**
  * @brief Try to to match codepage name from codepages module, & watch for f_wincp_prefixes aliases
  */
+// 機能: 文字コード名 (別名を含む) から文字セット ID を探す
 static int
 FindEncodingIdFromNameOrAlias(const char *encodingName)
 {
@@ -81,6 +83,7 @@ FindEncodingIdFromNameOrAlias(const char *encodingName)
  *  (for example UTF-32), or when it names UTF-16 / UCS-2 while the declaration was read byte by byte
  *  (a declaration readable byte by byte proves that the file is not stored in 16-bit code units).
  */
+// 機能: ファイル内の宣言 (XML の encoding 属性など) の文字コード名からコードページを返す
 static unsigned GetDeclaredCodepage(const char *encodingName, bool bReadFromWideCodeUnits, int defcodepage)
 {
 	int encodingId = FindEncodingIdFromNameOrAlias(encodingName);
@@ -95,6 +98,7 @@ static unsigned GetDeclaredCodepage(const char *encodingName, bool bReadFromWide
 /**
  * @brief Parser for HTML files to find encoding information
  */
+// 機能: HTML の meta 宣言から文字コードを探す
 static unsigned demoGuessEncoding_html(const char *src, size_t len, int defcodepage)
 {
 	CMarkdown markdown(src, src + len, CMarkdown::Html);
@@ -139,6 +143,7 @@ static unsigned demoGuessEncoding_html(const char *src, size_t len, int defcodep
 /**
  * @brief Parser for XML files to find encoding information
  */
+// 機能: XML 宣言から文字コードを探す
 static unsigned demoGuessEncoding_xml(const char *src, size_t len, int defcodepage)
 {
 	// "<?" at the start in 16-bit code units without BOM (XML 1.0 Appendix F.1): the bytes give the byte order,
@@ -180,6 +185,7 @@ static unsigned demoGuessEncoding_xml(const char *src, size_t len, int defcodepa
  * @note sscanf() requires first argument to be zero-terminated so we must
  * copy lines to temporary buffer.
  */
+// 機能: rc ファイルの code_page 指定から文字コードを探す
 static unsigned demoGuessEncoding_rc(const char *src, size_t len, int defcodepage)
 {
 	// NB: Diffutils may replace line endings by '\0'
@@ -214,6 +220,7 @@ namespace codepage_detect
  * @param [in] len Size of the file contents string.
  * @return Codepage number.
  */
+// 機能: ファイル名とバッファから文字コードを推定する
 FileTextEncoding Guess(const String& ext, const void * src, size_t len, int guessEncodingType)
 {
 	FileTextEncoding encoding;
@@ -261,6 +268,7 @@ FileTextEncoding Guess(const String& ext, const void * src, size_t len, int gues
  * @param [in] bGuessEncoding Try to guess codepage (not just unicode encoding).
  * @return Structure getting the encoding info.
  */
+// 機能: ファイルを読んで文字コードを推定する
 FileTextEncoding Guess(const String& filepath, int guessEncodingType, ptrdiff_t mapmaxlen)
 {
 	CMarkdown::FileImage fi(!paths::IsNullDeviceName(filepath) ? filepath.c_str() : nullptr, mapmaxlen);

@@ -17,6 +17,7 @@
 
 IMPLEMENT_DYNAMIC(CMergeResultBar, TViewBarBase);
 
+// 機能: マージ結果ペインのドッキングバーを初期化する
 CMergeResultBar::CMergeResultBar()
 : m_hwndFrame(nullptr)
 , m_pCreateContext(nullptr)
@@ -25,6 +26,7 @@ CMergeResultBar::CMergeResultBar()
 {
 }
 
+// 機能: ドッキングバーを破棄する
 CMergeResultBar::~CMergeResultBar()
 {
 }
@@ -43,6 +45,7 @@ END_MESSAGE_MAP()
 * @note The controls are created in the parent frame CMergeEditFrame
 *
 */
+// 機能: ドッキングバーを作る
 BOOL CMergeResultBar::Create(
 	CWnd* pParentWnd,
 	LPCTSTR lpszWindowName /*= nullptr*/,
@@ -63,6 +66,7 @@ BOOL CMergeResultBar::Create(
 		dwStyle);
 }
 
+// 機能: 入れ物と結果ビューを作る
 int CMergeResultBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
 	if (TViewBarBase::OnCreate(lpCreateStruct) == -1)
@@ -102,6 +106,7 @@ int CMergeResultBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
 * there are too much troubles if we get reparented to some minidockbar
 *
 */
+// 機能: バーが浮動しないようにドラッグを制限する
 void CMergeResultBar::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	TViewBarBase::OnLButtonDown(nFlags, point);
@@ -117,6 +122,7 @@ void CMergeResultBar::OnLButtonDown(UINT nFlags, CPoint point)
  *
  * After bar is closed parent frame saves bar states.
  */
+// 機能: バーが閉じられたことをフレームに通知する
 void CMergeResultBar::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 {
 	TViewBarBase::OnWindowPosChanged(lpwndpos);
@@ -132,6 +138,7 @@ void CMergeResultBar::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 /**
  * @brief Stores HWND of frame window (CMergeEditFrame).
  */
+// 機能: 親フレームのウィンドウハンドルを保持する
 void CMergeResultBar::SetFrameHwnd(HWND hwndFrame)
 {
 	m_hwndFrame = hwndFrame;
@@ -140,6 +147,7 @@ void CMergeResultBar::SetFrameHwnd(HWND hwndFrame)
 /**
  * @brief Stores create context for MFC view creation.
  */
+// 機能: ビュー作成用のコンテキストを保持する
 void CMergeResultBar::SetCreateContext(CCreateContext* pContext)
 {
 	m_pCreateContext = pContext;
@@ -148,6 +156,7 @@ void CMergeResultBar::SetCreateContext(CCreateContext* pContext)
 /**
  * @brief Stores reference to merge document.
  */
+// 機能: テキスト比較ドキュメントを保持する
 void CMergeResultBar::SetMergeDoc(CMergeDoc* pDoc)
 {
 	m_pDoc = pDoc;
@@ -156,6 +165,7 @@ void CMergeResultBar::SetMergeDoc(CMergeDoc* pDoc)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CMergeResultBar::UpdateResources()
 {
 	String sCaption = _("Merge Result Pane");
@@ -169,6 +179,7 @@ void CMergeResultBar::UpdateResources()
 /**
  * @brief Update conflict statistics information in status bar
  */
+// 機能: 衝突の統計をステータスに表示する
 void CMergeResultBar::UpdateConflictInfo(const String& sOutputPath, bool bModified, int nConflicts, int nUnresolved, int nWhiteSpaceOnly)
 {
 	if (m_pContainer != nullptr)

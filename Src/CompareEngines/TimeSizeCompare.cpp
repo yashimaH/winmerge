@@ -16,6 +16,7 @@ using Poco::Timestamp;
 namespace CompareEngines
 {
 
+// 機能: 日時 / サイズ比較器を初期化する
 TimeSizeCompare::TimeSizeCompare(CDiffContext& ctxt)
 	: m_nfiles(ctxt.GetCompareDirs())
 	, m_compMethod(ctxt.GetCompareMethod())
@@ -29,6 +30,7 @@ TimeSizeCompare::~TimeSizeCompare() = default;
  * @brief Compare two specified files, byte-by-byte
  * @param [in,out] di Diffitem info. Results are written to di.diffcode.
  */
+// 機能: 更新日時とサイズで 2 / 3 ファイルを比較する
 void TimeSizeCompare::CompareFiles(DIFFITEM& di) const
 {
 	unsigned code = DIFFCODE::SAME;

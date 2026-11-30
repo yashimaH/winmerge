@@ -31,6 +31,7 @@ namespace env
 static String strTempPath;
 static String strProgPath;
 
+// 機能: 一時フォルダを設定する
 void SetTemporaryPath(const String& path)
 {
 	strTempPath = paths::AddTrailingSlash(paths::GetLongPath(path));
@@ -44,6 +45,7 @@ void SetTemporaryPath(const String& path)
  * @note Temp path is cached after first call.
  * @todo Should we return `nullptr` for error case?
  */
+// 機能: 一時フォルダのパスを返す
 String GetTemporaryPath()
 {
 	if (strTempPath.empty())
@@ -64,6 +66,7 @@ String GetTemporaryPath()
  * @param [out] pnerr Error code if error happened.
  * @return Full path for temporary file or empty string if error happened.
  */
+// 機能: 一時ファイル名を作る
 String GetTemporaryFileName(const String& lpPathName, const String& lpPrefixString, int * pnerr /*= nullptr*/)
 {
 	tchar_t buffer[MAX_PATH] = {0};
@@ -85,6 +88,7 @@ String GetTemporaryFileName(const String& lpPathName, const String& lpPrefixStri
 	return buffer;
 }
 
+// 機能: 一時フォルダ内に固有のサブフォルダを作って返す
 String GetTempChildPath()
 {
 	String path;
@@ -95,11 +99,13 @@ String GetTempChildPath()
 	return path;
 }
 
+// 機能: 実行ファイルのフォルダを設定する
 void SetProgPath(const String& path)
 {
 	strProgPath = paths::AddTrailingSlash(path);
 }
 
+// 機能: 実行ファイルのフォルダを返す
 String GetProgPath()
 {
 	if (strProgPath.empty())
@@ -115,6 +121,7 @@ String GetProgPath()
  * @brief Get Windows directory.
  * @return Windows directory.
  */
+// 機能: Windows フォルダを返す
 String GetWindowsDirectory()
 {
 	tchar_t path[MAX_PATH];
@@ -128,6 +135,7 @@ String GetWindowsDirectory()
  * This function returns full path to User's My Documents -folder.
  * @return Full path to My Documents -folder.
  */
+// 機能: ドキュメントフォルダを返す
 String GetMyDocuments()
 {
 	tchar_t path[MAX_PATH];
@@ -141,6 +149,7 @@ String GetMyDocuments()
  * This function returns full path to User's Application Data -folder.
  * @return Full path to Application Data -folder.
  */
+// 機能: アプリケーションデータフォルダを返す
 String GetAppDataPath()
 {
 	tchar_t path[MAX_PATH];
@@ -156,6 +165,7 @@ String GetAppDataPath()
  * @param [in] name Additional name used as part of the string.
  * @return Unique string for the instance.
  */
+// 機能: プロセス固有の文字列を返す
 String GetPerInstanceString(const String& name)
 {
 	std::basic_stringstream<tchar_t> stream;
@@ -167,6 +177,7 @@ String GetPerInstanceString(const String& name)
  * @brief Get system temporary directory.
  * @return System temporary director.
  */
+// 機能: システムの一時フォルダを返す
 String GetSystemTempPath()
 {
 	try
@@ -179,6 +190,7 @@ String GetSystemTempPath()
 	}
 }
 
+// 機能: 外部プログラムを起動する
 static bool launchProgram(const String& sCmd, WORD wShowWindow)
 {
 	STARTUPINFO stInfo = { sizeof(STARTUPINFO) };
@@ -195,6 +207,7 @@ static bool launchProgram(const String& sCmd, WORD wShowWindow)
 	return true;
 }
 
+// 機能: 文字列中の環境変数を展開する
 String ExpandEnvironmentVariables(const String& text)
 {
 	tchar_t buf[512];
@@ -211,6 +224,7 @@ String ExpandEnvironmentVariables(const String& text)
 /**
  * @brief Load registry keys from .reg file if existing .reg file
  */
+// 機能: .reg ファイルからレジストリを読み込む
 bool LoadRegistryFromFile(const String& sRegFilePath)
 {
 	if (paths::DoesPathExist(sRegFilePath) != paths::IS_EXISTING_FILE)
@@ -221,6 +235,7 @@ bool LoadRegistryFromFile(const String& sRegFilePath)
 /** 
  * @brief Save registry keys to .reg file if existing .reg file
  */
+// 機能: レジストリを .reg ファイルに保存する
 bool SaveRegistryToFile(const String& sRegFilePath, const String& sRegDir)
 {
 	if (paths::DoesPathExist(sRegFilePath) != paths::IS_EXISTING_FILE)

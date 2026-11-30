@@ -21,12 +21,14 @@ BEGIN_MESSAGE_MAP(CMergeResultContainer, CWnd)
 	ON_WM_SIZE()
 END_MESSAGE_MAP()
 
+// 機能: マージ結果ペインの入れ物を初期化する
 CMergeResultContainer::CMergeResultContainer()
 	: m_pDoc(nullptr)
 	, m_pResultView(nullptr)
 {
 }
 
+// 機能: マージ結果ペインの入れ物を破棄する
 CMergeResultContainer::~CMergeResultContainer()
 {
 	// Destroy the window if it still exists
@@ -36,6 +38,7 @@ CMergeResultContainer::~CMergeResultContainer()
 	}
 }
 
+// 機能: 入れ物ウィンドウを作る
 BOOL CMergeResultContainer::Create(CWnd* pParentWnd, CMergeDoc* pDoc)
 {
 	m_pDoc = pDoc;
@@ -53,6 +56,7 @@ BOOL CMergeResultContainer::Create(CWnd* pParentWnd, CMergeDoc* pDoc)
 	return TRUE;
 }
 
+// 機能: 結果ビューとステータスバーを作る
 int CMergeResultContainer::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
 	if (CWnd::OnCreate(lpCreateStruct) == -1)
@@ -72,6 +76,7 @@ int CMergeResultContainer::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
+// 機能: 結果ビューとステータスバーを配置する
 void CMergeResultContainer::OnSize(UINT nType, int cx, int cy)
 {
 	CWnd::OnSize(nType, cx, cy);
@@ -92,6 +97,7 @@ void CMergeResultContainer::OnSize(UINT nType, int cx, int cy)
 	m_statusBar.MoveWindow(0, cy - nStatusBarHeight, cx, nStatusBarHeight);
 }
 
+// 機能: 未解決の衝突数の表示を更新する
 void CMergeResultContainer::UpdateConflictInfo(const String& sOutputPath, bool bModified, int nConflicts, int nUnresolved, int nWhiteSpaceOnly)
 {
 	if (IsWindow(m_statusBar.m_hWnd))
@@ -101,6 +107,7 @@ void CMergeResultContainer::UpdateConflictInfo(const String& sOutputPath, bool b
 	}
 }
 
+// 機能: 表示言語の変更後にリソースを更新する
 void CMergeResultContainer::UpdateResources()
 {
 	if (IsWindow(m_statusBar.m_hWnd))

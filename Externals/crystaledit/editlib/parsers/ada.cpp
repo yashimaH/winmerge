@@ -239,12 +239,14 @@ static const tchar_t * s_apszAdaTypeList[] =
     _T ("wide_string"),
   };
 
+// 機能: Ada のキーワードかを判定する
 static bool
 IsAdaKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI(s_apszAdaKeywordList, pszChars, nLength);
 }
 
+// 機能: Ada の属性名かを判定する
 static bool
 IsAdaAttribute (const tchar_t *pszChars, int nLength, int *nAttributeBegin)
 {
@@ -259,12 +261,14 @@ IsAdaAttribute (const tchar_t *pszChars, int nLength, int *nAttributeBegin)
   return false;
 }
 
+// 機能: Ada の型名かを判定する
 static bool
 IsAdaType (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORDI(s_apszAdaTypeList, pszChars, nLength);
 }
 
+// 機能: 基数付き数値の桁として正しいかを判定する
 static bool
 IsDigitBase (tchar_t cChar, int nBase) {
   if (nBase <= 10)
@@ -278,6 +282,7 @@ IsDigitBase (tchar_t cChar, int nBase) {
     }
 }
 
+// 機能: Ada の数値リテラルかを判定する
 static bool
 IsAdaNumber (const tchar_t* pszChars, int nLength) {
   int I = 0;
@@ -402,12 +407,14 @@ IsAdaNumber (const tchar_t* pszChars, int nLength) {
   return bHasDigits;
 }
 
+// 機能: Ada の文字リテラルかを判定する
 static bool
 IsAdaChar (const tchar_t *pszChars, int nLength)
 {
   return (nLength == 3 && pszChars[0] == '\'' && pszChars[2] == '\'');
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I, unsigned &dwCookie, int &nAttributeBegin)
 {
@@ -438,6 +445,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: Ada の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineAda (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

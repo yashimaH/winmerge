@@ -38,6 +38,7 @@ static CRLFSTYLE GetTextFileStyle(const UniMemFile::txtstats & stats);
  * @param [in] stats File's text stats.
  * @return true if only one EOL type is found, false otherwise.
  */
+// 機能: ファイル内の改行コードが 1 種類だけかを判定する
 static bool IsTextFileStylePure(const UniMemFile::txtstats & stats)
 {
 	int nType = 0;
@@ -55,6 +56,7 @@ static bool IsTextFileStylePure(const UniMemFile::txtstats & stats)
  * @param [in] stats File's text stats.
  * @return EOL type.
  */
+// 機能: 改行コードの統計からファイルの改行形式 (CRLF / LF / CR / 混在) を決める
 static CRLFSTYLE GetTextFileStyle(const UniMemFile::txtstats & stats)
 {
 	// Check if file has more than one EOL type.
@@ -81,6 +83,7 @@ static CRLFSTYLE GetTextFileStyle(const UniMemFile::txtstats & stats)
  * @param [in] pDoc Owning CMergeDoc.
  * @param [in] pane Pane number this buffer is associated with.
  */
+// 機能: 比較用テキストバッファを所属ドキュメントとペイン番号付きで作る
 CDiffTextBuffer::CDiffTextBuffer(CMergeDoc * pDoc, int pane)
 : m_pOwnerDoc(pDoc)
 , m_nThisPane(pane)
@@ -93,6 +96,7 @@ CDiffTextBuffer::CDiffTextBuffer(CMergeDoc * pDoc, int pane)
  * @param [in] nLineIndex Index of the line to get.
  * @param [out] strLine Returns line text in the index.
  */
+// 機能: 指定行の文字列を取得する
 bool CDiffTextBuffer::GetLine(int nLineIndex, String &strLine) const
 {
 	int nLineLength = CCrystalTextBuffer::GetLineLength(nLineIndex);
@@ -110,6 +114,7 @@ bool CDiffTextBuffer::GetLine(int nLineIndex, String &strLine) const
  * @param [in] bModified New modified status, true if buffer has been
  *   modified since last saving.
  */
+// 機能: バッファの変更状態を設定し、ドキュメントに通知する
 void CDiffTextBuffer::			/* virtual override */
 SetModified(bool bModified /*= true*/)	
 {
@@ -117,6 +122,7 @@ SetModified(bool bModified /*= true*/)
 	m_pOwnerDoc->SetModifiedFlag (bModified);
 }
 
+// 機能: Undo 記録を追加し、差分ブロック再計算用の情報を残す
 void CDiffTextBuffer::			/* virtual override */
 AddUndoRecord(bool bInsert, const CEPoint & ptStartPos,
 		const CEPoint & ptEndPos, const tchar_t* pszText, size_t cchText,
@@ -139,6 +145,7 @@ AddUndoRecord(bool bInsert, const CEPoint & ptStartPos,
  * @param [in] flag Flag to check.
  * @return true if flag is set, false otherwise.
  */
+// 機能: 行に指定フラグ (差分、ゴースト、移動など) が立っているかを判定する
 bool CDiffTextBuffer::FlagIsSet(int line, lineflags_t flag) const
 {
 	if (line < 0 || line >= static_cast<int>(m_aLines.size()))
@@ -153,6 +160,7 @@ done, more and more gray lines appear in the file)
 (2003-07-31, Laoran I don't understand either why it is necessary, but it works
 fine, so let's go on with it)
 */
+// 機能: 再比較の前に行フラグと Undo 状態を整理する
 void CDiffTextBuffer::prepareForRescan()
 {
 	RemoveAllGhostLines();
@@ -172,6 +180,7 @@ void CDiffTextBuffer::prepareForRescan()
  * @param [in] nLine Line that has been edited.
  */
 
+// 機能: 行が編集されたことをドキュメントに通知する
 void CDiffTextBuffer::			/* virtual override */
 OnNotifyLineHasBeenEdited(int nLine)
 {
@@ -202,6 +211,7 @@ OnNotifyLineHasBeenEdited(int nLine)
  * - FRESULT_BINARY : file is binary file
  * @note If this method fails, it calls InitNew so the CDiffTextBuffer is in a valid state
  */
+// 機能: ファイルを文字コード判定 / 変換しながら読み込み、改行コードと行フラグを設定する
 int CDiffTextBuffer::LoadFromFile(const tchar_t* pszFileNameInit,
 		PackingInfo& infoUnpacker, const tchar_t* sToFindUnpacker, bool & readOnly,
 		CRLFSTYLE nCrlfStyle, const FileTextEncoding & encoding, String &sError)
@@ -391,6 +401,7 @@ int CDiffTextBuffer::LoadFromFile(const tchar_t* pszFileNameInit,
  *
  * @return SAVE_DONE or an error code (list in MergeDoc.h)
  */
+// 機能: バッファの内容を指定の文字コードと改行コードでファイルへ保存する
 int CDiffTextBuffer::SaveToFile (const String& pszFileName,
 		bool bTempFile, String & sError, PackingInfo& infoUnpacker /*= nullptr*/,
 		CRLFSTYLE nCrlfStyle /*= CRLFSTYLE::AUTOMATIC*/,
@@ -575,11 +586,13 @@ int CDiffTextBuffer::SaveToFile (const String& pszFileName,
 		return SAVE_FAILED;
 }
 
+// 機能: 現在の Undo グループ番号を返す
 bool CDiffTextBuffer::curUndoGroup()
 {
 	return (m_aUndoBuf.size() != 0 && m_aUndoBuf[0].m_dwFlags&UNDO_BEGINGROUP);
 }
 
+// 機能: 範囲のテキストを削除する (差分再計算の通知付き)
 bool CDiffTextBuffer::			/* virtual override */
 DeleteText2(CCrystalTextView * pSource, int nStartLine, int nStartChar,
 	int nEndLine, int nEndChar, int nAction /*= CE_ACTION_UNKNOWN*/, bool bHistory /*= true*/)

@@ -18,6 +18,7 @@
  * @brief Simple initialization of DiffFileData
  * @note Diffcounts are initialized to invalid values, not zeros.
  */
+// 機能: 比較用ファイルデータを初期化する
 DiffFileData::DiffFileData()
 : m_inf(new file_data[2]{})
 , m_used(false)
@@ -26,6 +27,7 @@ DiffFileData::DiffFileData()
 }
 
 /** @brief deallocate member data */
+// 機能: 比較用ファイルデータを解放する
 DiffFileData::~DiffFileData()
 {
 	Reset();
@@ -33,6 +35,7 @@ DiffFileData::~DiffFileData()
 }
 
 /** @brief Open file descriptors in the inf structure (return false if failure) */
+// 機能: 2 ファイルを開いて diffutils 用の構造体に設定する
 bool DiffFileData::OpenFiles(const String& szFilepath1, const String& szFilepath2)
 {
 	m_FileLocation[0].setPath(szFilepath1);
@@ -44,6 +47,7 @@ bool DiffFileData::OpenFiles(const String& szFilepath1, const String& szFilepath
 }
 
 /** @brief stash away true names for display, before opening files */
+// 機能: 表示用のファイルパスを保持する
 void DiffFileData::SetDisplayFilepaths(const String& szTrueFilepath1, const String& szTrueFilepath2)
 {
 	m_sDisplayFilepath[0] = szTrueFilepath1;
@@ -51,6 +55,7 @@ void DiffFileData::SetDisplayFilepaths(const String& szTrueFilepath1, const Stri
 }
 
 /** @brief Open file descriptors in the inf structure (return false if failure) */
+// 機能: ファイル記述子を開き、ファイル情報を取得する
 bool DiffFileData::DoOpenFiles()
 {
 	Reset();
@@ -93,6 +98,7 @@ bool DiffFileData::DoOpenFiles()
 }
 
 /** @brief Clear inf structure to pristine */
+// 機能: 構造体を初期状態に戻し、開いたファイルを閉じる
 void DiffFileData::Reset()
 {
 	assert(m_inf != nullptr);
@@ -125,6 +131,7 @@ void DiffFileData::Reset()
  * return false if anything fails
  * caller has to DeleteFile filepathTransformed, if it differs from filepath
  */
+// 機能: プレディフ用プラグインを適用して比較用の一時ファイルを作る
 bool DiffFileData::Filepath_Transform(int target, bool bForceUTF8,
 	const FileTextEncoding& encoding, const String& filepath, String& filepathTransformed,
 	const String& filteredFilenames, PrediffingInfo& infoPrediffer)

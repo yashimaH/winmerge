@@ -68,6 +68,7 @@ static const UINT_PTR CRYSTAL_RECALC_HSCROLLBAR = 1003;
 /////////////////////////////////////////////////////////////////////////////
 // CCrystalTextView
 
+// 機能: 前の表示対象の行を返す (非表示行を飛ばす)
 int CCrystalTextView::
 GetPreviousVisibleLine (int y) const
 {
@@ -81,6 +82,7 @@ GetPreviousVisibleLine (int y) const
   return GetLineVisible (y) ? y : -1;
 }
 
+// 機能: 次の表示対象の行を返す (非表示行を飛ばす)
 int CCrystalTextView::
 GetNextVisibleLine (int y) const
 {
@@ -94,6 +96,7 @@ GetNextVisibleLine (int y) const
   return GetLineVisible (y) ? y : -1;
 }
 
+// 機能: カーソルを 1 文字左へ移動する
 void CCrystalTextView::
 MoveLeft (bool bSelect)
 {
@@ -127,6 +130,7 @@ MoveLeft (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 文字右へ移動する
 void CCrystalTextView::
 MoveRight (bool bSelect)
 {
@@ -161,6 +165,7 @@ MoveRight (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 単語左へ移動する
 void CCrystalTextView::
 MoveWordLeft (bool bSelect)
 {
@@ -195,6 +200,7 @@ MoveWordLeft (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 単語右へ移動する
 void CCrystalTextView::
 MoveWordRight (bool bSelect)
 {
@@ -227,6 +233,7 @@ MoveWordRight (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 行上へ移動する
 void CCrystalTextView::
 MoveUp (bool bSelect)
 {
@@ -268,6 +275,7 @@ MoveUp (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 行下へ移動する
 void CCrystalTextView::
 MoveDown (bool bSelect)
 {
@@ -312,6 +320,7 @@ MoveDown (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを行頭 (字下げの後ろ) へ移動する
 void CCrystalTextView::
 MoveHome (bool bSelect)
 {
@@ -345,6 +354,7 @@ MoveHome (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを行末へ移動する
 void CCrystalTextView::
 MoveEnd (bool bSelect)
 {
@@ -363,6 +373,7 @@ MoveEnd (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 画面上へ移動する
 void CCrystalTextView::
 MovePgUp (bool bSelect)
 {
@@ -401,6 +412,7 @@ MovePgUp (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを 1 画面下へ移動する
 void CCrystalTextView::
 MovePgDn (bool bSelect)
 {
@@ -443,6 +455,7 @@ MovePgDn (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを文書の先頭へ移動する
 void CCrystalTextView::
 MoveCtrlHome (bool bSelect)
 {
@@ -459,6 +472,7 @@ MoveCtrlHome (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: カーソルを文書の末尾へ移動する
 void CCrystalTextView::
 MoveCtrlEnd (bool bSelect)
 {
@@ -476,6 +490,7 @@ MoveCtrlEnd (bool bSelect)
   UpdateCaret ();
 }
 
+// 機能: 1 行上へスクロールする
 void CCrystalTextView::
 ScrollUp ()
 {
@@ -490,6 +505,7 @@ ScrollUp ()
     }
 }
 
+// 機能: 1 行下へスクロールする
 void CCrystalTextView::
 ScrollDown ()
 {
@@ -504,6 +520,7 @@ ScrollDown ()
     }
 }
 
+// 機能: 左へスクロールする
 void CCrystalTextView::
 ScrollLeft ()
 {
@@ -515,6 +532,7 @@ ScrollLeft ()
     }
 }
 
+// 機能: 右へスクロールする
 void CCrystalTextView::
 ScrollRight ()
 {
@@ -526,6 +544,7 @@ ScrollRight ()
     }
 }
 
+// 機能: 位置から右の単語の終端を返す
 CEPoint CCrystalTextView::
 WordToRight (CEPoint pt)
 {
@@ -540,6 +559,7 @@ WordToRight (CEPoint pt)
   return pt;
 }
 
+// 機能: 位置から左の単語の先頭を返す
 CEPoint CCrystalTextView::
 WordToLeft (CEPoint pt)
 {
@@ -554,6 +574,7 @@ WordToLeft (CEPoint pt)
   return pt;
 }
 
+// 機能: 全体を選択する
 void CCrystalTextView::
 SelectAll ()
 {
@@ -571,6 +592,7 @@ SelectAll ()
  * @param [in] nFlags Flags indicating if virtual keys are pressed.
  * @param [in] point Point where mousebutton is pressed.
  */
+// 機能: クリックでカーソル移動と選択開始を行う
 void CCrystalTextView::
 OnLButtonDown (UINT nFlags, CPoint point)
 {
@@ -746,6 +768,7 @@ OnLButtonDown (UINT nFlags, CPoint point)
   m_nIdealCharPos = CalculateActualOffset( m_ptCursorPos.y, m_ptCursorPos.x );
 }
 
+// 機能: ドラッグで選択範囲を広げる
 void CCrystalTextView::
 OnMouseMove (UINT nFlags, CPoint point)
 {
@@ -880,6 +903,7 @@ OnMouseMove (UINT nFlags, CPoint point)
   ASSERT_VALIDTEXTPOS (m_ptCursorPos);
 }
 
+// 機能: 選択を確定する
 void CCrystalTextView::
 OnLButtonUp (UINT nFlags, CPoint point)
 {
@@ -912,6 +936,7 @@ OnLButtonUp (UINT nFlags, CPoint point)
   ASSERT_VALIDTEXTPOS (m_ptCursorPos);
 }
 
+// 機能: ドラッグ選択中の自動スクロールを行う
 void CCrystalTextView::
 OnTimer (UINT_PTR nIDEvent)
 {
@@ -1012,6 +1037,7 @@ OnTimer (UINT_PTR nIDEvent)
  * @param [in] nFlags Flags indicating if virtual keys are pressed.
  * @param [in] point Point where mouse is double-clicked.
  */
+// 機能: ダブルクリックで単語を選択する
 void CCrystalTextView::
 OnLButtonDblClk (UINT nFlags, CPoint point)
 {
@@ -1067,6 +1093,7 @@ OnLButtonDblClk (UINT nFlags, CPoint point)
     }
 }
 
+// 機能: トリプルクリックで行を選択する
 void CCrystalTextView::
 OnLButtonTrippleClk (UINT nFlags, CPoint point)
 {
@@ -1077,24 +1104,28 @@ OnLButtonTrippleClk (UINT nFlags, CPoint point)
   OnLButtonDown (nFlags, point);
 }
 
+// 機能: 選択範囲をコピーする
 void CCrystalTextView::
 OnEditCopy ()
 {
   Copy ();
 }
 
+// 機能: 「コピー」メニューの状態を更新する
 void CCrystalTextView::
 OnUpdateEditCopy (CCmdUI * pCmdUI)
 {
   pCmdUI->Enable (m_ptSelStart != m_ptSelEnd);
 }
 
+// 機能: 全体を選択する
 void CCrystalTextView::
 OnEditSelectAll ()
 {
   SelectAll ();
 }
 
+// 機能: 右クリック位置が選択範囲外ならカーソルを移動する
 void CCrystalTextView::
 OnRButtonDown (UINT nFlags, CPoint point)
 {
@@ -1114,6 +1145,7 @@ OnRButtonDown (UINT nFlags, CPoint point)
   CView::OnRButtonDown (nFlags, point);
 }
 
+// 機能: 選択範囲があるかを判定する
 bool CCrystalTextView::
 IsSelection () const
 {
@@ -1125,6 +1157,7 @@ IsSelection () const
 #endif
 }
 
+// 機能: 選択範囲をクリップボードへコピーする
 void CCrystalTextView::
 Copy ()
 {
@@ -1141,6 +1174,7 @@ Copy ()
 }
 
 
+// 機能: クリップボードにテキストがあるかを判定する
 bool CCrystalTextView::
 TextInClipboard ()
 {
@@ -1148,6 +1182,7 @@ TextInClipboard ()
   return !!IsClipboardFormatAvailable (fmt);
 }
 
+// 機能: テキストをクリップボードへ書き込む
 bool CCrystalTextView::
 PutToClipboard (const tchar_t* pszText, int cchText, bool bColumnSelection)
 {
@@ -1187,6 +1222,7 @@ PutToClipboard (const tchar_t* pszText, int cchText, bool bColumnSelection)
   return bOK;
 }
 
+// 機能: クリップボードからテキストを読み込む
 bool CCrystalTextView::
 GetFromClipboard (CString & text, bool & bColumnSelection)
 {
@@ -1220,12 +1256,14 @@ GetFromClipboard (CString & text, bool & bColumnSelection)
   return bSuccess;
 }
 
+// 機能: 縦スクロールバーの再計算を予約する
 void CCrystalTextView::
 InvalidateVertScrollBar ()
 {
   SetTimer(CRYSTAL_RECALC_VSCROLLBAR, 1, nullptr);
 }
 
+// 機能: 横スクロールバーの再計算を予約する
 void CCrystalTextView::
 InvalidateHorzScrollBar ()
 {

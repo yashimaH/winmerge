@@ -147,6 +147,7 @@ END_MESSAGE_MAP()
 
 // COpenView construction/destruction
 
+// 機能: 「開く」画面のビューを初期化する
 COpenView::COpenView()
 	: CFormView(COpenView::IDD)
 	, m_pUpdateButtonStatusThread(nullptr)
@@ -178,11 +179,13 @@ COpenView::COpenView()
 	m_bInsideUpdate = TRUE;
 }
 
+// 機能: ビューを破棄する
 COpenView::~COpenView()
 {
 	TerminateThreadIfRunning();
 }
 
+// 機能: 画面項目とデータを交換する
 void COpenView::DoDataExchange(CDataExchange* pDX)
 {
 	__super::DoDataExchange(pDX);
@@ -207,6 +210,7 @@ void COpenView::DoDataExchange(CDataExchange* pDX)
 	//}}AFX_DATA_MAP
 }
 
+// 機能: ウィンドウのスタイルを設定する
 BOOL COpenView::PreCreateWindow(CREATESTRUCT& cs)
 {
 	// TODO: Modify the Window class or styles here by modifying
@@ -216,6 +220,7 @@ BOOL COpenView::PreCreateWindow(CREATESTRUCT& cs)
 	return __super::PreCreateWindow(cs);
 }
 
+// 機能: パス欄の履歴、フィルタ、プラグインなどを用意する
 void COpenView::OnInitialUpdate()
 {
 	if (!IsVista_OrGreater())
@@ -425,6 +430,7 @@ void COpenView::OnInitialUpdate()
 	RegisterDragDrop(m_hWnd, m_pDropHandler);
 }
 
+// 機能: ドキュメントの更新を反映する
 void COpenView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
 {
 	m_bRecurse = GetDocument()->m_bRecurse;
@@ -446,6 +452,7 @@ void COpenView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
 // COpenView diagnostics
 
 #ifdef _DEBUG
+// 機能: ドキュメントを返す
 COpenDoc* COpenView::GetDocument() const // non-debug version is inline
 {
 	ASSERT(m_pDocument->IsKindOf(RUNTIME_CLASS(COpenDoc)));
@@ -456,6 +463,7 @@ COpenDoc* COpenView::GetDocument() const // non-debug version is inline
 /////////////////////////////////////////////////////////////////////////////
 // COpenView message handlers
 
+// 機能: 画面を描画する
 void COpenView::OnPaint()
 {
 	CPaintDC dc(this);
@@ -501,6 +509,7 @@ void COpenView::OnPaint()
 	__super::OnPaint();
 }
 
+// 機能: テーマの変更を反映する
 LRESULT COpenView::OnThemeChanged()
 {
 	if (m_hTheme != nullptr)
@@ -515,6 +524,7 @@ LRESULT COpenView::OnThemeChanged()
 	return 0;
 }
 
+// 機能: システム設定の変更を反映する
 void COpenView::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 {
 	if (WinMergeDarkMode::IsImmersiveColorSet(lpszSection))
@@ -542,6 +552,7 @@ void COpenView::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 	__super::OnSettingChange(uFlags, lpszSection);
 }
 
+// 機能: サイズ変更のドラッグを終了する
 void COpenView::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	if (::GetCapture() == m_hWnd)
@@ -581,6 +592,7 @@ void COpenView::OnLButtonUp(UINT nFlags, CPoint point)
 	}
 }
 
+// 機能: サイズ変更のドラッグを処理する
 void COpenView::OnMouseMove(UINT nFlags, CPoint point)
 {
 	if (::GetCapture() == m_hWnd)
@@ -607,6 +619,7 @@ void COpenView::OnMouseMove(UINT nFlags, CPoint point)
 	}
 }
 
+// 機能: 大きさの変更を制限する
 void COpenView::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 {
 	if ((lpwndpos->flags & (SWP_NOMOVE | SWP_NOSIZE)) == 0)
@@ -644,6 +657,7 @@ void COpenView::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 	}
 }
 
+// 機能: 大きさの変更に合わせて項目を配置する
 void COpenView::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 {
 	if (lpwndpos->flags & SWP_FRAMECHANGED)
@@ -669,6 +683,7 @@ void COpenView::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 	__super::OnWindowPosChanged(lpwndpos);
 }
 
+// 機能: 破棄時に状態を保存する
 void COpenView::OnDestroy()
 {
 	if (m_pDropHandler != nullptr)
@@ -683,6 +698,7 @@ void COpenView::OnDestroy()
 	__super::OnDestroy();
 }
 
+// 機能: サイズ変更の領域を判定する
 LRESULT COpenView::OnNcHitTest(CPoint point)
 {
 	if (GetParentFrame()->IsZoomed())
@@ -700,6 +716,7 @@ LRESULT COpenView::OnNcHitTest(CPoint point)
 /** 
  * @brief Called when "Browse..." button is selected for N path.
  */
+// 機能: 参照ボタンでファイル / フォルダを選ばせる
 void COpenView::OnPathButton(UINT nId)
 {
 	const int index = nId - IDC_PATH0_BUTTON;
@@ -737,6 +754,7 @@ void COpenView::OnPathButton(UINT nId)
 /**
  * @brief Called when clipboard history item is selected from Browse dropdown.
  */
+// 機能: クリップボード履歴の項目を選ぶ
 void COpenView::OnSelectClipboardItem(UINT nId)
 {
 	const int itemIndex = nId - ID_EDITOR_CLIPBOARD_FIRST;
@@ -750,6 +768,7 @@ void COpenView::OnSelectClipboardItem(UINT nId)
 	UpdateButtonStates();
 }
 
+// 機能: 2 つのパスを入れ替える
 void COpenView::OnSwapButton(int id1, int id2)
 {
 	String s1, s2;
@@ -760,12 +779,14 @@ void COpenView::OnSwapButton(int id1, int id2)
 	SetDlgItemText(id2, s2);
 }
 
+// 機能: 指定した 2 つのパスを入れ替える
 template<int id1, int id2>
 void COpenView::OnSwapButton() 
 {
 	OnSwapButton(id1, id2);
 }
 
+// 機能: 入力したパスで比較を開く
 void COpenView::OnCompare(UINT nID)
 {
 	int pathsType; // enum from paths::PATH_EXISTENCE in paths.h
@@ -930,6 +951,7 @@ void COpenView::OnCompare(UINT nID)
 	}
 }
 
+// 機能: 「比較」ボタンの状態を更新する
 void COpenView::OnUpdateCompare(CCmdUI *pCmdUI)
 {
 	bool bFile = GetDlgItem(IDC_UNPACKER_COMBO)->IsWindowEnabled();
@@ -949,6 +971,7 @@ void COpenView::OnUpdateCompare(CCmdUI *pCmdUI)
  *
  * Checks that paths are valid and sets filters.
  */
+// 機能: 入力したパスで比較を開く
 void COpenView::OnOK()
 {
 	// Enter in the recent comparison list opens the selected comparison instead of the paths above
@@ -970,6 +993,7 @@ void COpenView::OnOK()
  * This is *not* called when the program is terminated, even if the 
  * dialog is visible at the time.
  */
+// 機能: 「開く」画面を閉じる
 void COpenView::OnCancel()
 {
 	SaveComboboxStates();
@@ -979,6 +1003,7 @@ void COpenView::OnCancel()
 /** 
  * @brief Called when Open-button for project file is selected.
  */
+// 機能: プロジェクトファイルを読み込んで画面に反映する
 void COpenView::OnLoadProject()
 {
 	UpdateData(TRUE);
@@ -1071,6 +1096,7 @@ void COpenView::OnLoadProject()
 /** 
  * @brief Called when Save-button for project file is selected.
  */
+// 機能: 入力内容をプロジェクトファイルに保存する
 void COpenView::OnSaveProject()
 {
 	UpdateData(TRUE);
@@ -1182,6 +1208,7 @@ void COpenView::OnSaveProject()
 	I18n::MessageBox(IDS_PROJFILE_SAVE_SUCCESS, MB_ICONINFORMATION);
 }
 
+// 機能: ドロップダウンメニューを表示する
 void COpenView::DropDown(NMHDR* pNMHDR, LRESULT* pResult, UINT nID, UINT nPopupID)
 {
 	CRect rcButton;
@@ -1221,12 +1248,14 @@ void COpenView::DropDown(NMHDR* pNMHDR, LRESULT* pResult, UINT nID, UINT nPopupI
 	*pResult = 0;
 }
 
+// 機能: ボタンのドロップダウンを処理する
 template<UINT id, UINT popupid>
 void COpenView::OnDropDown(NMHDR *pNMHDR, LRESULT *pResult)
 {
 	DropDown(pNMHDR, pResult, id, popupid);
 }
 
+// 機能: フィルタのドロップダウンを処理する
 void COpenView::OnSelectFilterDropDown(NMHDR *pNMHDR, LRESULT *pResult)
 {
 	UpdateData(TRUE);
@@ -1244,6 +1273,7 @@ void COpenView::OnSelectFilterDropDown(NMHDR *pNMHDR, LRESULT *pResult)
 /** 
  * @brief Allow user to select a file to open/save.
  */
+// 機能: プロジェクトファイル名を尋ねる
 String COpenView::AskProjectFileName(bool bOpen)
 {
 	// get the default projects path
@@ -1267,6 +1297,7 @@ String COpenView::AskProjectFileName(bool bOpen)
 /** 
  * @brief Load File- and filter-combobox states.
  */
+// 機能: パス欄などの履歴を読み込む
 void COpenView::LoadComboboxStates()
 {
 	m_ctlPath[0].LoadState(_T("Files\\Left"));
@@ -1280,6 +1311,7 @@ void COpenView::LoadComboboxStates()
 /** 
  * @brief Save File- and filter-combobox states.
  */
+// 機能: パス欄などの履歴を保存する
 void COpenView::SaveComboboxStates()
 {
 	m_ctlPath[0].SaveState(_T("Files\\Left"));
@@ -1296,6 +1328,7 @@ struct UpdateButtonStatesThreadParams
 	PathContext m_paths;
 };
 
+// 機能: パスの存在確認を別スレッドで行う
 static UINT UpdateButtonStatesThread(LPVOID lpParam)
 {
 	if (FAILED(CoInitialize(nullptr)))
@@ -1446,6 +1479,7 @@ static UINT UpdateButtonStatesThread(LPVOID lpParam)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void COpenView::UpdateResources()
 {
 	theApp.m_pLangDlg->RetranslateDialog(m_hWnd, MAKEINTRESOURCE(IDD_OPEN));
@@ -1454,6 +1488,7 @@ void COpenView::UpdateResources()
 /** 
  * @brief Enable/disable components based on validity of paths.
  */
+// 機能: パスの状態に応じてボタンと表示を更新する
 void COpenView::UpdateButtonStates()
 {
 	UpdateData(TRUE); // load member variables from screen
@@ -1477,6 +1512,7 @@ void COpenView::UpdateButtonStates()
 	PostThreadMessage(m_pUpdateButtonStatusThread->m_nThreadID, WM_USER + 2, (WPARAM)pParams, 0);
 }
 
+// 機能: パス確認スレッドを止める
 void COpenView::TerminateThreadIfRunning()
 {
 	if (m_pUpdateButtonStatusThread == nullptr)
@@ -1494,6 +1530,7 @@ void COpenView::TerminateThreadIfRunning()
 /**
  * @brief Called when user changes selection in left/middle/right path's combo box.
  */
+// 機能: パス欄の選択を処理する
 void COpenView::OnSelchangePathCombo(UINT nId) 
 {
 	const int index = nId - IDC_PATH0_COMBO;
@@ -1509,6 +1546,7 @@ void COpenView::OnSelchangePathCombo(UINT nId)
 	UpdateButtonStates();
 }
 
+// 機能: パス欄のフォーカス取得を処理する
 void COpenView::OnSetfocusPathCombo(UINT id, NMHDR *pNMHDR, LRESULT *pResult) 
 {
 	if (!m_bAutoCompleteReady[id - IDC_PATH0_COMBO])
@@ -1524,6 +1562,7 @@ void COpenView::OnSetfocusPathCombo(UINT id, NMHDR *pNMHDR, LRESULT *pResult)
 	*pResult = 0;
 }
 
+// 機能: パス欄のドラッグを開始する
 void COpenView::OnDragBeginPathCombo(UINT id, NMHDR *pNMHDR, LRESULT *pResult)
 {
 	m_ctlPath[id - IDC_PATH0_COMBO].SetFocus();
@@ -1534,6 +1573,7 @@ void COpenView::OnDragBeginPathCombo(UINT id, NMHDR *pNMHDR, LRESULT *pResult)
 /**
  * @brief Called every time paths are edited.
  */
+// 機能: パス欄の編集を処理する
 void COpenView::OnEditEvent(UINT nID)
 {
 	const int N = nID - IDC_PATH0_COMBO;
@@ -1559,6 +1599,7 @@ void COpenView::OnEditEvent(UINT nID)
 		UpdateButtonStates();
 }
 
+// 機能: プラグインの選択を処理する
 void COpenView::OnSelchangePlugin(UINT nID)
 {
 	CValidatingEdit* edit = nullptr;
@@ -1576,6 +1617,7 @@ void COpenView::OnSelchangePlugin(UINT nID)
  * Checks if paths are valid and sets control states accordingly.
  * @param [in] nIDEvent Timer ID that fired.
  */
+// 機能: パス確認の遅延処理を行う
 void COpenView::OnTimer(UINT_PTR nIDEvent)
 {
 	if (nIDEvent == IDT_CHECKFILES || nIDEvent == IDT_RETRY)
@@ -1587,6 +1629,7 @@ void COpenView::OnTimer(UINT_PTR nIDEvent)
 /**
  * @brief Called when users selects plugin browse button.
  */
+// 機能: プラグイン選択ダイアログを開く
 void COpenView::OnSelectPlugin(UINT nID)
 {
 	paths::PATH_EXISTENCE pathsType;
@@ -1624,6 +1667,7 @@ void COpenView::OnSelectPlugin(UINT nID)
 	}
 }
 
+// 機能: パス確認スレッドの結果を表示する
 LRESULT COpenView::OnUpdateStatus(WPARAM wParam, LPARAM lParam)
 {
 	const bool bIsaFolderCompare = LOWORD(wParam) != 0;
@@ -1675,12 +1719,14 @@ LRESULT COpenView::OnUpdateStatus(WPARAM wParam, LPARAM lParam)
  * is used to set that status text.
  * @param [in] msgID Resource ID of status text to set.
  */
+// 機能: 状態の文言を表示する
 void COpenView::SetStatus(UINT msgID)
 {
 	String msg = I18n::LoadString(msgID);
 	SetDlgItemText(IDC_OPEN_STATUS, msg);
 }
 
+// 機能: フィルタ欄の編集を処理する
 void COpenView::OnExtEditChange()
 {
 	m_ctlExtEdit.OnEnChange();
@@ -1689,6 +1735,7 @@ void COpenView::OnExtEditChange()
 /** 
  * @brief Called when "Select..." button for filters is selected.
  */
+// 機能: フィルタ選択ダイアログを開く
 void COpenView::OnSelectFilter()
 {
 	String curFilter;
@@ -1709,6 +1756,7 @@ void COpenView::OnSelectFilter()
 	}
 }
 
+// 機能: 比較オプションのメニューを表示する
 void COpenView::OnOptions()
 {
 	GetMainFrame()->PostMessage(WM_COMMAND, ID_OPTIONS);
@@ -1718,6 +1766,7 @@ void COpenView::OnOptions()
  * @brief Set "Whitespaces" setting.
  * @param [in] nID Menu ID of the selected item
  */
+// 機能: 空白の扱いを切り替える
 void COpenView::OnDiffWhitespace(UINT nID)
 {
 	assert(nID >= ID_PROJECT_DIFF_OPTIONS_WHITESPACE_COMPARE && nID <= ID_PROJECT_DIFF_OPTIONS_WHITESPACE_IGNOREALL);
@@ -1729,6 +1778,7 @@ void COpenView::OnDiffWhitespace(UINT nID)
  * @brief Update "Whitespaces" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 空白の扱いメニューの状態を更新する
 void COpenView::OnUpdateDiffWhitespace(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetRadio((pCmdUI->m_nID - ID_PROJECT_DIFF_OPTIONS_WHITESPACE_COMPARE) == static_cast<UINT>(m_nIgnoreWhite));
@@ -1737,6 +1787,7 @@ void COpenView::OnUpdateDiffWhitespace(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore blank lines" setting.
  */
+// 機能: 空行を無視するかを切り替える
 void COpenView::OnDiffIgnoreBlankLines()
 {
 	m_bIgnoreBlankLines = !m_bIgnoreBlankLines;
@@ -1746,6 +1797,7 @@ void COpenView::OnDiffIgnoreBlankLines()
  * @brief Update "Ignore blank lines" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「空行を無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreBlankLines(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreBlankLines);
@@ -1754,6 +1806,7 @@ void COpenView::OnUpdateDiffIgnoreBlankLines(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore case" setting.
  */
+// 機能: 大小文字を無視するかを切り替える
 void COpenView::OnDiffIgnoreCase()
 {
 	m_bIgnoreCase = !m_bIgnoreCase;
@@ -1763,6 +1816,7 @@ void COpenView::OnDiffIgnoreCase()
  * @brief Update "Ignore case" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「大小文字を無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreCase(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreCase);
@@ -1771,6 +1825,7 @@ void COpenView::OnUpdateDiffIgnoreCase(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore carriage return differences" setting.
  */
+// 機能: 改行コードの違いを無視するかを切り替える
 void COpenView::OnDiffIgnoreEOL()
 {
 	m_bIgnoreEol = !m_bIgnoreEol;
@@ -1780,6 +1835,7 @@ void COpenView::OnDiffIgnoreEOL()
  * @brief Update "Ignore carriage return differences" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「改行コードを無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreEOL(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreEol);
@@ -1788,6 +1844,7 @@ void COpenView::OnUpdateDiffIgnoreEOL(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore numbers" setting.
  */
+// 機能: 数字を無視するかを切り替える
 void COpenView::OnDiffIgnoreNumbers()
 {
 	m_bIgnoreNumbers = !m_bIgnoreNumbers;
@@ -1797,6 +1854,7 @@ void COpenView::OnDiffIgnoreNumbers()
  * @brief Update "Ignore numbers" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「数字を無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreNumbers(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreNumbers);
@@ -1805,6 +1863,7 @@ void COpenView::OnUpdateDiffIgnoreNumbers(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore codepage differences" setting.
  */
+// 機能: 文字コードの違いを無視するかを切り替える
 void COpenView::OnDiffIgnoreCP()
 {
 	m_bIgnoreCodepage = !m_bIgnoreCodepage;
@@ -1814,6 +1873,7 @@ void COpenView::OnDiffIgnoreCP()
  * @brief Update "Ignore codepage differences" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「文字コードを無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreCP(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreCodepage);
@@ -1822,6 +1882,7 @@ void COpenView::OnUpdateDiffIgnoreCP(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore comment differences" setting.
  */
+// 機能: コメントの違いを無視するかを切り替える
 void COpenView::OnDiffIgnoreComments()
 {
 	m_bFilterCommentsLines = !m_bFilterCommentsLines;
@@ -1831,6 +1892,7 @@ void COpenView::OnDiffIgnoreComments()
  * @brief Update "Ignore comment differences" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「コメントを無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreComments(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bFilterCommentsLines);
@@ -1839,6 +1901,7 @@ void COpenView::OnUpdateDiffIgnoreComments(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore missing trailing EOL" setting.
  */
+// 機能: 末尾の改行の有無を無視するかを切り替える
 void COpenView::OnDiffIgnoreMissingTrailingEol()
 {
 	m_bIgnoreMissingTrailingEol = !m_bIgnoreMissingTrailingEol;
@@ -1848,6 +1911,7 @@ void COpenView::OnDiffIgnoreMissingTrailingEol()
  * @brief Update "Ignore missing trailing EOL" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「末尾の改行を無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreMissingTrailingEol(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreMissingTrailingEol);
@@ -1856,6 +1920,7 @@ void COpenView::OnUpdateDiffIgnoreMissingTrailingEol(CCmdUI* pCmdUI)
 /**
  * @brief Toggle "Ignore line breaks (treat as spaces)" setting.
  */
+// 機能: 改行位置の違いを無視するかを切り替える
 void COpenView::OnDiffIgnoreLineBreaks()
 {
 	m_bIgnoreLineBreaks = !m_bIgnoreLineBreaks;
@@ -1865,6 +1930,7 @@ void COpenView::OnDiffIgnoreLineBreaks()
  * @brief Update "Ignore line breaks (treat as spaces)" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 「改行位置を無視」メニューの状態を更新する
 void COpenView::OnUpdateDiffIgnoreLineBreaks(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_bIgnoreLineBreaks);
@@ -1874,6 +1940,7 @@ void COpenView::OnUpdateDiffIgnoreLineBreaks(CCmdUI* pCmdUI)
  * @brief Set "Compare method" setting.
  * @param [in] nID Menu ID of the selected item
  */
+// 機能: フォルダ比較の比較方法を切り替える
 void COpenView::OnCompareMethod(UINT nID)
 {
 	assert(nID >= ID_PROJECT_DIFF_OPTIONS_COMPMETHOD_FULL_CONTENTS && nID <= ID_PROJECT_DIFF_OPTIONS_COMPMETHOD_EXISTENCE);
@@ -1885,6 +1952,7 @@ void COpenView::OnCompareMethod(UINT nID)
  * @brief Update "Compare method" state.
  * @param [in] pCmdUI UI component to update.
  */
+// 機能: 比較方法メニューの状態を更新する
 void COpenView::OnUpdateCompareMethod(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetRadio((pCmdUI->m_nID - ID_PROJECT_DIFF_OPTIONS_COMPMETHOD_FULL_CONTENTS) == static_cast<UINT>(m_nCompareMethod));
@@ -1894,6 +1962,7 @@ void COpenView::OnUpdateCompareMethod(CCmdUI* pCmdUI)
  * @brief Removes whitespaces from left and right paths
  * @note Assumes UpdateData(TRUE) is called before this function.
  */
+// 機能: パスの前後の空白や引用符を取り除く
 void COpenView::TrimPaths()
 {
 	for (auto& strPath: m_strPath)
@@ -1908,6 +1977,7 @@ void COpenView::TrimPaths()
  * swiches back to WinMerge. Its nice to see WinMerge detects updated
  * files/folders.
  */
+// 機能: アクティブ化を処理する
 void COpenView::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized)
 {
 	__super::OnActivate(nState, pWndOther, bMinimized);
@@ -1920,6 +1990,7 @@ void COpenView::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized)
  * @brief Refresh the recent comparison list when the view becomes active,
  * since comparisons opened in other windows change the list.
  */
+// 機能: ビューのアクティブ化でパス欄にフォーカスを移す
 void COpenView::OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDeactiveView)
 {
 	__super::OnActivateView(bActivate, pActivateView, pDeactiveView);
@@ -1930,6 +2001,7 @@ void COpenView::OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDea
 /**
  * @brief Height of the view: the dialog template height, plus the recent comparison list when it is expanded
  */
+// 機能: 画面の高さを返す
 int COpenView::GetFormHeight() const
 {
 	return m_sizeOrig.cy + (m_bRecentComparesShown ? m_nRecentComparesHeight : 0);
@@ -1939,6 +2011,7 @@ int COpenView::GetFormHeight() const
  * @brief Expand or collapse the recent comparison list.
  * Dynamic Layout resizes the list and moves the status line with the view.
  */
+// 機能: 最近使った比較の一覧を表示する
 void COpenView::ShowRecentCompares(bool bShow)
 {
 	m_bRecentComparesShown = bShow;
@@ -1974,6 +2047,7 @@ void COpenView::ShowRecentCompares(bool bShow)
 /**
  * @brief Fill the recent comparison list (newest first)
  */
+// 機能: 最近使った比較の一覧を更新する
 void COpenView::UpdateRecentCompares()
 {
 	m_recentCompares = MruHelper::GetRecentCompares(GetOptionsMgr()->GetInt(OPT_MRU_MAX));
@@ -1990,6 +2064,7 @@ void COpenView::UpdateRecentCompares()
 /**
  * @brief Title column takes 30% of the list width, the command line column the rest
  */
+// 機能: 最近使った比較の一覧の列幅を調整する
 void COpenView::ResizeRecentComparesColumns()
 {
 	if (m_ctlRecentCompares.GetSafeHwnd() == nullptr)
@@ -2007,6 +2082,7 @@ void COpenView::ResizeRecentComparesColumns()
 /**
  * @brief Open the comparison of the given list item, with the paths and options it was opened with
  */
+// 機能: 最近使った比較を開く
 void COpenView::OpenRecentCompare(int nItem)
 {
 	if (nItem < 0 || nItem >= static_cast<int>(m_recentCompares.size()))
@@ -2018,12 +2094,14 @@ void COpenView::OpenRecentCompare(int nItem)
 	GetMainFrame()->OpenRecentCompare(params);
 }
 
+// 機能: サイズ変更に合わせて項目を配置する
 void COpenView::OnSize(UINT nType, int cx, int cy)
 {
 	__super::OnSize(nType, cx, cy);
 	ResizeRecentComparesColumns();
 }
 
+// 機能: 最近使った比較の一覧の表示を切り替える
 void COpenView::OnRecentComparesShow()
 {
 	const bool bShow = IsDlgButtonChecked(IDC_RECENT_COMPARES_SHOW) == BST_CHECKED;
@@ -2031,6 +2109,7 @@ void COpenView::OnRecentComparesShow()
 	ShowRecentCompares(bShow);
 }
 
+// 機能: 最近使った比較のダブルクリックで開く
 void COpenView::OnDblclkRecentCompares(NMHDR *pNMHDR, LRESULT *pResult)
 {
 	OpenRecentCompare(reinterpret_cast<NMITEMACTIVATE*>(pNMHDR)->iItem);
@@ -2040,6 +2119,7 @@ void COpenView::OnDblclkRecentCompares(NMHDR *pNMHDR, LRESULT *pResult)
 /**
  * @brief Show the paths and options of the clicked recent comparison in the form.
  */
+// 機能: 最近使った比較のクリックでパス欄に反映する
 void COpenView::OnClickRecentCompares(NMHDR *pNMHDR, LRESULT *pResult)
 {
 	const int nItem = reinterpret_cast<NMITEMACTIVATE*>(pNMHDR)->iItem;
@@ -2075,6 +2155,7 @@ void COpenView::OnClickRecentCompares(NMHDR *pNMHDR, LRESULT *pResult)
 	*pResult = 0;
 }
 
+// 機能: パス欄の編集コマンド (コピー / 貼り付けなど) を処理する
 void COpenView::OnEditAction(int msg, WPARAM wParam, LPARAM lParam)
 {
 	CWnd *pCtl = GetFocus();
@@ -2085,6 +2166,7 @@ void COpenView::OnEditAction(int msg, WPARAM wParam, LPARAM lParam)
 /**
  * @brief Open help from mainframe when user presses F1.
  */
+// 機能: ヘルプを開く
 void COpenView::OnHelp()
 {
 	CMergeApp::ShowHelp(OpenDlgHelpLocation);
@@ -2109,6 +2191,7 @@ void COpenView::OnHelp()
  *    - overwrite both paths, empty or not
  * @param [in] dropInfo Dropped data, including paths.
  */
+// 機能: ドロップされたパスをパス欄に入れる
 void COpenView::OnDropFiles(const std::vector<String>& files)
 {
 	const size_t fileCount = files.size();

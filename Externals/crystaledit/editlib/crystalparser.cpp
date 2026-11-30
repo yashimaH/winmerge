@@ -25,6 +25,7 @@
 
 IMPLEMENT_DYNAMIC( CCrystalParser, CObject )
 
+// 機能: 折り返し用パーサーを初期化する
 CCrystalParser::CCrystalParser()
 // : m_iterChar(UBRK_CHARACTER, "en", nullptr, 0)
 {
@@ -32,11 +33,13 @@ CCrystalParser::CCrystalParser()
 }
 
 
+// 機能: 折り返し用パーサーを破棄する
 CCrystalParser::~CCrystalParser()
 {
 }
 
 
+// 機能: 行を表示幅で折り返す位置を求める
 void CCrystalParser::WrapLine( int nLineIndex, int nMaxLineWidth, std::vector<int>* anBreaks, int& nBreaks )
 {
 	// The parser must be attached to a view!

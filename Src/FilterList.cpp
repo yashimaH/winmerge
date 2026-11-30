@@ -21,6 +21,7 @@ FilterList::FilterList() = default;
 /** 
  * @brief Destructor.
  */
+// 機能: 正規表現リストを解放する
 FilterList::~FilterList()
 {
 	RemoveAllFilters();
@@ -33,6 +34,7 @@ FilterList::~FilterList()
  * @param [in] regularExpression Regular expression string.
  * @param [in] encoding Expression encoding.
  */
+// 機能: 正規表現をリストに追加する
 void FilterList::AddRegExp(const std::string& regularExpression, bool throwIfInvalid)
 {
 	try
@@ -46,6 +48,7 @@ void FilterList::AddRegExp(const std::string& regularExpression, bool throwIfInv
 	}
 }
 
+// 機能: 文字列が正規表現に一致するかを判定する
 static bool match(const std::vector <filter_item_ptr>& list, const std::string& string)
 {
 	if (list.empty())
@@ -80,6 +83,7 @@ static bool match(const std::vector <filter_item_ptr>& list, const std::string& 
  * @param [in] codepage codepage of string.
  * @return true if any of the expressions did match the string.
  */
+// 機能: 文字列がリスト中のいずれかの正規表現に一致するかを判定する
 bool FilterList::Match(const std::string& string, int codepage/*=CP_UTF8*/)
 {
 	// convert string into UTF-8
@@ -98,6 +102,7 @@ bool FilterList::Match(const std::string& string, int codepage/*=CP_UTF8*/)
  * list are removed and new items added from the given list.
  * @param [in] filterList File list to clone.
  */
+// 機能: 別のリストから正規表現を複製する
 void FilterList::CloneFrom(const FilterList* filterList)
 {
 	if (!filterList)

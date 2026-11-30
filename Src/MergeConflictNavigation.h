@@ -15,6 +15,7 @@
 class CMergeConflictNavigation
 {
 public:
+	// 機能: 指定方向で次の未解決の差分を探す
 	template <typename View>
 	static int FindPendingResultDiff(View* pView, bool bNext)
 	{
@@ -44,6 +45,7 @@ public:
 		return -1;
 	}
 
+	// 機能: 次 / 前の未解決の衝突へ移動する
 	template <typename View>
 	static void OnConflict(View* pView, bool bNext)
 	{
@@ -61,6 +63,7 @@ public:
 			CMergeDiffNavigation::OnPrev3wayDiff(pView, THREEWAYDIFFTYPE_CONFLICT);
 	}
 
+	// 機能: 衝突移動メニューの状態を更新する
 	template <typename View>
 	static void OnUpdateConflict(View* pView, CCmdUI* pCmdUI, bool bNext)
 	{

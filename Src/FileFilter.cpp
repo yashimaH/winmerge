@@ -20,6 +20,7 @@ using std::vector;
 /**
  * @brief Destructor, frees created filter lists.
  */
+// 機能: フィルタの一覧を解放する
 FileFilter::~FileFilter()
 {
 	EmptyFilterList(&filefilters);
@@ -39,6 +40,7 @@ FileFilter::~FileFilter()
  * @param [in] str Temporary variable (ie, it may be altered)
  * @param [in] lineNumber Line number in filter file, used for error reporting.
  */
+// 機能: 正規表現パターンを一覧に追加する
 void FileFilter::AddFilterPattern(vector<FileFilterElementPtr>* filterList, const String& str, bool fileFilter, int lineNumber)
 {
 	int re_opts = Poco::RegularExpression::RE_CASELESS;
@@ -61,6 +63,7 @@ void FileFilter::AddFilterPattern(vector<FileFilterElementPtr>* filterList, cons
  * @param [in] str Temporary variable (ie, it may be altered)
  * @param [in] lineNumber Line number in filter file, used for error reporting.
 */
+// 機能: フィルタ式を一覧に追加する
 void FileFilter::AddFilterExpression(vector<FilterExpressionPtr>* filterList, const String& str, int lineNumber)
 {
 	String str2 = strutils::trim_ws(str);
@@ -78,6 +81,7 @@ void FileFilter::AddFilterExpression(vector<FilterExpressionPtr>* filterList, co
  *
  * @param [in] filterList List to empty.
  */
+// 機能: パターンの一覧を空にする
 void FileFilter::EmptyFilterList(vector<FileFilterElementPtr> *filterList)
 {
 	filterList->clear();
@@ -88,6 +92,7 @@ void FileFilter::EmptyFilterList(vector<FileFilterElementPtr> *filterList)
  *
  * @param [in] expressionList List to empty.
  */
+// 機能: フィルタ式の一覧を空にする
 void FileFilter::EmptyExpressionList(vector<FilterExpressionPtr> *expressionList)
 {
 	expressionList->clear();
@@ -99,6 +104,7 @@ void FileFilter::EmptyExpressionList(vector<FilterExpressionPtr> *expressionList
  * Current contents in the filter are removed and new contents added from the given filter.
  * @param [in] filter File filter to clone.
  */
+// 機能: 別のフィルタから設定を複製する
 void FileFilter::CloneFrom(const FileFilter* filter)
 {
 	if (!filter)
@@ -184,6 +190,7 @@ void FileFilter::CloneFrom(const FileFilter* filter)
  * @return true if string passes
  * @note Matching stops when first match is found.
  */
+// 機能: 文字列が正規表現の一覧に一致するかを判定する
 bool TestAgainstRegList(const vector<FileFilterElementPtr>* filterList, const String& szTest)
 {
 	if (filterList->size() == 0)
@@ -219,6 +226,7 @@ bool TestAgainstRegList(const vector<FileFilterElementPtr>* filterList, const St
  * @return true if DIFFITEM passes
  * @note Matching stops when first match is found.
  */
+// 機能: 比較項目が正規表現の一覧に一致するかを判定する
 bool FileFilter::TestAgainstRegList(const vector<FileFilterElementPtr>* filterList, const DIFFITEM& di)
 {
 	if (filterList->size() == 0)
@@ -265,6 +273,7 @@ bool FileFilter::TestAgainstRegList(const vector<FileFilterElementPtr>* filterLi
  * @return true if DIFFITEM passes
  * @note Matching stops when first match is found.
  */
+// 機能: 比較項目がフィルタ式の一覧に一致するかを判定する
 bool FileFilter::TestAgainstExpressionList(const vector<FilterExpressionPtr>* filterList, const DIFFITEM& di)
 {
 	if (filterList->size() == 0)
@@ -289,6 +298,7 @@ bool FileFilter::TestAgainstExpressionList(const vector<FilterExpressionPtr>* fi
  * @param [in] szFileName Filename to test
  * @return true if file passes the filter
  */
+// 機能: ファイル名がフィルタで含まれるかを判定する
 bool FileFilter::TestFileNameAgainstFilter(const String& szFileName) const
 {
 	if (::TestAgainstRegList(&filefilters, szFileName))
@@ -303,6 +313,7 @@ bool FileFilter::TestFileNameAgainstFilter(const String& szFileName) const
  * @brief Set diff context for all filters in the given file filter.
  * @param [in] pDiffContext Pointer to diff context to set for all filters.
  */
+// 機能: 全フィルタ式に比較状態を設定する
 void FileFilter::SetDiffContext(const CDiffContext* pDiffContext)
 {
 	for (auto& filters :
@@ -318,6 +329,7 @@ void FileFilter::SetDiffContext(const CDiffContext* pDiffContext)
  * @param [in] di DIFFITEM to test
  * @return true if DIFFITEM passes the filter
  */
+// 機能: 比較項目のファイルがフィルタで含まれるかを判定する
 bool FileFilter::TestFileDiffItemAgainstFilter(const DIFFITEM& di) const
 {
 	bool matched = TestAgainstRegList(&filefilters, di);
@@ -344,6 +356,7 @@ bool FileFilter::TestFileDiffItemAgainstFilter(const DIFFITEM& di) const
  * @param [in] szDirName Directory name to test
  * @return true if directory name passes the filter
  */
+// 機能: フォルダ名がフィルタで含まれるかを判定する
 bool FileFilter::TestDirNameAgainstFilter(const String& szDirName) const
 {
 	if (::TestAgainstRegList(&dirfilters, szDirName))
@@ -359,6 +372,7 @@ bool FileFilter::TestDirNameAgainstFilter(const String& szDirName) const
  * @param [in] di DIFFITEM to test
  * @return true if DIFFITEM passes the filter
  */
+// 機能: 比較項目のフォルダがフィルタで含まれるかを判定する
 bool FileFilter::TestDirDiffItemAgainstFilter(const DIFFITEM& di) const
 {
 	bool matched = TestAgainstRegList(&dirfilters, di);

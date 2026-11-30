@@ -127,12 +127,14 @@ static const tchar_t * s_apszCppKeywordList[] =
   };
 
 
+// 機能: C# のキーワードかを判定する
 static bool
 IsCppKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORD (s_apszCppKeywordList, pszChars, nLength);
 }
 
+// 機能: C# の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineCSharp (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

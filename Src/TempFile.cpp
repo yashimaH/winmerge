@@ -21,6 +21,7 @@ static bool WMrunning(int iPI);
 /**
  * @brief Delete the temp file when instance is deleted.
  */
+// 機能: 一時ファイルを削除する
 TempFile::~TempFile()
 {
 	Delete();
@@ -33,6 +34,7 @@ TempFile::~TempFile()
  * @param [in] ext extension for temp file name.
  * @return Created temp file path.
  */
+// 機能: 接頭辞付きの一時ファイルを作る
 String TempFile::Create(const String& prefix, const String& ext)
 {
 	String temp = env::GetTemporaryPath();
@@ -64,6 +66,7 @@ String TempFile::Create(const String& prefix, const String& ext)
  * @brief Delete the temporary file, if it exists.
  * @return true if there was no error.
  */
+// 機能: 一時ファイルを削除する
 bool TempFile::Delete()
 {
 	bool success = true;
@@ -77,6 +80,7 @@ bool TempFile::Delete()
 /**
  * @brief Delete the temp file when instance is deleted.
  */
+// 機能: 一時フォルダを削除する
 TempFolder::~TempFolder()
 {
 	Delete();
@@ -87,6 +91,7 @@ TempFolder::~TempFolder()
  * @brief Create a temporary folder with given prefix.
  * @return Created temp file path.
  */
+// 機能: 接頭辞付きの一時フォルダを作る
 String TempFolder::Create()
 {
 	String temp = env::GetTempChildPath();
@@ -102,6 +107,7 @@ String TempFolder::Create()
  * @brief Delete the temporary folder, if it exists.
  * @return true if there was no error.
  */
+// 機能: 一時フォルダを削除する
 bool TempFolder::Delete()
 {
 	bool success = true;
@@ -117,6 +123,7 @@ bool TempFolder::Delete()
  * This function finds temp folders which don't have WinMerge instance using
  * them anymore.
  */
+// 機能: 終了済みのプロセスが残した一時フォルダを削除する
 void CleanupWMtemp()
 {
 	DirItemArray dirs, files;
@@ -146,6 +153,7 @@ void CleanupWMtemp()
  * @param [in] iPI ProcessID to check.
  * @return true if processID was found from the list, `false` otherwise.
  */
+// 機能: 指定プロセス ID の WinMerge が動いているかを判定する
 static bool WMrunning(int iPI)
 {
 	HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, false, iPI);
@@ -160,6 +168,7 @@ static bool WMrunning(int iPI)
  * @param [in] pathName Folder to remove.
  * @return true if removal succeeds, `false` if fails.
  */
+// 機能: 一時フォルダを削除する
 bool ClearTempfolder(const String &pathName)
 {
 	try

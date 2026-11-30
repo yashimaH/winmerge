@@ -25,12 +25,14 @@
 class RescanSuppress
 {
 public:
+	// 機能: 一連の操作中の再比較を抑止するガードを作る
 	explicit RescanSuppress(CMergeDoc& doc) : m_doc(doc)
 	{
 		m_bSuppress = true;
 		m_bPrev = doc.m_bEnableRescan;
 		m_doc.m_bEnableRescan = false;
 	}
+	// 機能: 再比較の抑止を解除する
 	void Clear()
 	{
 		if (m_bSuppress)
@@ -39,6 +41,7 @@ public:
 			m_doc.m_bEnableRescan = m_bPrev;
 		}
 	}
+	// 機能: 抑止を解除し、必要なら再比較を行う
 	~RescanSuppress()
 	{
 		Clear();
@@ -52,6 +55,7 @@ private:
 /**
  * @brief Show error message when trying to copy invisible lines
  */
+// 機能: 非表示行はコピーできないというエラーを表示する
 static void ShowCannotCopyInvisibleLinesError()
 {
 	String strMessage = _("Merging/copying differences that contain hidden lines is not currently supported.\n\nPlease clear the display filter or adjust the filter settings to show all lines before merging.");
@@ -63,6 +67,7 @@ static void ShowCannotCopyInvisibleLinesError()
  * @param [in] srcPane Source side from which diff is copied
  * @param [in] dstPane Destination side
  */
+// 機能: 全差分を指定ペインから別ペインへコピーする
 void CMergeDoc::CopyAllList(int srcPane, int dstPane)
 {
 	CopyMultipleList(srcPane, dstPane, 0, m_diffList.GetSize() - 1);
@@ -77,6 +82,7 @@ void CMergeDoc::CopyAllList(int srcPane, int dstPane)
  * @param [in] firstDiff First diff copied (0-based index)
  * @param [in] lastDiff Last diff copied (0-based index)
  */
+// 機能: 範囲内の差分をまとめて別ペインへコピーする
 void CMergeDoc::CopyMultipleList(int srcPane, int dstPane, int firstDiff, int lastDiff, int firstWordDiff, int lastWordDiff)
 {
 #ifdef _DEBUG
@@ -170,6 +176,7 @@ void CMergeDoc::CopyMultipleList(int srcPane, int dstPane, int firstDiff, int la
 	FlushAndRescan();
 }
 
+// 機能: 選択範囲に含まれる行だけを差分から別ペインへコピーする
 void CMergeDoc::CopyMultiplePartialList(int srcPane, int dstPane, int activePane,
 	int firstDiff, int lastDiff, const CEPoint& ptStart, const CEPoint& ptEnd, bool bCharacter)
 {
@@ -272,6 +279,7 @@ void CMergeDoc::CopyMultiplePartialList(int srcPane, int dstPane, int activePane
 
 enum MergeResult { NoMergeNeeded, Merged, Conflict };
 
+// 機能: 3 方向比較の自動マージで 1 つの差分のコピー元を決める
 template<class Type>
 static std::pair<MergeResult, Type> DoMergeValue(Type left, Type middle, Type right, int dstPane)
 {
@@ -305,6 +313,7 @@ static std::pair<MergeResult, Type> DoMergeValue(Type left, Type middle, Type ri
  * @brief Do auto-merge.
  * @param [in] dstPane Destination side
  */
+// 機能: 3 方向比較で衝突のない差分を自動的に結果ペインへマージする
 void CMergeDoc::DoAutoMerge(int dstPane)
 {
 	if (m_nBuffers < 3)
@@ -420,6 +429,7 @@ void CMergeDoc::DoAutoMerge(int dstPane)
  * @param [in] dr Difference to check.
  * @return true if difference lines match, false otherwise.
  */
+// 機能: 差分ブロックの行範囲が各ペインのバッファ内に収まっているかを検査する
 bool CMergeDoc::SanityCheckDiff(const DIFFRANGE& dr) const
 {
 	const int cd_dbegin = dr.dbegin;
@@ -457,6 +467,7 @@ bool CMergeDoc::SanityCheckDiff(const DIFFRANGE& dr) const
  * @param [in] lastDiff Last diff to check (0-based index)
  * @return true if any lines in the range have the LF_INVISIBLE flag set.
  */
+// 機能: 差分範囲に非表示 (折りたたみ) の行があるかを判定する
 bool CMergeDoc::HasInvisibleLines(int firstDiff, int lastDiff) const
 {
 	for (int i = firstDiff; i <= lastDiff; ++i)
@@ -483,6 +494,7 @@ bool CMergeDoc::HasInvisibleLines(int firstDiff, int lastDiff) const
 	return false;
 }
 
+// 機能: コピー時にテキストへ変換処理を適用する
 bool CMergeDoc::TransformText(String& text)
 { 
 	if (m_editorScriptInfo.GetPluginPipeline().empty())
@@ -500,6 +512,7 @@ bool CMergeDoc::TransformText(String& text)
 }
 
 /// Replace line (removing any eol, and only including one if in strText)
+// 機能: 指定範囲の行を別ペインの行で置き換える
 void CMergeDoc::ReplaceFullLines(CDiffTextBuffer& dbuf, CDiffTextBuffer& sbuf, CCrystalTextView * pSource, int nLineBegin, int nLineEnd, int nAction /*=CE_ACTION_UNKNOWN*/)
 {
 	String strText;
@@ -533,6 +546,7 @@ void CMergeDoc::ReplaceFullLines(CDiffTextBuffer& dbuf, CDiffTextBuffer& sbuf, C
   * @return true if ok, false if sync failure & need to abort copy
   * previous action (allows one undo for copy all)
   */
+// 機能: 現在の差分を別ペインへコピーする (差分のマージの基本操作)
 bool CMergeDoc::ListCopy(int srcPane, int dstPane, int nDiff /* = -1*/,
 	bool bGroupWithPrevious /*= false*/, bool bUpdateView /*= true*/)
 {
@@ -647,6 +661,7 @@ bool CMergeDoc::ListCopy(int srcPane, int dstPane, int nDiff /* = -1*/,
 	return true;
 }
 
+// 機能: 差分内の指定行範囲だけを別ペインへコピーする
 bool CMergeDoc::LineListCopy(int srcPane, int dstPane, int nDiff, int firstLine, int lastLine /*= -1*/,
 	bool bGroupWithPrevious /*= false*/, bool bUpdateView /*= true*/)
 {
@@ -741,6 +756,7 @@ bool CMergeDoc::LineListCopy(int srcPane, int dstPane, int nDiff, int firstLine,
 	return true;
 }
 
+// 機能: 行内差分の単位で別ペインへコピーする
 bool CMergeDoc::InlineDiffListCopy(int srcPane, int dstPane, int nDiff, int firstWordDiff, int lastWordDiff,
 	const std::vector<int>* pWordDiffIndice, bool bGroupWithPrevious /*= false*/, bool bUpdateView /*= true*/)
 {
@@ -860,6 +876,7 @@ bool CMergeDoc::InlineDiffListCopy(int srcPane, int dstPane, int nDiff, int firs
 	return true;
 }
 
+// 機能: 2 つの位置の距離を返す
 static int GetDistance(const CDiffTextBuffer& buf, const CEPoint& pt1, const CEPoint& pt2)
 {
 	assert(pt1.y < pt2.y || (pt1.y == pt2.y && pt1.x <= pt2.x));
@@ -876,6 +893,7 @@ static int GetDistance(const CDiffTextBuffer& buf, const CEPoint& pt1, const CEP
 	return distance;
 };
 
+// 機能: 位置をテキスト上で指定文字数進める
 static CEPoint Advance(const CDiffTextBuffer& buf, const CEPoint& pt, int distance)
 {
 	assert(distance >= 0);
@@ -914,6 +932,7 @@ static CEPoint Advance(const CDiffTextBuffer& buf, const CEPoint& pt, int distan
  * @param [out] inDiff True if the point is within a word diff, false otherwise
  * @return Index of the word diff, or -1 if not found
  */
+// 機能: 指定位置を含む、または直前にある行内差分の番号を探す
 static int FindWordDiffIndex(const std::vector<WordDiff>& worddiffs, const CEPoint& pt, int pane, bool& inDiff)
 {
 	int wordDiffIndex = -1;
@@ -951,6 +970,7 @@ static int FindWordDiffIndex(const std::vector<WordDiff>& worddiffs, const CEPoi
  * @param [in] pane Pane index
  * @return True if the point is within the word diff, false otherwise
  */
+// 機能: 指定位置が行内差分の中にあるかを判定する
 static bool IsPointInWordDiff(const WordDiff& wdiff, const CEPoint& pt, int pane)
 {
 	if ((pt.y > wdiff.beginline[pane]) ||
@@ -976,6 +996,7 @@ static bool IsPointInWordDiff(const WordDiff& wdiff, const CEPoint& pt, int pane
  * @param [in] bufTarget Target pane buffer
  * @return Corresponding point in the target pane
  */
+// 機能: 現在のペインの位置に対応するコピー先ペインの位置を求める
 static CEPoint CalculateCorrespondingPoint(const WordDiff& wdiff, const CEPoint& pt, int activePane, int targetPane,
 	bool ptInDiff, const CDiffTextBuffer& bufActive, const CDiffTextBuffer& bufTarget)
 {
@@ -1006,6 +1027,7 @@ static CEPoint CalculateCorrespondingPoint(const WordDiff& wdiff, const CEPoint&
 	}
 }
 
+// 機能: 選択範囲に対応するコピー元とコピー先の文字範囲を求める
 std::tuple<CEPoint, CEPoint, CEPoint, CEPoint> CMergeDoc::GetCharacterRange(int srcPane, int dstPane, int activePane, int nDiff,
 	const CEPoint& ptStart, const CEPoint& ptEnd)
 {
@@ -1128,6 +1150,7 @@ std::tuple<CEPoint, CEPoint, CEPoint, CEPoint> CMergeDoc::GetCharacterRange(int 
 	return std::make_tuple(ptSrcStart, ptSrcEnd, ptDstStart, ptDstEnd);
 }
 
+// 機能: 選択した文字範囲だけを別ペインへコピーする
 bool CMergeDoc::CharacterListCopy(int srcPane, int dstPane, int activePane, int nDiff,
 	const CEPoint& ptStart, const CEPoint& ptEnd, bool bGroupWithPrevious /*= false*/, bool bUpdateView /*= true*/)
 {

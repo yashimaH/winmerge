@@ -29,6 +29,7 @@ namespace CompareEngines
 /**
  * @brief Default constructor.
  */
+// 機能: フォルダ比較用の diffutils ラッパーを初期化する
 DiffUtils::DiffUtils()
 		:  m_pDiffWrapper(new ::CDiffWrapper)
 		, m_ndiffs(0)
@@ -39,6 +40,7 @@ DiffUtils::DiffUtils()
 /**
  * @brief Default destructor.
  */
+// 機能: ラッパーを破棄する
 DiffUtils::~DiffUtils()
 {
 }
@@ -47,6 +49,7 @@ DiffUtils::~DiffUtils()
  * @brief Set compare options from general compare options.
  * @param [in ]options General compare options.
  */
+// 機能: 比較オプションを設定する
 void DiffUtils::SetCompareOptions(const CompareOptions& options)
 {
 	DIFFOPTIONS doptions;
@@ -58,6 +61,7 @@ void DiffUtils::SetCompareOptions(const CompareOptions& options)
  * @brief Clear current filters list.
  * Don't delete the list as it points to external list.
  */
+// 機能: 行フィルタの参照を外す
 void DiffUtils::ClearFilterList()
 {
 	m_pDiffWrapper->SetFilterList(static_cast<std::shared_ptr<FilterList>>(nullptr));
@@ -67,21 +71,25 @@ void DiffUtils::ClearFilterList()
  * @brief Set line filters list to use.
  * @param [in] list List of line filters.
  */
+// 機能: 行フィルタを設定する
 void DiffUtils::SetFilterList(std::shared_ptr<FilterList> list)
 {
 	m_pDiffWrapper->SetFilterList(list);
 }
 
+// 機能: 置換フィルタを設定する
 void DiffUtils::SetSubstitutionList(std::shared_ptr<SubstitutionList> list)
 {
 	m_pDiffWrapper->SetSubstitutionList(list);
 }
 
+// 機能: 置換フィルタの参照を外す
 void DiffUtils::ClearSubstitutionList()
 {
 	m_pDiffWrapper->SetSubstitutionList(nullptr);
 }
 
+// 機能: 比較するファイルのコードページを設定する
 void DiffUtils::SetCodepage(int codepage)
 {
 	m_pDiffWrapper->SetCodepage(codepage);
@@ -91,6 +99,7 @@ void DiffUtils::SetCodepage(int codepage)
  * @brief Compare two files (as earlier specified).
  * @return DIFFCODE as a result of compare.
  */
+// 機能: diffutils で 2 ファイルを比較し、フィルタを適用して差分数を数える
 int DiffUtils::CompareFiles(DiffFileData* diffData)
 {
 	int bin_flag = 0;
@@ -235,6 +244,7 @@ int DiffUtils::CompareFiles(DiffFileData* diffData)
     second file if first is binary).
  * @return `true` when compare succeeds, `false` if error happened during compare.
  */
+// 機能: diffutils または xdiff で 2 ファイルを比較する
 bool DiffUtils::Diff2Files(struct change ** diffs, DiffFileData *diffData,
 		int * bin_status, int * bin_file) const
 {
@@ -246,6 +256,7 @@ bool DiffUtils::Diff2Files(struct change ** diffs, DiffFileData *diffData,
  * @param [out] diffs Count of real differences.
  * @param [out] trivialDiffs Count of ignored differences.
  */
+// 機能: 直前の比較の差分数と無視した差分数を返す
 void DiffUtils::GetDiffCounts(int & diffs, int & trivialDiffs) const
 {
 	diffs = m_ndiffs;

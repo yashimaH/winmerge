@@ -80,12 +80,14 @@ static const tchar_t * s_apszJavaScriptKeywordList[] =
     _T ("yield")
   };
 
+// 機能: JavaScript のキーワードかを判定する
 static bool
 IsJavaScriptKeyword (const tchar_t *pszChars, int nLength)
 {
   return ISXKEYWORD (s_apszJavaScriptKeywordList, pszChars, nLength);
 }
 
+// 機能: JavaScript の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLineJavaScript (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

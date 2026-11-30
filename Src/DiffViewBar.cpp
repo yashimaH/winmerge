@@ -18,12 +18,14 @@ IMPLEMENT_DYNAMIC(CDiffViewBar, TViewBarBase);
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
+// 機能: 差分詳細ペインのドッキングバーを初期化する
 CDiffViewBar::CDiffViewBar()
 : m_hwndFrame(nullptr)
 {
 }
 
 
+// 機能: ドッキングバーを破棄する
 CDiffViewBar::~CDiffViewBar()
 {
 }
@@ -46,6 +48,7 @@ END_MESSAGE_MAP()
 * @note The control are created in the parent frame CMergeEditFrame
 *
 */
+// 機能: ドッキングバーを作る
 BOOL CDiffViewBar::Create(
 	CWnd* pParentWnd,
 	LPCTSTR lpszWindowName /*= nullptr*/,
@@ -61,6 +64,7 @@ BOOL CDiffViewBar::Create(
 
 
 ///	Create the frame window associated with the view bar. */
+// 機能: 差分詳細ビューを作る
 int CDiffViewBar::OnCreate(LPCREATESTRUCT lpCreateStruct) 
 {
 	if (TViewBarBase::OnCreate(lpCreateStruct) == -1)
@@ -76,6 +80,7 @@ int CDiffViewBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
 * there are too much troubles if we get reparented to some minidockbar 
 *
 */
+// 機能: バーが浮動しないようにドラッグを制限する
 void CDiffViewBar::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	TViewBarBase::OnLButtonDown(nFlags, point);
@@ -91,6 +96,7 @@ void CDiffViewBar::OnLButtonDown(UINT nFlags, CPoint point)
  *
  * After bar is closed parent frame saves bar states.
  */
+// 機能: バーが閉じられたことをフレームに通知する
 void CDiffViewBar::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 {
 	TViewBarBase::OnWindowPosChanged(lpwndpos);
@@ -106,6 +112,7 @@ void CDiffViewBar::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 /** 
  * @brief Stores HWND of frame window (CMergeEditFrame).
  */
+// 機能: 親フレームのウィンドウハンドルを保持する
 void CDiffViewBar::SetFrameHwnd(HWND hwndFrame)
 {
 	m_hwndFrame = hwndFrame;
@@ -113,6 +120,7 @@ void CDiffViewBar::SetFrameHwnd(HWND hwndFrame)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void CDiffViewBar::UpdateResources()
 {
 	String sCaption = _("Diff Pane");

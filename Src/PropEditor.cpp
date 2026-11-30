@@ -21,6 +21,7 @@ static const unsigned MAX_TABSIZE = 64u;
  * @brief Constructor.
  * @param [in] optionsMgr Pointer to options manager for handling options.
  */
+// 機能: エディタ設定ページを初期化する
 PropEditor::PropEditor(COptionsMgr *optionsMgr) 
 : OptionsPanel(optionsMgr, PropEditor::IDD)
 , m_bHiliteSyntax(false)
@@ -43,6 +44,7 @@ PropEditor::PropEditor(COptionsMgr *optionsMgr)
 /** 
  * @brief Function handling dialog data exchange between GUI and variables.
  */
+// 機能: ダイアログ項目と設定値 (タブ幅、空白表示など) を交換する
 void PropEditor::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -65,6 +67,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: 項目を初期化する
 BOOL PropEditor::OnInitDialog() 
 {
 	OptionsPanel::OnInitDialog();
@@ -82,6 +85,7 @@ BOOL PropEditor::OnInitDialog()
 /**
  * @brief Load strings (from resource) into combobox for break type
  */
+// 機能: 単語区切りの種類をコンボボックスに入れる
 void PropEditor::LoadComboBoxStrings()
 {
 	SetDlgItemComboBoxList(IDC_HILITE_SYNTAX_MODE,
@@ -93,6 +97,7 @@ void PropEditor::LoadComboBoxStrings()
 /** 
  * @brief Check tabsize value when control loses focus.
  */
+// 機能: タブ幅の入力値を検査する
 void PropEditor::OnEnKillfocusTabEdit()
 {
 	unsigned value = GetDlgItemInt(IDC_TAB_EDIT);

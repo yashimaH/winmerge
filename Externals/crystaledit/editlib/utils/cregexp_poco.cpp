@@ -34,6 +34,7 @@ struct _RxNode {
 	std::unique_ptr<RegularExpression> regexp;
 };
 
+// 機能: Poco (PCRE) で正規表現をコンパイルする
 RxNode *RxCompile(const tchar_t* Regexp, unsigned int RxOpt) {
     RxNode *n = nullptr;
     if (Regexp == nullptr) return nullptr;
@@ -67,6 +68,7 @@ RxNode *RxCompile(const tchar_t* Regexp, unsigned int RxOpt) {
     return n;
 }
 
+// 機能: コンパイル済み正規表現を解放する
 void RxFree(RxNode *n) {
 	if (n)
 	{
@@ -74,6 +76,7 @@ void RxFree(RxNode *n) {
 	}
 }
 
+// 機能: 文字列内で正規表現に一致する位置を探す
 int RxExec(RxNode *Regexp, const tchar_t* Data, size_t Len, const tchar_t* Start, RxMatchRes *Match) {
     if (Regexp == nullptr) return 0;
 
@@ -129,6 +132,7 @@ int RxExec(RxNode *Regexp, const tchar_t* Data, size_t Len, const tchar_t* Start
 #define FLAG_UP_NEXT     4
 #define FLAG_DOWN_NEXT   8
 
+// 機能: 置換結果に文字列を追加する
 static int add(size_t *len, tchar_t* *s, const tchar_t* a, size_t alen, int &flag) {
     size_t NewLen = *len + alen;
     size_t i;
@@ -181,6 +185,7 @@ static int add(size_t *len, tchar_t* *s, const tchar_t* a, size_t alen, int &fla
     return 0;
 }
 
+// 機能: 一致部分を置換文字列 (後方参照付き) に置き換える
 int RxReplace(const tchar_t* rep, const tchar_t* Src, int /*len*/, RxMatchRes match, tchar_t* *Dest, int *Dlen) {
     size_t dlen = 0;
     tchar_t* dest = 0;

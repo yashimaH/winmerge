@@ -14,6 +14,7 @@
 
 struct AsyncWriterThreadParams
 {
+	// 機能: 非同期書き込みスレッドの引数を作る
 	AsyncWriterThreadParams(const String& name, const varprop::VariantValue& value) : name(name), value(value) {}
 	String name;
 	varprop::VariantValue value;
@@ -22,6 +23,7 @@ struct AsyncWriterThreadParams
 class CRegOptionsMgr::IOHandler
 {
 public:
+	// 機能: レジストリの入出力担当を作り、書き込みスレッドを起動する
 	IOHandler(const String& path) :
 		m_bCloseHandle(false)
 		, m_hThread(nullptr)
@@ -43,6 +45,7 @@ public:
 		SetRegRootKey(path);
 	}
 
+	// 機能: 書き込みスレッドを止めて入出力担当を破棄する
 	~IOHandler()
 	{
 		for (;;)
@@ -54,6 +57,7 @@ public:
 		DeleteCriticalSection(&m_cs);
 	}
 
+	// 機能: 書き込みを非同期キューに積む
 	void WriteAsync(const String& name, const varprop::VariantValue& value)
 	{
 		auto* pParam = new AsyncWriterThreadParams(name, value);
@@ -65,6 +69,7 @@ public:
 		}
 	}
 
+	// 機能: レジストリキーを開く (キャッシュ付き)
 	HKEY OpenKey(const String& strPath, bool bAlwaysCreate)
 	{
 		String strRegPath(m_registryRoot);
@@ -97,6 +102,7 @@ public:
 		return hKey;
 	}
 
+	// 機能: レジストリキーを閉じる
 	void CloseKey(HKEY hKey, const String& strPath)
 	{
 		if (m_bCloseHandle)
@@ -107,6 +113,7 @@ public:
 		}
 	}
 
+	// 機能: 開いている全レジストリキーを閉じる
 	void CloseKeys()
 	{
 		EnterCriticalSection(&m_cs);
@@ -126,6 +133,7 @@ public:
 	 * @param [in] value value to write to registry value
 	 * @todo Handles only string and integer types
 	 */
+	// 機能: 設定値をレジストリへ保存する
 	int SaveValueToReg(HKEY hKey, const String& strValueName,
 		const varprop::VariantValue& value)
 	{
@@ -172,6 +180,7 @@ public:
 		return retVal;
 	}
 
+	// 機能: レジストリから値を読み込む
 	LONG Read(const String& name, std::vector<unsigned char>& dataBuf, DWORD& type)
 	{
 		// Figure out registry path, for saving value
@@ -218,6 +227,7 @@ public:
 		return retValReg;
 	}
 
+	// 機能: レジストリから値を削除する
 	int Remove(const String& name)
 	{
 		int retVal = COption::OPT_OK;
@@ -242,6 +252,7 @@ public:
 		return retVal;
 	}
 
+	// 機能: 書き込みキューが空になるまで待つ
 	int WaitForQueueFlush()
 	{
 		int retVal = COption::OPT_OK;
@@ -255,6 +266,7 @@ public:
 	/**
 	 * @brief Read the REG_SZ values of a key as they are in the registry, after the queued writes.
 	 */
+	// 機能: キーの文字列値を読み込む
 	std::map<String, String> ReadStringValues(const String& strPath)
 	{
 		WaitForQueueFlush();
@@ -298,6 +310,7 @@ public:
 		return values;
 	}
 
+	// 機能: 未読み込みの値もファイルへ書き出す
 	int ExportAllUnloadedValues(const String& filename, const OptionsMap& optionsMap) const
 	{
 		HKEY hKey = nullptr;
@@ -308,6 +321,7 @@ public:
 		return retVal;
 	}
 
+	// 機能: 未読み込みの値もファイルへ書き出す (キー指定版)
 	int ExportAllUnloadedValues(HKEY hKey, const String& strPath, const String& filename, const OptionsMap& optionsMap) const
 	{
 		DWORD dwIndex = 0;
@@ -396,6 +410,7 @@ public:
 		return COption::OPT_OK;
 	}
 
+	// 機能: ファイルの値をレジストリへ読み込む
 	int ImportAllUnloadedValues(const String& filename, OptionsMap& optionsMap)
 	{
 		auto iniFileKeyValues = ReadIniFile(filename, _T("WinMerge"));
@@ -436,6 +451,7 @@ public:
 	 * Sets path used as root path when loading/saving options. Paths
 	 * given to other functions are relative to this path.
 	 */
+	// 機能: 設定を保存するレジストリのルートキーを設定する
 	int SetRegRootKey(const String& key)
 	{
 		String keyname(key);
@@ -468,6 +484,7 @@ public:
 		return retVal;
 	}
 
+	// 機能: キューの書き込み要求を処理するスレッド
 	static unsigned __stdcall AsyncWriterThreadProc(void *pvThis)
 	{
 		CRegOptionsMgr::IOHandler *pThis = reinterpret_cast<CRegOptionsMgr::IOHandler *>(pvThis);
@@ -505,17 +522,20 @@ private:
 	HANDLE m_hEvent;
 };
 
+// 機能: レジストリによる設定管理を初期化する
 CRegOptionsMgr::CRegOptionsMgr(const String& path)
 	: m_serializing(true)
 	, m_pIOHandler(std::make_unique<IOHandler>(path))
 {
 }
 
+// 機能: レジストリによる設定管理を破棄する
 CRegOptionsMgr::~CRegOptionsMgr()
 {
 	m_pIOHandler.reset();
 }
 
+// 機能: 読み込んだ値を設定項目の型に変換する
 int CRegOptionsMgr::LoadValueFromBuf(const String& strName, unsigned type, const unsigned char* data, varprop::VariantValue& value)
 {
 	int retVal = COption::OPT_OK;
@@ -556,6 +576,7 @@ int CRegOptionsMgr::LoadValueFromBuf(const String& strName, unsigned type, const
  * Adds new option to list of options. Sets value to default value.
  * If option does not exist in registry, saves with default value.
  */
+// 機能: 設定項目を登録し、レジストリの値を読み込む
 int CRegOptionsMgr::InitOption(const String& name, const varprop::VariantValue& defaultValue)
 {
 	// Check type & bail if null
@@ -589,6 +610,7 @@ int CRegOptionsMgr::InitOption(const String& name, const varprop::VariantValue& 
  * Adds new option to list of options. Sets value to default value.
  * If option does not exist in registry, saves with default value.
  */
+// 機能: 文字列の設定項目を登録する
 int CRegOptionsMgr::InitOption(const String& name, const String& defaultValue)
 {
 	varprop::VariantValue defValue;
@@ -596,6 +618,7 @@ int CRegOptionsMgr::InitOption(const String& name, const String& defaultValue)
 	return InitOption(name, defValue);
 }
 
+// 機能: 文字列の設定項目を登録する (C 文字列版)
 int CRegOptionsMgr::InitOption(const String& name, const tchar_t *defaultValue)
 {
 	return InitOption(name, String(defaultValue));
@@ -607,6 +630,7 @@ int CRegOptionsMgr::InitOption(const String& name, const tchar_t *defaultValue)
  * Adds new option to list of options. Sets value to default value.
  * If option does not exist in registry, saves with default value.
  */
+// 機能: 整数の設定項目を登録する
 int CRegOptionsMgr::InitOption(const String& name, int defaultValue, bool serializable)
 {
 	varprop::VariantValue defValue;
@@ -626,6 +650,7 @@ int CRegOptionsMgr::InitOption(const String& name, int defaultValue, bool serial
  * Adds new option to list of options. Sets value to default value.
  * If option does not exist in registry, saves with default value.
  */
+// 機能: 真偽値の設定項目を登録する
 int CRegOptionsMgr::InitOption(const String& name, bool defaultValue)
 {
 	varprop::VariantValue defValue;
@@ -637,6 +662,7 @@ int CRegOptionsMgr::InitOption(const String& name, bool defaultValue)
  * @brief Save option to registry
  * @note Currently handles only integer and string options!
  */
+// 機能: 設定値をレジストリへ保存する
 int CRegOptionsMgr::SaveOption(const String& name)
 {
 	if (!m_serializing) return COption::OPT_OK;
@@ -658,6 +684,7 @@ int CRegOptionsMgr::SaveOption(const String& name)
 /**
  * @brief Set new value for option and save option to registry
  */
+// 機能: 設定値を変更してレジストリへ保存する
 int CRegOptionsMgr::SaveOption(const String& name, const varprop::VariantValue& value)
 {
 	int retVal = Set(name, value);
@@ -669,6 +696,7 @@ int CRegOptionsMgr::SaveOption(const String& name, const varprop::VariantValue& 
 /**
  * @brief Set new string value for option and save option to registry
  */
+// 機能: 文字列の設定値を変更して保存する
 int CRegOptionsMgr::SaveOption(const String& name, const String& value)
 {
 	varprop::VariantValue val;
@@ -682,6 +710,7 @@ int CRegOptionsMgr::SaveOption(const String& name, const String& value)
 /**
  * @brief Set new string value for option and save option to registry
  */
+// 機能: 文字列の設定値を変更して保存する (C 文字列版)
 int CRegOptionsMgr::SaveOption(const String& name, const tchar_t *value)
 {
 	return SaveOption(name, String(value));
@@ -690,6 +719,7 @@ int CRegOptionsMgr::SaveOption(const String& name, const tchar_t *value)
 /**
  * @brief Set new integer value for option and save option to registry
  */
+// 機能: 整数の設定値を変更して保存する
 int CRegOptionsMgr::SaveOption(const String& name, int value)
 {
 	varprop::VariantValue val;
@@ -703,6 +733,7 @@ int CRegOptionsMgr::SaveOption(const String& name, int value)
 /**
  * @brief Set new boolean value for option and save option to registry
  */
+// 機能: 真偽値の設定値を変更して保存する
 int CRegOptionsMgr::SaveOption(const String& name, bool value)
 {
 	varprop::VariantValue val;
@@ -713,6 +744,7 @@ int CRegOptionsMgr::SaveOption(const String& name, bool value)
 	return retVal;
 }
 
+// 機能: 設定項目を削除する
 int CRegOptionsMgr::RemoveOption(const String& name)
 {
 	int retVal = COption::OPT_OK;
@@ -740,16 +772,19 @@ int CRegOptionsMgr::RemoveOption(const String& name)
 	return retVal;
 }
 
+// 機能: 未書き込みの設定をレジストリへ書き出す
 int CRegOptionsMgr::FlushOptions()
 {
 	return m_pIOHandler->WaitForQueueFlush();
 }
 
+// 機能: セクションの値を読み込む
 std::map<String, String> CRegOptionsMgr::ReadStoredSection(const String& section)
 {
 	return m_pIOHandler->ReadStringValues(section);
 }
 
+// 機能: 設定をファイルへ書き出す
 int CRegOptionsMgr::ExportOptions(const String& filename, const bool bHexColor /*= false*/) const
 {
 	int retVal = m_pIOHandler->ExportAllUnloadedValues(filename, m_optionsMap);
@@ -758,6 +793,7 @@ int CRegOptionsMgr::ExportOptions(const String& filename, const bool bHexColor /
 	return retVal;
 }
 
+// 機能: 設定をファイルから読み込む
 int CRegOptionsMgr::ImportOptions(const String& filename)
 {
 	int retVal = m_pIOHandler->ImportAllUnloadedValues(filename, m_optionsMap);
@@ -766,6 +802,7 @@ int CRegOptionsMgr::ImportOptions(const String& filename)
 	return retVal;
 }
 
+// 機能: 開いている全レジストリキーを閉じる
 void CRegOptionsMgr::CloseKeys()
 {
 	m_pIOHandler->CloseKeys();

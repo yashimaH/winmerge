@@ -18,6 +18,7 @@
  * @brief Constructor.
  * @param [in] optionsMgr Pointer to COptionsMgr.
  */
+// 機能: テキスト比較のオプション設定ページを初期化する
 PropCompare::PropCompare(COptionsMgr *optionsMgr) 
  : OptionsPanel(optionsMgr, PropCompare::IDD)
  , m_bIgnoreCase(false)
@@ -51,6 +52,7 @@ PropCompare::PropCompare(COptionsMgr *optionsMgr)
 	BindOption(OPT_CMP_COMPLETELY_BLANK_OUT_IGNORED_CHANGES, m_bCompleteBlankOutIgnoredChanges, IDC_COMPLETELY_BLANK_OUT_IGNORED_DIFFERENCES, DDX_Check);
 }
 
+// 機能: ダイアログ項目と比較オプションを交換する
 void PropCompare::DoDataExchange(CDataExchange* pDX)
 {
 	CPropertyPage::DoDataExchange(pDX);
@@ -71,6 +73,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: 項目を初期化する
 BOOL PropCompare::OnInitDialog()
 {
 	SetDlgItemComboBoxList(IDC_DIFF_ALGORITHM,
@@ -80,11 +83,13 @@ BOOL PropCompare::OnInitDialog()
 	return TRUE;  // return TRUE unless you set the focus to a control
 }
 
+// 機能: 差分アルゴリズムの選択を処理する
 void PropCompare::OnCbnSelchangeDiffAlgorithm()
 {
 	UpdateControls();
 }
 
+// 機能: 項目の有効状態を更新する
 void PropCompare::UpdateControls()
 {
 	CComboBox * pCombo = (CComboBox*)GetDlgItem(IDC_DIFF_ALGORITHM);

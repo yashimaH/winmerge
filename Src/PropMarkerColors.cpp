@@ -19,6 +19,7 @@
 /** 
  * @brief Default constructor.
  */
+// 機能: マーカー色の設定ページを初期化する
 PropMarkerColors::PropMarkerColors(COptionsMgr *optionsMgr, SyntaxColors *pColors)
  : OptionsPanel(optionsMgr, PropMarkerColors::IDD)
 , m_pTempColors(pColors)
@@ -26,6 +27,7 @@ PropMarkerColors::PropMarkerColors(COptionsMgr *optionsMgr, SyntaxColors *pColor
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void PropMarkerColors::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
@@ -48,6 +50,7 @@ END_MESSAGE_MAP()
  * @brief Reads options values from storage to UI.
  * (Property sheet calls this before displaying all property pages)
  */
+// 機能: 設定から画面項目へマーカー色を読み込む
 void PropMarkerColors::ReadOptions()
 {
 	SerializeColorsToFromScreen(LOAD_COLORS);
@@ -57,6 +60,7 @@ void PropMarkerColors::ReadOptions()
  * @brief Writes options values from UI to storage.
  * (Property sheet calls this after displaying all property pages)
  */
+// 機能: 画面項目のマーカー色を設定に書き込む
 void PropMarkerColors::WriteOptions()
 {
 	// User can only change colors via BrowseColorAndSave,
@@ -73,6 +77,7 @@ void PropMarkerColors::WriteOptions()
  * @param [in] colorButton Button for which to change color.
  * @param [in] colorIndex Index to color table.
  */
+// 機能: 色選択ダイアログで色を選ばせて保持する
 void PropMarkerColors::BrowseColorAndSave(CColorButton & colorButton, int colorIndex)
 {
 	COLORREF currentColor = m_pTempColors->GetColor(colorIndex);
@@ -92,6 +97,7 @@ void PropMarkerColors::BrowseColorAndSave(CColorButton & colorButton, int colorI
 /** 
  * @brief User wants to change whitespace color
  */
+// 機能: マーカー色を変更する
 void PropMarkerColors::OnMarkerColors(UINT nID) 
 {
 	BrowseColorAndSave(m_btnMarkerColors[nID - IDC_MARKER0_BKGD_COLOR], COLORINDEX_MARKERBKGND0 + nID - IDC_MARKER0_BKGD_COLOR);
@@ -104,6 +110,7 @@ void PropMarkerColors::OnMarkerColors(UINT nID)
  *  - LOAD_COLORS : Loads colors from registry
  * (No save operation because BrowseColorAndSave saves immediately when user chooses)
  */
+// 機能: 全マーカー色を画面へ読み込む / 画面から保存する / 既定値にする
 void PropMarkerColors::SerializeColorsToFromScreen(OPERATION op)
 {
 	if (op == SET_DEFAULTS)
@@ -120,6 +127,7 @@ void PropMarkerColors::SerializeColorsToFromScreen(OPERATION op)
  *  - LOAD_COLORS : Loads colors from registry
  * (No save operation because BrowseColorAndSave saves immediately when user chooses)
  */
+// 機能: 1 色を画面へ読み込む / 画面から保存する / 既定値にする
 void PropMarkerColors::SerializeColorToFromScreen(OPERATION op, CColorButton & btn, int colorIndex)
 {
 	switch (op)

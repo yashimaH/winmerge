@@ -20,6 +20,7 @@ namespace locality {
 /**
  * @brief Get numeric value from an LC_ entry in windows locale (NLS) database
  */
+// 機能: ロケール情報から数値を取得する
 static unsigned getLocaleUint(int lctype, int defval)
 {
 	tchar_t buff[64];
@@ -31,6 +32,7 @@ static unsigned getLocaleUint(int lctype, int defval)
 /**
  * @brief Get numeric value for LOCALE_SGROUPING
  */
+// 機能: 数値の桁区切りの単位を取得する
 static unsigned GetLocaleGrouping(int defval)
 {
 	tchar_t buff[64];
@@ -51,6 +53,7 @@ static unsigned GetLocaleGrouping(int defval)
  * @param [in] n Number to convert.
  * @return Converted string.
  */
+// 機能: 整数をロケールに応じた桁区切り付き文字列にする
 String NumToLocaleStr(int n)
 {
 	return GetLocaleStr(strutils::to_str(n).c_str());
@@ -65,6 +68,7 @@ String NumToLocaleStr(int n)
  * @param [in] n Number to convert.
  * @return Converted string.
  */
+// 機能: 64 bit 整数をロケールに応じた桁区切り付き文字列にする
 String NumToLocaleStr(int64_t n)
 {
 	return GetLocaleStr(strutils::to_str(n).c_str());
@@ -76,6 +80,7 @@ String NumToLocaleStr(int64_t n)
  * NB: We are not converting digits from ASCII via LOCALE_SNATIVEDIGITS
  *   So we always use ASCII digits, instead of, eg, the Chinese digits
  */
+// 機能: 数字の文字列にロケールに応じた桁区切りを入れる
 String GetLocaleStr(const tchar_t *str, int decimalDigits)
 {
 	// Fill in currency format with locale info
@@ -118,6 +123,7 @@ String GetLocaleStr(const tchar_t *str, int decimalDigits)
  * @param [in] tim Time in seconds since 1.1.1970.
  * @return Time as a string, proper to show in the GUI.
  */
+// 機能: 日時をロケールに応じた表示文字列にする
 String TimeString(const int64_t * tim)
 {
 	if (tim == nullptr) return _T("---");
@@ -146,6 +152,7 @@ String TimeString(const int64_t * tim)
  * @param [out] result Parsed time in microseconds since 1970-01-01 00:00:00 UTC
  * @return true if parsing succeeded, false otherwise
  */
+// 機能: ロケールに応じた日時の文字列を解析する
 bool ParseDateTime(const String& str, int64_t& result)
 {
 	if (str.empty())

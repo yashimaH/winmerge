@@ -46,6 +46,7 @@ static UINT indicatorsResult[] =
 	ID_SEPARATOR,
 };
 
+// 機能: 改行コードの表示文字列を返す
 static String ResultEolString(const String& sEol)
 {
 	if (sEol == _T("\r\n"))
@@ -61,6 +62,7 @@ static String ResultEolString(const String& sEol)
 	return _T("?");
 }
 
+// 機能: 結果ペインのステータスバーを初期化する
 CMergeResultStatusBar::CMergeResultStatusBar()
 	: m_nConflicts(0)
 	, m_nUnresolved(0)
@@ -80,10 +82,12 @@ CMergeResultStatusBar::CMergeResultStatusBar()
 {
 }
 
+// 機能: ステータスバーを破棄する
 CMergeResultStatusBar::~CMergeResultStatusBar()
 {
 }
 
+// 機能: ステータスバーのウィンドウと欄を作る
 BOOL CMergeResultStatusBar::Create(CWnd* pParentWnd)
 {
 	if (!__super::Create(pParentWnd, WS_CHILD | WS_VISIBLE | CBRS_BOTTOM, AFX_IDW_CONTROLBAR_FIRST + 29))
@@ -118,6 +122,7 @@ BOOL CMergeResultStatusBar::Create(CWnd* pParentWnd)
 	return TRUE;
 }
 
+// 機能: 未解決の衝突数を設定する
 void CMergeResultStatusBar::SetConflictInfo(int nConflicts, int nUnresolved, int nWhiteSpaceOnly)
 {
 	if (m_nConflicts != nConflicts || m_nUnresolved != nUnresolved || m_nWhiteSpaceOnly != nWhiteSpaceOnly)
@@ -129,6 +134,7 @@ void CMergeResultStatusBar::SetConflictInfo(int nConflicts, int nUnresolved, int
 	}
 }
 
+// 機能: 結果の保存先パスを設定する
 void CMergeResultStatusBar::SetPath(const String& sOutputPath, bool bModified)
 {
 	bool bUpdateNeeded = false;
@@ -146,6 +152,7 @@ void CMergeResultStatusBar::SetPath(const String& sOutputPath, bool bModified)
 		UpdatePathText();
 }
 
+// 機能: 行 / 列位置を設定する
 void CMergeResultStatusBar::SetLineInfo(const tchar_t* szLine, int nColumn, int nColumns,
 	int nChar, int nChars, int nSelectedLines, int nSelectedChars)
 {
@@ -164,6 +171,7 @@ void CMergeResultStatusBar::SetLineInfo(const tchar_t* szLine, int nColumn, int 
 	}
 }
 
+// 機能: 構文種別を設定する
 void CMergeResultStatusBar::SetSyntaxType(int nTextType, bool bHighlight)
 {
 	if (m_nSyntaxType != nTextType || m_bSyntaxHighlight != bHighlight)
@@ -174,6 +182,7 @@ void CMergeResultStatusBar::SetSyntaxType(int nTextType, bool bHighlight)
 	}
 }
 
+// 機能: 文字コードと改行コードを設定する
 void CMergeResultStatusBar::SetEncodingAndEol(int nCodepage, bool bHasBom, const tchar_t* szEol)
 {
 	bool bEncodingChanged = (m_nCodepage != nCodepage || m_bHasBom != bHasBom);
@@ -198,6 +207,7 @@ void CMergeResultStatusBar::SetEncodingAndEol(int nCodepage, bool bHasBom, const
 	}
 }
 
+// 機能: 読み取り専用状態を設定する
 void CMergeResultStatusBar::SetReadOnly(bool bReadOnly)
 {
 	if (m_bReadOnly != bReadOnly)
@@ -207,6 +217,7 @@ void CMergeResultStatusBar::SetReadOnly(bool bReadOnly)
 	}
 }
 
+// 機能: 衝突数の欄を更新する
 void CMergeResultStatusBar::UpdateConflictText()
 {
 	if (!IsWindow(m_hWnd))
@@ -227,6 +238,7 @@ void CMergeResultStatusBar::UpdateConflictText()
 	SetPaneText(PANE_CONFLICT, strInfo.c_str());
 }
 
+// 機能: パスの欄を更新する
 void CMergeResultStatusBar::UpdatePathText()
 {
 	if (!IsWindow(m_hWnd))
@@ -237,6 +249,7 @@ void CMergeResultStatusBar::UpdatePathText()
 	SetPaneText(PANE_PATH, path.c_str());
 }
 
+// 機能: 行 / 列の欄を更新する
 void CMergeResultStatusBar::UpdateLineText()
 {
 	if (!IsWindow(m_hWnd))
@@ -264,6 +277,7 @@ void CMergeResultStatusBar::UpdateLineText()
 	SetPaneText(PANE_LINEINFO, strInfo);
 }
 
+// 機能: 構文種別の欄を更新する
 void CMergeResultStatusBar::UpdateSyntaxText()
 {
 	if (IsWindow(m_hWnd))
@@ -279,6 +293,7 @@ void CMergeResultStatusBar::UpdateSyntaxText()
 	}
 }
 
+// 機能: 文字コードの欄を更新する
 void CMergeResultStatusBar::UpdateEncodingText()
 {
 	if (!IsWindow(m_hWnd))
@@ -290,6 +305,7 @@ void CMergeResultStatusBar::UpdateEncodingText()
 	SetPaneText(PANE_ENCODING, strEncoding);
 }
 
+// 機能: 改行コードの欄を更新する
 void CMergeResultStatusBar::UpdateEolText()
 {
 	if (!IsWindow(m_hWnd))
@@ -298,6 +314,7 @@ void CMergeResultStatusBar::UpdateEolText()
 	SetPaneText(PANE_EOL, m_sEolDisplay.c_str());
 }
 
+// 機能: 読み取り専用の欄を更新する
 void CMergeResultStatusBar::UpdateRoText()
 {
 	if (!IsWindow(m_hWnd))
@@ -306,6 +323,7 @@ void CMergeResultStatusBar::UpdateRoText()
 	SetPaneText(PANE_RO, m_bReadOnly ? _("RO").c_str() : _T(""));
 }
 
+// 機能: 表示言語の変更後に全欄を更新する
 void CMergeResultStatusBar::UpdateResources()
 {
 	UpdatePathText();
@@ -317,6 +335,7 @@ void CMergeResultStatusBar::UpdateResources()
 	UpdateRoText();
 }
 
+// 機能: テキスト比較ドキュメントを返す
 CMergeDoc* CMergeResultStatusBar::GetDocument() const
 {
 	CWnd* pParent = GetParent();
@@ -329,6 +348,7 @@ CMergeDoc* CMergeResultStatusBar::GetDocument() const
 	return nullptr;
 }
 
+// 機能: 欄のクリック (文字コード / 構文など) を処理する
 void CMergeResultStatusBar::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	const int i = GetIndexFromPoint(point);

@@ -18,6 +18,7 @@
  * @brief Constructor.
  * @param [in] optionsMgr Pointer to options manager for handling options.
  */
+// 機能: 比較 / マージ表示の設定ページを初期化する
 PropEditorCompareMerge::PropEditorCompareMerge(COptionsMgr *optionsMgr) 
 : OptionsPanel(optionsMgr, PropEditorCompareMerge::IDD)
 , m_bAutomaticRescan(false)
@@ -48,6 +49,7 @@ END_MESSAGE_MAP()
 /** 
  * @brief Called before propertysheet is drawn.
  */
+// 機能: 項目を初期化する
 BOOL PropEditorCompareMerge::OnInitDialog() 
 {
 	OptionsPanel::OnInitDialog();
@@ -63,6 +65,7 @@ BOOL PropEditorCompareMerge::OnInitDialog()
 /**
  * @brief Load strings (from resource) into combobox for break type
  */
+// 機能: 単語区切りの種類をコンボボックスに入れる
 void PropEditorCompareMerge::LoadComboBoxStrings()
 {
 	SetDlgItemComboBoxList(IDC_BREAK_TYPE,
@@ -74,6 +77,7 @@ void PropEditorCompareMerge::LoadComboBoxStrings()
 /**
  * @brief Sets options to defaults
  */
+// 機能: 既定値に戻す
 void PropEditorCompareMerge::OnDefaults()
 {
 	ResetOptionBindings();
@@ -84,6 +88,7 @@ void PropEditorCompareMerge::OnDefaults()
 /**
  * @brief Handlers any clicks in any of the line differencing controls
  */
+// 機能: 行内差分の設定のクリックを処理する
 void PropEditorCompareMerge::OnLineDiffControlClicked()
 {
 	UpdateLineDiffControls();
@@ -92,6 +97,7 @@ void PropEditorCompareMerge::OnLineDiffControlClicked()
 /** 
  * @brief Update availability of line difference controls
  */
+// 機能: 行内差分の項目の有効状態を更新する
 void PropEditorCompareMerge::UpdateLineDiffControls()
 {
 	UpdateDataFromWindow();

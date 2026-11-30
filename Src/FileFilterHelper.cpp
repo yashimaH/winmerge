@@ -19,6 +19,7 @@
 /** 
  * @brief Constructor, creates new filtermanager.
  */
+// 機能: ファイルフィルタの窓口を初期化する
 FileFilterHelper::FileFilterHelper()
 : m_fileFilterMgr(new FileFilterMgr)
 {
@@ -34,6 +35,7 @@ FileFilterHelper::~FileFilterHelper() = default;
  *
  * @return Filter list to receive found filters.
  */
+// 機能: 利用できるフィルタの一覧を返す
 std::vector<FileFilterInfo> FileFilterHelper::GetFileFilters() const
 {
 	std::vector<FileFilterInfo> filters;
@@ -58,6 +60,7 @@ std::vector<FileFilterInfo> FileFilterHelper::GetFileFilters() const
  * @param [in] filterPath Path to filterfile.
  * @sa FileFilterHelper::GetFileFilterPath()
  */
+// 機能: フィルタファイルからフィルタ名を返す
 String FileFilterHelper::GetFileFilterName(const String& filterPath) const
 {
 	for (const auto& filter : GetFileFilters())
@@ -73,6 +76,7 @@ String FileFilterHelper::GetFileFilterName(const String& filterPath) const
  * @param [in] filterName Name of filter.
  * @sa FileFilterHelper::GetFileFilterName()
  */
+// 機能: フィルタ名からファイルのパスを返す
 String FileFilterHelper::GetFileFilterPath(const String& filterName) const
 {
 	for (const auto& filter : GetFileFilters())
@@ -87,6 +91,7 @@ String FileFilterHelper::GetFileFilterPath(const String& filterName) const
  * @brief Set User's filter folder.
  * @param [in] filterPath Location of User's filters.
  */
+// 機能: ユーザーのフィルタフォルダを設定する
 void FileFilterHelper::SetUserFilterPath(const String & filterPath)
 {
 	m_sUserSelFilterPath = filterPath;
@@ -97,6 +102,7 @@ void FileFilterHelper::SetUserFilterPath(const String & filterPath)
  * @brief Set filemask for filtering.
  * @param [in] strMask Mask to set (e.g. *.cpp;*.h).
  */
+// 機能: ワイルドカード / フィルタ名 / 式を解釈してフィルタを設定する
 void FileFilterHelper::SetMaskOrExpression(const String& strMask)
 {
 	String flt = strutils::trim_ws(strMask);
@@ -108,6 +114,7 @@ void FileFilterHelper::SetMaskOrExpression(const String& strMask)
 	m_filterGroups = ParseExtensions(m_sMask);
 }
 
+// 機能: 拡張子がないパターンに "." を付ける
 static String addPeriodIfNoExtension(const String& path)
 {
 	String ret, elm;
@@ -139,6 +146,7 @@ static String addPeriodIfNoExtension(const String& path)
 	return ret;
 }
 
+// 機能: フィルタ式で使う比較状態を設定する
 void FileFilterHelper::SetDiffContext(const CDiffContext* pCtxt)
 {
 	for (const auto& filterGroup : m_filterGroups)
@@ -150,6 +158,7 @@ void FileFilterHelper::SetDiffContext(const CDiffContext* pCtxt)
 	}
 }
 
+// 機能: フィルタのエラー一覧を返す
 std::vector<const FileFilterErrorInfo*> FileFilterHelper::GetErrorList() const
 {
 	std::vector<const FileFilterErrorInfo*> list;
@@ -173,6 +182,7 @@ std::vector<const FileFilterErrorInfo*> FileFilterHelper::GetErrorList() const
  * @param [in] szFileName Filename to test.
  * @return true unless we're suppressing this file by filter
  */
+// 機能: ファイルがフィルタで比較対象に含まれるかを判定する
 bool FileFilterHelper::includeFile(const String& szFileName) const
 {
 	// preprend a backslash if there is none
@@ -198,6 +208,7 @@ bool FileFilterHelper::includeFile(const String& szFileName) const
 	return true;
 }
 
+// 機能: 比較項目のファイルがフィルタで含まれるかを判定する
 bool FileFilterHelper::includeFile(const DIFFITEM& di) const
 {
 	const int nDirs = di.diffcode.isThreeway() ? 3 : 2;
@@ -258,6 +269,7 @@ bool FileFilterHelper::includeFile(const DIFFITEM& di) const
  * @param [in] szFileName Directoryname to test.
  * @return true unless we're suppressing this directory by filter
  */
+// 機能: フォルダがフィルタで比較対象に含まれるかを判定する
 bool FileFilterHelper::includeDir(const String& szDirName) const
 {
 	// preprend a backslash if there is none
@@ -286,6 +298,7 @@ bool FileFilterHelper::includeDir(const String& szDirName) const
 	return true;
 }
 
+// 機能: 比較項目のフォルダがフィルタで含まれるかを判定する
 bool FileFilterHelper::includeDir(const DIFFITEM& di) const
 {
 	const int nDirs = di.diffcode.isThreeway() ? 3 : 2;
@@ -347,6 +360,7 @@ bool FileFilterHelper::includeDir(const DIFFITEM& di) const
  * @param [in] sPattern Wildcard defining files to add to map as filter files.
  *   It is filemask, for example, "*.flt"
  */
+// 機能: フォルダ内のフィルタファイルを読み込む
 void FileFilterHelper::LoadFileFilterDirPattern(const String& dir, const String& szPattern)
 {
 	m_fileFilterMgr->LoadFromDirectory(dir, szPattern, FileFilterExt);
@@ -355,6 +369,7 @@ void FileFilterHelper::LoadFileFilterDirPattern(const String& dir, const String&
 /**
  * @brief Convert wildcard pattern to regular expression.
  */
+// 機能: ワイルドカードを正規表現に変換する
 static String ConvertWildcardPatternToRegexp(const String& pattern)
 {
 	String strRegex;
@@ -383,6 +398,7 @@ static String ConvertWildcardPatternToRegexp(const String& pattern)
 /**
  * @brief Find separator in string and return position of it.
  */
+// 機能: 区切り文字の位置を探す
 static std::size_t findSeparator(const String& str, String& prefix, std::size_t startPos = 0)
 {
 	prefix.clear();
@@ -416,6 +432,7 @@ static std::size_t findSeparator(const String& str, String& prefix, std::size_t 
 /**
  * @brief Merge filter into regex or expression filter.
  */
+// 機能: フィルタを正規表現または式のフィルタにまとめる
 static void mergeFilter(FileFilter* dest, const FileFilter* src)
 {
 	dest->filefilters.insert(dest->filefilters.end(), src->filefilters.begin(), src->filefilters.end());
@@ -432,6 +449,7 @@ static void mergeFilter(FileFilter* dest, const FileFilter* src)
 /**
  * @brief Split filter groups from a string.
  */
+// 機能: 文字列をフィルタのグループに分ける
 std::vector<String> FileFilterHelper::SplitFilterGroups(const String& filterGroups)
 {
 	std::vector<String> result;
@@ -471,6 +489,7 @@ std::vector<String> FileFilterHelper::SplitFilterGroups(const String& filterGrou
  * This splits a single filter group (e.g., "*.cpp;fe:Size>1MB;fe:@cs Date>today()") 
  * into individual filters (e.g., ["*.cpp", "fe:Size>1MB", "fe:@cs Date>today()"]).
  */
+// 機能: グループ内のフィルタを区切り文字で分ける
 std::vector<String> FileFilterHelper::SplitFiltersInGroup(const String& group)
 {
 	std::vector<String> result;
@@ -508,6 +527,7 @@ std::vector<String> FileFilterHelper::SplitFiltersInGroup(const String& group)
 /**
  * @brief Join filter groups into a single string.
  */
+// 機能: フィルタのグループを 1 つの文字列にする
 String FileFilterHelper::JoinFilterGroups(const std::vector<String>& filterGroups)
 {
 	std::vector<String> filterGroups2;
@@ -525,6 +545,7 @@ String FileFilterHelper::JoinFilterGroups(const std::vector<String>& filterGroup
  * Filter expressions have prefixes: fe:, de:, e:, fe!:, de!:, e!:
  * (Note: f:, d:, f!:, d!:, pf: are also prefixes but for different purposes)
  */
+// 機能: 文字列がフィルタ式かを判定する
 bool FileFilterHelper::IsFilterExpression(const String& expression)
 {
 	String trimmed = strutils::trim_ws(expression);
@@ -543,6 +564,7 @@ bool FileFilterHelper::IsFilterExpression(const String& expression)
  * @param [in] Extension list/mask to convert to regular expression.
  * @return Regular expression that matches extension list.
  */
+// 機能: 拡張子の一覧を正規表現に変換する
 std::vector<FileFilterHelper::FilterGroup>
 FileFilterHelper::ParseExtensions(const String &extensions) const
 {
@@ -722,6 +744,7 @@ FileFilterHelper::ParseExtensions(const String &extensions) const
  * loaded/reloaded. If file has been modified we reload it.
  * @todo How to handle an error in reloading filter?
  */
+// 機能: 変更されたフィルタファイルを読み直す
 void FileFilterHelper::ReloadUpdatedFilters()
 {
 	DirItem fileInfo;
@@ -746,6 +769,7 @@ void FileFilterHelper::ReloadUpdatedFilters()
  * @brief Load any known file filters
  * @todo Preserve filter selection? How?
  */
+// 機能: 既知のフィルタファイルを全て読み込む
 void FileFilterHelper::LoadAllFileFilters()
 {
 	// First delete existing filters
@@ -781,6 +805,7 @@ void FileFilterHelper::LoadAllFileFilters()
 /**
  * @brief Return path to global filters (& create if needed), or empty if cannot create
  */
+// 機能: 共通のフィルタフォルダのパスを返す (なければ作る)
 String FileFilterHelper::GetGlobalFilterPathWithCreate() const
 {
 	return paths::EnsurePathExist(m_sGlobalFilterPath);
@@ -792,6 +817,7 @@ String FileFilterHelper::GetGlobalFilterPathWithCreate() const
  * Current contents in the file filter helper are removed and new contents added from the given file filter helper.
  * @param [in] pHelper File filter helper to clone.
  */
+// 機能: 別のフィルタ窓口から設定を複製する
 void FileFilterHelper::CloneFrom(const FileFilterHelper* pHelper)
 {
 	if (!pHelper)
@@ -861,6 +887,7 @@ void FileFilterHelper::CloneFrom(const FileFilterHelper* pHelper)
 /**
  * @brief Get list of property names used in the current filter.
  */
+// 機能: フィルタで使うプロパティ名の一覧を返す
 std::vector<String> FileFilterHelper::GetPropertyNames() const
 {
 	std::unordered_set<String> names;

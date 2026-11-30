@@ -27,6 +27,7 @@ typedef _com_ptr_t<_com_IIID<IShellItem, &__uuidof(IShellItem)>> IShellItemPtr;
 /**
  * @brief Constructor.
  */
+// 機能: シェルのファイル操作を初期化する
 ShellFileOperations::ShellFileOperations()
  : m_bOneToOneMapping(false)
  , m_function(0)
@@ -41,6 +42,7 @@ ShellFileOperations::ShellFileOperations()
  * @param [in] source Source path.
  * @param [in] destination Destination path.
  */
+// 機能: 操作元と操作先のパスを追加する
 void ShellFileOperations::AddSourceAndDestination(const String &source,
 		const String &destination)
 {
@@ -52,6 +54,7 @@ void ShellFileOperations::AddSourceAndDestination(const String &source,
  * @brief Add source path.
  * @param [in] source Source path.
  */
+// 機能: 操作元のパスを追加する
 void ShellFileOperations::AddSource(const String &source)
 {
 	m_sources.push_back(source);
@@ -62,6 +65,7 @@ void ShellFileOperations::AddSource(const String &source)
  * @brief Add destination path.
  * @param [in] destination Destination path.
  */
+// 機能: 操作先のパスを設定する
 void ShellFileOperations::SetDestination(const String &destination)
 {
 	m_destinations.push_back(destination);
@@ -76,6 +80,7 @@ void ShellFileOperations::SetDestination(const String &destination)
  *   paths.
  * @param [out] string of the paths.
  */
+// 機能: パス一覧を NULL 区切りの文字列で返す
 vector<tchar_t> ShellFileOperations::GetPathList(bool source) const
 {
 	vector<tchar_t> paths;
@@ -113,6 +118,7 @@ vector<tchar_t> ShellFileOperations::GetPathList(bool source) const
  *   destination paths.
  * @return Length of the string.
  */
+// 機能: パス一覧の文字列に必要な長さを計算する
 size_t ShellFileOperations::CountStringSize(bool source) const
 {
 	vector<String>::const_iterator iter;
@@ -145,6 +151,7 @@ size_t ShellFileOperations::CountStringSize(bool source) const
  * @param [in] flags Flags related to the operation.
  * @param [in] parentWindow Window getting notifications.
  */
+// 機能: 操作の種類、フラグ、親ウィンドウを設定する
 void ShellFileOperations::SetOperation(UINT operation, FILEOP_FLAGS flags,
 		HWND parentWindow /*= nullptr*/)
 {
@@ -158,6 +165,7 @@ void ShellFileOperations::SetOperation(UINT operation, FILEOP_FLAGS flags,
  * This method runs the filesystem operation(s) added earlier.
  * @return true if succeeds and user did not cancel, false otherwise.
  */
+// 機能: シェルでコピー / 移動 / 削除を実行する
 bool ShellFileOperations::Run()
 {
 	if (m_function == 0)
@@ -270,6 +278,7 @@ bool ShellFileOperations::Run()
 /**
  * @brief Reset the class.
  */
+// 機能: 状態を初期化する
 void ShellFileOperations::Reset()
 {
 	m_bOneToOneMapping = false;

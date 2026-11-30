@@ -21,6 +21,7 @@ IMPLEMENT_DYNAMIC(SaveClosingDlg, CTrDialog)
  * @brief Constructor.
  * @param [in] pParent Dialog's parent window.
  */
+// 機能: 保存確認ダイアログを初期化する
 SaveClosingDlg::SaveClosingDlg(CWnd* pParent /*= nullptr*/)
  : CTrDialog(SaveClosingDlg::IDD, pParent)
  , m_leftSave(SAVECLOSING_SAVE)
@@ -33,6 +34,7 @@ SaveClosingDlg::SaveClosingDlg(CWnd* pParent /*= nullptr*/)
 {
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void SaveClosingDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CTrDialog::DoDataExchange(pDX);
@@ -61,6 +63,7 @@ END_MESSAGE_MAP()
  * @brief Initialize dialog.
  * @return Always FALSE.
  */
+// 機能: ダイアログを初期化し、対象ファイル名を表示する
 BOOL SaveClosingDlg::OnInitDialog() 
 {
 	CTrDialog::OnInitDialog();
@@ -117,6 +120,7 @@ BOOL SaveClosingDlg::OnInitDialog()
  * @param [in] bLeft Do we ask about left-side file?
  * @param [in] bRight Do we ask about right-side file?
  */
+// 機能: 保存を確認するファイルを選ぶ
 void SaveClosingDlg::DoAskFor(bool bLeft /*= false*/, bool bMiddle /*= false*/, bool bRight /*= false*/)
 {
 	m_bAskForLeft = bLeft;
@@ -127,6 +131,7 @@ void SaveClosingDlg::DoAskFor(bool bLeft /*= false*/, bool bMiddle /*= false*/, 
 /** 
  * @brief Called when 'Discard All' button is selected.
  */
+// 機能: 「全て破棄」ボタンを処理する
 void SaveClosingDlg::OnDiscardAll()
 {
 	m_leftSave = SAVECLOSING_DISCARD;
@@ -139,6 +144,7 @@ void SaveClosingDlg::OnDiscardAll()
 /**
  * @brief Common helper to ask user about saving modified documents
  */
+// 機能: 変更されたファイルの保存を確認する共通処理
 bool SaveClosingDlg::ShowAndSave(
 	int nBuffers,
 	const bool bModified[3],

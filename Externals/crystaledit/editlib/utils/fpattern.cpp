@@ -54,6 +54,7 @@
  *  empty ( "" ) string ).
  */
 
+// 機能: ワイルドカードパターンが正しいかを判定する
 int
 fpattern_isvalid (const tchar_t* pat)
 {
@@ -138,6 +139,7 @@ fpattern_isvalid (const tchar_t* pat)
  *  Some non-empty patterns ( e.g., "" ) will match an empty filename ( "" ).
  */
 
+// 機能: パターンの一部と文字列の一致を判定する
 static int
 fpattern_submatch (const tchar_t* pat, const tchar_t* fname)
 {
@@ -326,6 +328,7 @@ fpattern_submatch (const tchar_t* pat, const tchar_t* fname)
  *  Conversion to lower case is dependent upon the current locale setting.
  */
 
+// 機能: ファイル名がワイルドカードパターンに一致するかを判定する
 int
 fpattern_match (const tchar_t* pat, const tchar_t* fname)
 {
@@ -379,6 +382,7 @@ fpattern_match (const tchar_t* pat, const tchar_t* fname)
  *  fpattern_match().
  */
 
+// 機能: 大小文字を区別せずにワイルドカードパターンとの一致を判定する
 int
 fpattern_matchn (const tchar_t* pat, const tchar_t* fname)
 {

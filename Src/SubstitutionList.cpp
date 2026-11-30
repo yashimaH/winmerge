@@ -10,6 +10,7 @@
 #include <Poco/RegularExpression.h>
 #include "unicoder.h"
 
+// 機能: 置換文字列中のエスケープシーケンス (\n、\t など) を展開する
 static std::string replaceEscapeSequences(const std::string& input)
 {
 	std::string result;
@@ -79,6 +80,7 @@ static std::string replaceEscapeSequences(const std::string& input)
 	return result;
 }
 
+// 機能: 置換項目 (正規表現) を作る
 SubstitutionItem::SubstitutionItem(const std::string& pattern,
 	const std::string& replacement, int regexpCompileOptions)
 	: pattern(pattern)
@@ -88,6 +90,7 @@ SubstitutionItem::SubstitutionItem(const std::string& pattern,
 {
 }
 
+// 機能: 置換項目を複製する
 SubstitutionItem::SubstitutionItem(const SubstitutionItem& other)
 	: pattern(other.pattern)
 	, replacement(other.replacement)
@@ -96,11 +99,13 @@ SubstitutionItem::SubstitutionItem(const SubstitutionItem& other)
 {
 }
 
+// 機能: 置換項目を追加する (正規表現オプション指定版)
 void SubstitutionList::Add(const std::string& pattern, const std::string& replacement, int regexpCompileOptions)
 {
 	m_list.emplace_back(pattern, replacement, regexpCompileOptions);
 }
 
+// 機能: 置換項目を追加する
 void SubstitutionList::Add(
 	const std::string& pattern, const std::string& replacement,
 	bool caseSensitive, bool matchWholeWordOnly)
@@ -127,6 +132,7 @@ void SubstitutionList::Add(
 	m_list.emplace_back(rePattern, replacement, regexpCompileOptions);
 }
 
+// 機能: 文字列に全置換項目を適用した結果を返す
 std::string SubstitutionList::Subst(const std::string& subject, int codepage/*=CP_UTF8*/) const
 {
 	std::string replaced;
@@ -161,6 +167,7 @@ std::string SubstitutionList::Subst(const std::string& subject, int codepage/*=C
 	return replaced;
 }
 
+// 機能: 全置換項目を削除する
 void SubstitutionList::RemoveAllFilters()
 {
 	m_list.clear();

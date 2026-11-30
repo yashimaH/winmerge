@@ -15,6 +15,7 @@ static wint_t normch(wint_t c);
 // This is ok for the UNICODE build because UCS-2LE code bytes
 // do not extend as high as 2Gig (actually even full Unicode
 // codepoints don't extend that high).
+// 機能: 符号拡張された負の文字値を補正する
 static wint_t normch(wint_t c)
 {
 #ifdef _UNICODE
@@ -25,6 +26,7 @@ static wint_t normch(wint_t c)
 }
 
 /** @brief Return nonzero if input is outside ASCII or is underline. */
+// 機能: ASCII 外または下線かを判定する
 int xisspecial(wint_t c)
 {
   return normch(c) > (unsigned) _T('\x7f') || c == _T('_');
@@ -34,6 +36,7 @@ int xisspecial(wint_t c)
  * @brief Return non-zero if input is alphabetic or "special" (see xisspecial).
  * Also converts any negative inputs to negative char equivalents (see normch).
  */
+// 機能: 英字 (または特殊文字) かを判定する
 int xisalpha(wint_t c)
 {
   return tc::istalpha(normch(c)) || xisspecial(normch(c));
@@ -43,6 +46,7 @@ int xisalpha(wint_t c)
  * @brief Return non-zero if input is alphanumeric or "special" (see xisspecial).
  * Also converts any negative inputs to negative char equivalents (see normch).
  */
+// 機能: 英数字 (または特殊文字) かを判定する
 int xisalnum(wint_t c)
 {
   return tc::istalnum(normch(c)) || xisspecial(normch(c));
@@ -52,11 +56,13 @@ int xisalnum(wint_t c)
  * @brief Return non-zero if input character is a space.
  * Also converts any negative inputs to negative char equivalents (see normch).
  */
+// 機能: 空白文字かを判定する
 int xisspace(wint_t c)
 {
   return tc::istspace(normch(c));
 }
 
+// 機能: マルチバイト文字の後続バイトかを判定する
 bool IsMBSTrail (const tchar_t* pszChars, int nCol)
 {
 #ifdef _UNICODE

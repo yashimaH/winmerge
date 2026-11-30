@@ -34,6 +34,7 @@ static const tchar_t *s_apszPoKeywordList[] =
     nullptr
   };
 
+// 機能: キーワード一覧に含まれるかを二分探索で判定する
 static bool
 IsXKeyword (const tchar_t *apszKeywords[], const tchar_t *pszChars, int nLength)
 {
@@ -46,12 +47,14 @@ IsXKeyword (const tchar_t *apszKeywords[], const tchar_t *pszChars, int nLength)
   return false;
 }
 
+// 機能: PO のキーワードかを判定する
 static bool
 IsPoKeyword (const tchar_t *pszChars, int nLength)
 {
   return IsXKeyword (s_apszPoKeywordList, pszChars, nLength);
 }
 
+// 機能: 識別子をキーワード / 関数名 / 数値などに分類して色ブロックを設定する
 static inline void
 DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLineParser::TEXTBLOCK>* pBuf, int nIdentBegin, int I)
 {
@@ -85,6 +88,7 @@ DefineIdentiferBlock(const tchar_t *pszChars, int nLength, std::vector<CrystalLi
     }
 }
 
+// 機能: PO の 1 行を構文解析し、色ブロックと次の行へ引き継ぐ状態 (コメント中など) を返す
 unsigned
 CrystalLineParser::ParseLinePo (unsigned dwCookie, const tchar_t *pszChars, int nLength, std::vector<TEXTBLOCK>* pBuf)
 {

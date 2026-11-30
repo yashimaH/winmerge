@@ -15,6 +15,7 @@ public:
 	 * @brief Find the first non-filtered diff
 	 * @return Index of first non-filtered diff, or -1 if none found
 	 */
+	// 機能: フィルタで隠されていない最初の差分を探す
 	template <typename View>
 	static int FindFirstNonFilteredDiff(View* pView)
 	{
@@ -37,6 +38,7 @@ public:
 	 * @brief Find the last non-filtered diff
 	 * @return Index of last non-filtered diff, or -1 if none found
 	 */
+	// 機能: フィルタで隠されていない最後の差分を探す
 	template <typename View>
 	static int FindLastNonFilteredDiff(View* pView)
 	{
@@ -60,6 +62,7 @@ public:
 	 * @param [in] startDiff Current diff index (-1 for search from cursor position)
 	 * @return Index of next non-filtered diff, or -1 if none found
 	 */
+	// 機能: フィルタで隠されていない次の差分を探す
 	template <typename View>
 	static int FindNextNonFilteredDiff(View* pView, int startDiff)
 	{
@@ -111,6 +114,7 @@ public:
 	 * @param [in] startDiff Current diff index (-1 for search from cursor position)
 	 * @return Index of previous non-filtered diff, or -1 if none found
 	 */
+	// 機能: フィルタで隠されていない前の差分を探す
 	template <typename View>
 	static int FindPrevNonFilteredDiff(View* pView, int startDiff)
 	{
@@ -161,6 +165,7 @@ public:
 	 * @brief Check if there is a next non-filtered diff.
 	 * @return true if there is a next non-filtered diff available.
 	 */
+	// 機能: 次の表示対象の差分があるかを判定する
 	template <typename View>
 	static bool HasNextNonFilteredDiff(View* pView)
 	{
@@ -173,6 +178,7 @@ public:
 	 * @brief Check if there is a previous non-filtered diff.
 	 * @return true if there is a previous non-filtered diff available.
 	 */
+	// 機能: 前の表示対象の差分があるかを判定する
 	template <typename View>
 	static bool HasPrevNonFilteredDiff(View* pView)
 	{
@@ -188,6 +194,7 @@ public:
 	 * @sa CMergeDoc::GetCurrentDiff()
 	 * @sa CMergeDoc::LineToDiff()
 	 */
+	// 機能: 現在の差分 (なければカーソル位置の差分) へ移動する
 	template <typename View>
 	static void OnCurdiff(View* pView)
 	{
@@ -217,6 +224,7 @@ public:
 	/**
 	 * @brief Called when "Current diff" item is updated
 	 */
+	// 機能: 「現在の差分」メニューの状態を更新する
 	template <typename View>
 	static void OnUpdateCurdiff(View* pView, CCmdUI* pCmdUI)
 	{
@@ -238,6 +246,7 @@ public:
 	 * Called when user selects "First Difference"
 	 * @sa CMergeEditView::SelectDiff()
 	 */
+	// 機能: 最初の差分へ移動する
 	template <typename View>
 	static void OnFirstdiff(View* pView)
 	{
@@ -253,6 +262,7 @@ public:
 	/**
 	 * @brief Update "First diff" UI items
 	 */
+	// 機能: 「最初の差分」メニューの状態を更新する
 	template <typename View>
 	static void OnUpdateFirstdiff(View* pView, CCmdUI* pCmdUI)
 	{
@@ -263,6 +273,7 @@ public:
 	/**
 	 * @brief Go to last diff
 	 */
+	// 機能: 最後の差分へ移動する
 	template <typename View>
 	static void OnLastdiff(View* pView)
 	{
@@ -278,6 +289,7 @@ public:
 	/**
 	 * @brief Update "Last diff" UI items
 	 */
+	// 機能: 「最後の差分」メニューの状態を更新する
 	template <typename View>
 	static void OnUpdateLastdiff(View* pView, CCmdUI* pCmdUI)
 	{
@@ -298,6 +310,7 @@ public:
 	 * - if there is no selected difference, next difference from cursor
 	 * position is selected.
 	 */
+	// 機能: 次の差分へ移動する
 	template <typename View>
 	static void OnNextdiff(View* pView)
 	{
@@ -322,6 +335,7 @@ public:
 	/**
 	 * @brief Update "Next diff" UI items
 	 */
+	// 機能: 「次の差分」メニューの状態を更新する
 	template <typename View>
 	static void OnUpdateNextdiff(View* pView, CCmdUI* pCmdUI)
 	{
@@ -347,6 +361,7 @@ public:
 	 * - if there is no selected difference, previous difference from cursor
 	 * position is selected.
 	 */
+	// 機能: 前の差分へ移動する
 	template <typename View>
 	static void OnPrevdiff(View* pView)
 	{
@@ -371,6 +386,7 @@ public:
 	/**
 	 * @brief Update "Previous diff" UI items
 	 */
+	// 機能: 「前の差分」メニューの状態を更新する
 	template <typename View>
 	static void OnUpdatePrevdiff(View* pView, CCmdUI* pCmdUI)
 	{
@@ -386,6 +402,7 @@ public:
 	/**
 	 * @brief Go to next 3-way diff and select it.
 	 */
+	// 機能: 3 方向比較で指定種別の次の差分へ移動する
 	template <typename View>
 	static void OnNext3wayDiff(View* pView, int nDiffType)
 	{
@@ -462,6 +479,7 @@ public:
 	/**
 	 * @brief Update "Previous 3-way diff" UI items
 	 */
+	// 機能: 3 方向比較で指定種別の前の差分へ移動する
 	template <typename View>
 	static void OnPrev3wayDiff(View* pView, int nDiffType)
 	{

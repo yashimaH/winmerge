@@ -28,16 +28,19 @@ END_MESSAGE_MAP()
 
 // COpenFrame construction/destruction
 
+// 機能: 「開く」画面のフレームを初期化する
 COpenFrame::COpenFrame()
 {
 	// TODO: add member initialization code here
 }
 
+// 機能: フレームを破棄する
 COpenFrame::~COpenFrame()
 {
 }
 
 
+// 機能: ウィンドウのスタイルを設定する
 BOOL COpenFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
 	// TODO: Modify the Window class or styles here by modifying the CREATESTRUCT cs
@@ -47,6 +50,7 @@ BOOL COpenFrame::PreCreateWindow(CREATESTRUCT& cs)
 	return TRUE;
 }
 
+// 機能: 背景を描画する
 BOOL COpenFrame::OnEraseBkgnd(CDC* pDC)
 {
 	CRect rect;
@@ -55,6 +59,7 @@ BOOL COpenFrame::OnEraseBkgnd(CDC* pDC)
 	return TRUE;
 }
 
+// 機能: サイズ変更の領域を制限する
 LRESULT COpenFrame::OnNcHitTest(CPoint point)
 {
 	switch (LRESULT const ht = CMDIChildWnd::OnNcHitTest(point))
@@ -73,6 +78,7 @@ LRESULT COpenFrame::OnNcHitTest(CPoint point)
 	}
 }
 
+// 機能: フレームの大きさをビューに合わせる
 void COpenFrame::ResizeToView()
 {
 	if (!IsZoomed())
@@ -90,6 +96,7 @@ void COpenFrame::ResizeToView()
 	RecalcLayout();
 }
 
+// 機能: 大きさの変更を制限する
 void COpenFrame::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 {
 	// Retain frame sizes during tile operations (tolerate overlapping)
@@ -107,6 +114,7 @@ void COpenFrame::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 	}
 }
 
+// 機能: フレームをアクティブにする
 void COpenFrame::ActivateFrame(int nCmdShow) 
 {
 	__super::ActivateFrame(nCmdShow);
@@ -131,6 +139,7 @@ void COpenFrame::ActivateFrame(int nCmdShow)
 /**
  * @brief Update any resources necessary after a GUI language change
  */
+// 機能: 表示言語の変更後にリソースを更新する
 void COpenFrame::UpdateResources()
 {
 }
@@ -138,6 +147,7 @@ void COpenFrame::UpdateResources()
 /**
  * @brief Save the window's position, free related resources, and destroy the window
  */
+// 機能: 破棄前にウィンドウ状態を保存する
 BOOL COpenFrame::DestroyWindow() 
 {
 	SaveWindowState();

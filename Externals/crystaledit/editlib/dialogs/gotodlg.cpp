@@ -25,6 +25,7 @@
 /////////////////////////////////////////////////////////////////////////////
 // CGotoDlg dialog
 
+// 機能: 行移動ダイアログを初期化する
 CGotoDlg::CGotoDlg (CCrystalTextView * pBuddy):CDialog (CGotoDlg::IDD, nullptr)
 , m_pBuddy(pBuddy)
 , m_sNumber(_T(""))
@@ -33,6 +34,7 @@ CGotoDlg::CGotoDlg (CCrystalTextView * pBuddy):CDialog (CGotoDlg::IDD, nullptr)
   //}}AFX_DATA_INIT
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CGotoDlg::
 DoDataExchange (CDataExchange * pDX)
 {
@@ -52,6 +54,7 @@ END_MESSAGE_MAP ()
 /////////////////////////////////////////////////////////////////////////////
 // CGotoDlg message handlers
 
+// 機能: 指定行へ移動する
 void CGotoDlg::OnOK ()
 {
   CDialog::OnOK ();
@@ -59,6 +62,7 @@ void CGotoDlg::OnOK ()
   m_pBuddy->GoToLine (tc::ttoi (m_sNumber), tc::tcschr (_T ("+-"), *(const tchar_t*)m_sNumber) != nullptr);
 }
 
+// 機能: 行番号の入力を処理する
 void CGotoDlg::
 OnChangeNumber ()
 {
@@ -67,6 +71,7 @@ OnChangeNumber ()
   GetDlgItem (IDOK)->EnableWindow (!text.IsEmpty ());
 }
 
+// 機能: ダイアログを初期化する
 BOOL CGotoDlg::
 OnInitDialog ()
 {

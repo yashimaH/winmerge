@@ -44,6 +44,7 @@ EDITPADC_CLASS const tchar_t* pszCodeNames[] =
 
 EDITPADC_CLASS int nCodeNames = sizeof (pszCodeNames) / sizeof (pszCodeNames[0]) - 1;
 
+// 機能: 文字コードの一覧をコンボボックスに入れる
 EDITPADC_CLASS void FillComboBox (CComboBox &Control, const tchar_t* *pszItems)
 {
   Control.ResetContent();
@@ -55,6 +56,7 @@ EDITPADC_CLASS void FillComboBox (CComboBox &Control, const tchar_t* *pszItems)
 /////////////////////////////////////////////////////////////////////////////
 // CCharConvDlg dialog
 
+// 機能: 文字コード変換ダイアログを初期化する
 CCharConvDlg::CCharConvDlg () : CDialog (CCharConvDlg::IDD, nullptr)
 , m_nSource(1)
 , m_nDest(1)
@@ -65,6 +67,7 @@ CCharConvDlg::CCharConvDlg () : CDialog (CCharConvDlg::IDD, nullptr)
     //}}AFX_DATA_INIT
 }
 
+// 機能: ダイアログ項目とデータを交換する
 void CCharConvDlg::
 DoDataExchange (CDataExchange * pDX)
 {
@@ -91,6 +94,7 @@ END_MESSAGE_MAP ()
 static int nSource = 1;
 static int nDest = 1;
 
+// 機能: ダイアログを初期化する
 BOOL CCharConvDlg::
 OnInitDialog ()
 {
@@ -104,6 +108,7 @@ OnInitDialog ()
   return true;
 }
 
+// 機能: 変換を確定する
 void CCharConvDlg::OnOK ()
 {
   CDialog::OnOK ();
@@ -111,6 +116,7 @@ void CCharConvDlg::OnOK ()
   nDest = m_nSource;
 }
 
+// 機能: 変換結果をプレビューする
 void CCharConvDlg::OnPreview() 
 {
   UpdateData ();
